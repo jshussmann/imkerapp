@@ -1032,6 +1032,8 @@
     .rating-dot-btn.on.green { background: var(--sage-green); border-color: var(--sage-green); color: #FFFDF9; }
     .rating-dot-btn.on.gold { background: var(--honey-gold); border-color: var(--honey-amber); color: #241508; }
     .rating-dot-btn.on.blue { background: var(--blue-info); border-color: var(--blue-info); color: #FFFDF9; }
+    .rating-dot-btn.on.red { background: var(--alert-red); border-color: var(--alert-red); color: #FFFDF9; }
+    .rating-dot-btn.on.warn { background: #E39B1E; border-color: #B36906; color: #241508; }
 
     .status-choice-grid {
       display: grid;
@@ -1441,16 +1443,56 @@
   const STORAGE_KEY = "imkerapp_state_v6";
   const PREV_KEYS = ["imkerapp_state_v5", "dadant_hives_v4"];
 
-  /* Klare Inline-SVG Icons für schnelle Erfassung mit Handschuhen & Sonnenlicht */
+  /* Klare dynamische Inline-SVG Icons (ändern Aussehen & Farbe je nach Bewertung 1–5!) */
   const ICONS = {
     crown: (sz = 20, col = "#D98218") =>
       `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${col}" stroke="#2E1C0E" stroke-width="1.6" stroke-linejoin="round"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18z"/></svg>`,
-    gentle: (sz = 22, col = "#2F6B3E") =>
-      `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#E1F1E4"/><path d="M8.5 14.2c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3"/><circle cx="9" cy="10" r="1" fill="${col}"/><circle cx="15" cy="10" r="1" fill="${col}"/></svg>`,
-    honey: (sz = 22, col = "#D98218") =>
-      `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="#FEF1D6" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`,
-    varroa: (sz = 22, col = "#22668D") =>
-      `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="#E0EFF7" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>`,
+
+    gentle: (sz = 24, val = 4) => {
+      if (val >= 5) {
+        return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="#236133" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="#D4EED9"/><path d="M7.8 13.8c1.1 2.2 2.6 3.2 4.2 3.2s3.1-1 4.2-3.2"/><path d="M8.5 9.8c.5-.7 1.3-.7 1.8 0"/><path d="M13.7 9.8c.5-.7 1.3-.7 1.8 0"/></svg>`;
+      }
+      if (val === 4) {
+        return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="#2F6B3E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="#E3F2E6"/><path d="M8.5 14.3c1 1.5 2.2 2.2 3.5 2.2s2.5-.7 3.5-2.2"/><circle cx="9.2" cy="10" r="1.1" fill="#2F6B3E"/><circle cx="14.8" cy="10" r="1.1" fill="#2F6B3E"/></svg>`;
+      }
+      if (val === 3) {
+        return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="#B36906" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="#FEF1D6"/><line x1="8.8" y1="15" x2="15.2" y2="15"/><circle cx="9.2" cy="10" r="1.1" fill="#B36906"/><circle cx="14.8" cy="10" r="1.1" fill="#B36906"/></svg>`;
+      }
+      if (val === 2) {
+        return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="#C85A10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="#FDE6D4"/><path d="M8.5 16c1-1.3 2.2-1.9 3.5-1.9s2.5.6 3.5 1.9"/><line x1="7.8" y1="8.6" x2="10.4" y2="9.4"/><line x1="16.2" y1="8.6" x2="13.6" y2="9.4"/><circle cx="9.2" cy="10.8" r="1" fill="#C85A10"/><circle cx="14.8" cy="10.8" r="1" fill="#C85A10"/></svg>`;
+      }
+      return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="#BC3123" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="#FCE2DF"/><path d="M8.2 16.4c1.1-1.8 2.4-2.6 3.8-2.6s2.7.8 3.8 2.6"/><line x1="7.5" y1="8.2" x2="10.8" y2="10"/><line x1="16.5" y1="8.2" x2="13.2" y2="10"/><circle cx="9.2" cy="11.2" r="1.1" fill="#BC3123"/><circle cx="14.8" cy="11.2" r="1.1" fill="#BC3123"/></svg>`;
+    },
+
+    /* Honigglas mit sichtbarem Füllstand (1 = leer bis 5 = randvoll!) */
+    honey: (sz = 24, val = 3) => {
+      const fillHeights = { 1: 0, 2: 3.2, 3: 6.2, 4: 9.2, 5: 11.8 };
+      const fillColors = { 1: "none", 2: "#E6C27A", 3: "#E8A62E", 4: "#D98218", 5: "#B85B06" };
+      const strokeCol = val <= 1 ? "#BC3123" : (val === 2 ? "#9A7451" : "#A85808");
+      const h = fillHeights[val] ?? 6.2;
+      const y = 20 - h;
+      const col = fillColors[val] || "#E8A62E";
+      return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="7" y="3" width="10" height="3" rx="1" fill="${val >= 4 ? "#D98218" : "#DFD1BC"}"/>
+        <path d="M6.5 6h11l1 3v9.5A2.5 2.5 0 0 1 16 21H8a2.5 2.5 0 0 1-2.5-2.5V9l1-3z" fill="#FFFDF9"/>
+        ${h > 0 ? `<rect x="6.5" y="${y}" width="11" height="${h}" rx="1.2" fill="${col}" stroke="none"/>` : `<line x1="9" y1="11" x2="15" y2="17" stroke="#BC3123" stroke-width="2"/><line x1="15" y1="11" x2="9" y2="17" stroke="#BC3123" stroke-width="2"/>`}
+        <path d="M6.5 6h11l1 3v9.5A2.5 2.5 0 0 1 16 21H8a2.5 2.5 0 0 1-2.5-2.5V9l1-3z"/>
+      </svg>`;
+    },
+
+    /* Schutzschild (4–5 = blau/grün mit Häkchen, 3 = gelb neutral, 1–2 = rot mit !) */
+    varroa: (sz = 24, val = 3) => {
+      if (val >= 4) {
+        const sc = val >= 5 ? "#1B5E86" : "#22668D";
+        const bg = val >= 5 ? "#CBE6F5" : "#E0EFF7";
+        return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${bg}" stroke="${sc}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="8.8 12.2 11.2 14.5 15.5 9.8" fill="none"/></svg>`;
+      }
+      if (val === 3) {
+        return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="#FEF1D6" stroke="#B36906" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="8.8" y1="12" x2="15.2" y2="12"/></svg>`;
+      }
+      return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="#FCE2DF" stroke="#BC3123" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8.2" x2="12" y2="13"/><line x1="12" y1="16.2" x2="12.01" y2="16.2"/></svg>`;
+    },
+
     alert: (sz = 22) =>
       `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="#BC3123" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
     eye: (sz = 22) =>
@@ -1460,7 +1502,9 @@
   };
 
   const HR_STATUS_LABELS = { ausbau: "Ausbau", eingetragen: "Eingetragen", verdeckelt: "Verdeckelt" };
-  const TEMP_LABELS = { 1: "Lammfromm", 2: "Ruhig", 3: "Nervös", 4: "Stechlustig" };
+  const GENTLE_LABELS = { 5: "Lammfromm", 4: "Gutmütig", 3: "Mittel", 2: "Nervös", 1: "Stechlustig" };
+  const HONEY_LABELS = { 5: "Sehr stark", 4: "Gut", 3: "Mittel", 2: "Gering", 1: "Kaum" };
+  const VARROA_LABELS = { 5: "Sehr hoch", 4: "Hoch", 3: "Mittel", 2: "Gering", 1: "Anfällig" };
 
   function makeSuper(idx, fill = 35, status = "eingetragen") {
     return { id: idx, fill, status };
@@ -1492,7 +1536,7 @@
   }
 
   function defaultBreedingForId() {
-    return { honeyRating: 3, honeyKg: 0, varroaRating: 3 };
+    return { gentleness: 4, honeyRating: 3, honeyKg: 0, varroaRating: 3 };
   }
 
   const DEMO_HIVES = [
@@ -1501,7 +1545,7 @@
       origin: "Wirtschaftsvolk", status: "stark", temperament: 2, strength: 80, gassen: "6 Waben", futter: "Gut versorgt",
       position: { stand: "Hauptstand (Garten)", benchId: "b1", slot: 1, row: 1, col: 1, facing: "N" },
       dadant: { broodFrames: 6, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, honeySupers: [] },
-      breeding: { honeyRating: 3, honeyKg: 0, varroaRating: 3 },
+      breeding: { gentleness: 4, honeyRating: 3, honeyKg: 0, varroaRating: 3 },
       entries: [{ date: "2026-12-01", text: "Eingewintert auf 6 Brutwaben geschiedet, Gitterboden offen, Flugloch klein" }]
     },
     {
@@ -1509,7 +1553,7 @@
       origin: "Wirtschaftsvolk", status: "stark", temperament: 2, strength: 80, gassen: "5 Waben", futter: "Gut versorgt",
       position: { stand: "Hauptstand (Garten)", benchId: "b1", slot: 2, row: 1, col: 2, facing: "N" },
       dadant: { broodFrames: 5, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, honeySupers: [] },
-      breeding: { honeyRating: 3, honeyKg: 0, varroaRating: 3 },
+      breeding: { gentleness: 4, honeyRating: 3, honeyKg: 0, varroaRating: 3 },
       entries: [{ date: "2026-12-01", text: "Eingewintert auf 5 Brutwaben geschiedet" }]
     }
   ];
@@ -1540,8 +1584,12 @@
     if (!pos.facing) pos.facing = "N";
 
     const br = h.breeding ? { ...h.breeding } : defaultBreedingForId(h.id);
+    if (typeof br.gentleness !== "number") {
+      br.gentleness = h.temperament === 1 ? 5 : (h.temperament === 2 ? 4 : (h.temperament === 3 ? 2 : 1));
+    }
+    br.gentleness = Math.max(1, Math.min(5, br.gentleness));
     if (!br.honeyRating) br.honeyRating = 3;
-    if (typeof br.honeyKg !== "number") br.honeyKg = 20;
+    if (typeof br.honeyKg !== "number") br.honeyKg = 0;
     if (!br.varroaRating) br.varroaRating = 3;
 
     return { ...h, dadant: d, position: pos, breeding: br, entries: Array.isArray(h.entries) ? h.entries : [] };
@@ -1699,8 +1747,9 @@
     let severity = 0; // 0 ok, 1 honey, 2 beobachten, 3 dringend
     if (h.status === "kritisch") { tags.push("Kritisch"); severity = 3; }
     if (/knapp/i.test(h.futter || "")) { tags.push("Futter knapp"); severity = 3; }
-    if (h.temperament >= 4) { tags.push("Stechlustig"); severity = 3; }
-    else if (h.temperament === 3) { tags.push("Nervös"); severity = Math.max(severity, 2); }
+    const g = h.breeding && typeof h.breeding.gentleness === "number" ? h.breeding.gentleness : 4;
+    if (g <= 1) { tags.push("Stechlustig"); severity = 3; }
+    else if (g === 2) { tags.push("Nervös"); severity = Math.max(severity, 2); }
     if (h.status === "beobachten") {
       tags.push(h.dadant.futterzarge ? `${h.dadant.broodFrames} W · Fütterer` : `Beobachten · ${h.dadant.broodFrames} W`);
       severity = Math.max(severity, 2);
@@ -1723,14 +1772,14 @@
   }
 
   function computeBreedingScore(h) {
-    const gentleness = h.temperament === 1 ? 5 : (h.temperament === 2 ? 4 : (h.temperament === 3 ? 2 : 1));
+    const gentleness = Math.max(1, Math.min(5, (h.breeding && typeof h.breeding.gentleness === "number") ? h.breeding.gentleness : 4));
     const honey = Math.max(1, Math.min(5, h.breeding.honeyRating || 3));
     const varroa = Math.max(1, Math.min(5, h.breeding.varroaRating || 3));
     const score = Math.round(((gentleness / 5) * 35) + ((honey / 5) * 35) + ((varroa / 5) * 30));
 
     let verdict = "ok";
     let label = "Gut";
-    if (h.temperament >= 3 || varroa <= 2 || score < 60) {
+    if (gentleness <= 2 || varroa <= 2 || score < 60) {
       verdict = "no";
       label = "Nein";
     } else if (score >= 82 && gentleness >= 4 && varroa >= 4 && honey >= 4) {
@@ -1738,6 +1787,12 @@
       label = "Top";
     }
     return { score, gentleness, honey, honeyKg: h.breeding.honeyKg || 0, varroa, verdict, label };
+  }
+
+  function ratingDotColor(val, highColor) {
+    if (val <= 2) return "red";
+    if (val === 3) return "gold";
+    return highColor;
   }
 
   function renderDots5(val, color) {
@@ -1832,7 +1887,7 @@
       rowsHTML = visible.map(item => {
         if (item.type === "hive") {
           const cls = item.severity >= 3 ? "prio-high" : "prio-warn";
-          const icon = item.severity >= 3 ? ICONS.alert(22) : (item.severity === 1 ? ICONS.honey(22) : ICONS.eye(22));
+          const icon = item.severity >= 3 ? ICONS.alert(22) : (item.severity === 1 ? ICONS.honey(22, 5) : ICONS.eye(22));
           return `
             <div class="next-row ${cls}" onclick="openDetailModal(${item.hiveId}, 'beute')">
               <div class="next-row-left">
@@ -2114,9 +2169,9 @@
     const legendEl = document.getElementById("breed-icon-legend");
 
     legendEl.innerHTML = `
-      <span class="icon-legend-item">${ICONS.gentle(20)} Gutmütigkeit</span>
-      <span class="icon-legend-item">${ICONS.honey(20)} Honig</span>
-      <span class="icon-legend-item">${ICONS.varroa(20)} Varroatoleranz</span>
+      <span class="icon-legend-item">${ICONS.gentle(20, 5)} Gutmütigkeit</span>
+      <span class="icon-legend-item">${ICONS.honey(20, 4)} Honig</span>
+      <span class="icon-legend-item">${ICONS.varroa(20, 5)} Varroatoleranz</span>
       <span class="icon-legend-item">${ICONS.crown(18)} Top-Zucht</span>
     `;
 
@@ -2136,7 +2191,7 @@
     let attHTML = "";
     if (needs.length) {
       attHTML += `<div class="attn-list">` + needs.map(({ h, severity, summary }) => {
-        const icon = severity >= 3 ? ICONS.alert(24) : (severity === 1 ? ICONS.honey(24) : ICONS.eye(24));
+        const icon = severity >= 3 ? ICONS.alert(24) : (severity === 1 ? ICONS.honey(24, 5) : ICONS.eye(24));
         return `
           <div class="attn-row ${severity >= 3 ? "sev-high" : ""}" onclick="openDetailModal(${h.id}, 'beute')">
             <div style="display:flex; align-items:center; gap:12px; min-width:0;">
@@ -2183,16 +2238,16 @@
         </div>
         <div class="breed-icons-grid">
           <div class="trait-pill">
-            ${ICONS.gentle(22)}
-            ${renderDots5(b.gentleness, b.gentleness <= 2 ? "red" : "green")}
+            ${ICONS.gentle(26, b.gentleness)}
+            ${renderDots5(b.gentleness, ratingDotColor(b.gentleness, "green"))}
           </div>
           <div class="trait-pill">
-            ${ICONS.honey(22)}
-            ${renderDots5(b.honey, "gold")}
+            ${ICONS.honey(26, b.honey)}
+            ${renderDots5(b.honey, ratingDotColor(b.honey, "gold"))}
           </div>
           <div class="trait-pill">
-            ${ICONS.varroa(22)}
-            ${renderDots5(b.varroa, b.varroa <= 2 ? "red" : "blue")}
+            ${ICONS.varroa(26, b.varroa)}
+            ${renderDots5(b.varroa, ratingDotColor(b.varroa, "blue"))}
           </div>
         </div>
       </div>`).join("") + `</div>`;
@@ -2443,26 +2498,26 @@
 
         <div class="rating-box">
           <div class="rating-head">
-            <span style="display:inline-flex; align-items:center; gap:8px;">${ICONS.gentle(24)} Gutmütigkeit</span>
-            <span style="color:var(--wood-mid);">${TEMP_LABELS[h.temperament]}</span>
+            <span style="display:inline-flex; align-items:center; gap:8px;">${ICONS.gentle(28, b.gentleness)} Gutmütigkeit</span>
+            <span style="color:var(--wood-mid);">${GENTLE_LABELS[b.gentleness]} (${b.gentleness}/5)</span>
           </div>
-          ${renderTapDots(b.gentleness, "green", "setGentleness5")}
+          ${renderTapDots(b.gentleness, ratingDotColor(b.gentleness, "green"), "setGentleness5")}
         </div>
 
         <div class="rating-box">
           <div class="rating-head">
-            <span style="display:inline-flex; align-items:center; gap:8px;">${ICONS.honey(24)} Honigertrag</span>
-            <span style="color:var(--wood-mid);">${b.honeyKg} kg</span>
+            <span style="display:inline-flex; align-items:center; gap:8px;">${ICONS.honey(28, b.honey)} Honigertrag</span>
+            <span style="color:var(--wood-mid);">${HONEY_LABELS[b.honey]}${b.honeyKg ? ` · ${b.honeyKg} kg` : ""}</span>
           </div>
-          ${renderTapDots(b.honey, "gold", "setHoneyRating5")}
+          ${renderTapDots(b.honey, ratingDotColor(b.honey, "gold"), "setHoneyRating5")}
         </div>
 
         <div class="rating-box">
           <div class="rating-head">
-            <span style="display:inline-flex; align-items:center; gap:8px;">${ICONS.varroa(24)} Varroatoleranz</span>
-            <span style="color:var(--wood-mid);">${b.varroa} / 5</span>
+            <span style="display:inline-flex; align-items:center; gap:8px;">${ICONS.varroa(28, b.varroa)} Varroatoleranz</span>
+            <span style="color:var(--wood-mid);">${VARROA_LABELS[b.varroa]} (${b.varroa}/5)</span>
           </div>
-          ${renderTapDots(b.varroa, "blue", "setVarroaRating5")}
+          ${renderTapDots(b.varroa, ratingDotColor(b.varroa, "blue"), "setVarroaRating5")}
         </div>
 
         <div class="stepper-card" style="display:flex; justify-content:space-between; align-items:center;">
@@ -2619,7 +2674,9 @@
   function setGentleness5(hiveId, val) {
     const h = appState.hives.find(x => x.id === hiveId);
     if (!h) return;
-    h.temperament = val >= 5 ? 1 : (val >= 4 ? 2 : (val >= 2 ? 3 : 4));
+    const v = Math.max(1, Math.min(5, parseInt(val, 10) || 3));
+    h.breeding.gentleness = v;
+    h.temperament = v === 5 ? 1 : (v >= 3 ? 2 : (v === 2 ? 3 : 4));
     saveState();
     writeBackIfConnected();
   }
@@ -2801,10 +2858,10 @@
       const h = appState.hives.find(x => x.id === parseInt(m[1], 10));
       if (!h) return;
       const cleanText = line.replace(/^Volk\s*\d+\s*[:\-–]?\s*/i, "").trim() || line;
-      if (/lammfromm|sehr ruhig/i.test(cleanText)) h.temperament = 1;
-      else if (/ruhig|sanft/i.test(cleanText)) h.temperament = 2;
-      else if (/nervös|aufflieg/i.test(cleanText)) h.temperament = 3;
-      else if (/stechlustig|aggressiv/i.test(cleanText)) h.temperament = 4;
+      if (/lammfromm|sehr ruhig/i.test(cleanText)) { h.breeding.gentleness = 5; h.temperament = 1; }
+      else if (/ruhig|sanft|gutmütig/i.test(cleanText)) { h.breeding.gentleness = 4; h.temperament = 2; }
+      else if (/nervös|aufflieg/i.test(cleanText)) { h.breeding.gentleness = 2; h.temperament = 3; }
+      else if (/stechlustig|aggressiv/i.test(cleanText)) { h.breeding.gentleness = 1; h.temperament = 4; }
       if (/schwach|knapp|weisellos/i.test(cleanText)) h.status = "beobachten";
       if (/stark|sehr gut|top/i.test(cleanText)) h.status = "stark";
 
