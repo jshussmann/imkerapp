@@ -441,6 +441,28 @@
       flex-direction: column;
       align-items: center;
     }
+    /* Ablegerkasten: sichtbar halb so breit wie normale Dadant US Beute, keine Honigräume */
+    .dadant-stack.is-ableger {
+      width: 54%;
+      min-width: 56px;
+      max-width: 82px;
+    }
+    .dadant-stack.is-ableger .dd-lid { height: 24px; padding: 0 4px; }
+    .dadant-stack.is-ableger .dd-lid-name { font-size: 0.7rem; gap: 3px; }
+    .dadant-stack.is-ableger .dd-br { height: 74px; padding: 4px 4px 5px; }
+    .dadant-stack.is-ableger .dd-br-head { font-size: 0.68rem; }
+    .dadant-stack.is-ableger .dd-windel-slot { font-size: 0.56rem; }
+    .hr-pill.ableger-pill {
+      background: var(--sage-soft);
+      color: var(--sage-green);
+      border: 1px solid #9EC8A8;
+    }
+    .yard-tile.is-ableger {
+      width: 52%;
+      border-style: solid;
+      background: linear-gradient(180deg, #91AD98, #63826B);
+      border-color: #35523D;
+    }
     .dd-lid {
       width: 100%;
       height: 30px;
@@ -1166,40 +1188,113 @@
     .mini-tdot.gold { background: var(--honey-gold); }
     .mini-tdot.red { background: var(--alert-red); }
 
-    /* Visueller Stammbaum */
-    .tree-group {
-      margin-bottom: 18px;
-    }
-    .tree-node {
-      background: var(--bg-wax);
-      border: 2px solid var(--border-wood);
-      border-radius: 15px;
-      padding: 12px 13px;
-      cursor: pointer;
-      position: relative;
-      transition: transform 0.12s ease;
-    }
-    .tree-node:active { transform: scale(0.99); }
-    .tree-node.is-bought {
-      background: linear-gradient(180deg, #F5FAFD 0%, #E7F3FA 100%);
-      border-color: #88B8D4;
-    }
-    .tree-node.is-root {
-      border-color: var(--honey-gold);
-      background: linear-gradient(180deg, #FFFDF8 0%, #FCF1DA 100%);
-    }
-    .tree-node-top {
+    /* Seitlich fortlaufender Stammbaum (links -> rechts, Generation für Generation) */
+    .tree-filter-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .htree-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 8px 4px 14px;
+    }
+    .htree-roots {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: max-content;
+    }
+    .htree-branch {
+      display: flex;
+      align-items: center;
+    }
+    .htree-node {
+      width: 186px;
+      flex-shrink: 0;
+      background: var(--bg-wax);
+      border: 2px solid var(--border-wood);
+      border-radius: 14px;
+      padding: 10px 11px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease;
+    }
+    .htree-node:active { transform: scale(0.98); }
+    .htree-node.is-bought {
+      background: linear-gradient(180deg, #F5FAFD 0%, #E7F3FA 100%);
+      border-color: #7BB0CF;
+    }
+    .htree-node.is-root {
+      border-color: var(--honey-gold);
+      background: linear-gradient(180deg, #FFFDF8 0%, #FCF1DA 100%);
+    }
+    .htree-node.is-archived {
+      width: 146px;
+      background: #F1ECE3;
+      border-style: dashed;
+      border-color: #BFB09B;
+      opacity: 0.82;
+    }
+    .htree-node.has-kids::after {
+      content: "";
+      position: absolute;
+      right: -18px;
+      top: 50%;
+      width: 18px;
+      height: 2.5px;
+      background: #B8935E;
+    }
+    .htree-children {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-left: 18px;
+      position: relative;
+    }
+    .htree-child {
+      position: relative;
+      padding-left: 18px;
+      display: flex;
+      align-items: center;
+    }
+    .htree-child::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 18px;
+      height: 2.5px;
+      background: #B8935E;
+    }
+    .htree-child::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: -6px;
+      bottom: -6px;
+      width: 2.5px;
+      background: #B8935E;
+    }
+    .htree-child:first-child::after { top: 50%; }
+    .htree-child:last-child::after { bottom: 50%; }
+    .htree-child:only-child::after { display: none; }
+
+    .tree-node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
     }
     .tree-node-title {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 1rem;
+      gap: 6px;
+      font-size: 0.94rem;
       font-weight: 900;
       min-width: 0;
     }
@@ -1207,18 +1302,19 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      font-size: 0.82rem;
+      gap: 4px;
+      font-size: 0.76rem;
       color: var(--wood-mid);
       font-weight: 700;
+      line-height: 1.3;
     }
     .lineage-pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 900;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
       white-space: nowrap;
     }
@@ -1226,37 +1322,15 @@
     .lineage-pill.zugekauft { background: var(--blue-soft); color: var(--blue-info); }
     .lineage-pill.bestand { background: var(--bg-wood); color: var(--wood-bark); }
     .lineage-pill.schwarm { background: var(--warn-soft); color: var(--warn-amber); }
-
-    .tree-children {
-      margin-left: 20px;
-      padding-left: 16px;
-      border-left: 3px solid #C5A372;
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .tree-branch {
-      position: relative;
-    }
-    .tree-branch::before {
-      content: "";
-      position: absolute;
-      left: -16px;
-      top: 24px;
-      width: 14px;
-      height: 3px;
-      background: #C5A372;
-    }
     .queen-hist-chip {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       background: rgba(255, 253, 249, 0.9);
       border: 1px solid var(--border-wood);
-      border-radius: 8px;
-      padding: 2px 7px;
-      font-size: 0.75rem;
+      border-radius: 7px;
+      padding: 2px 6px;
+      font-size: 0.7rem;
       font-weight: 700;
       color: var(--wood-mid);
     }
@@ -1353,13 +1427,20 @@
     <div id="eval-view-tree" style="display:none;">
       <div class="panel">
         <div class="panel-title">
-          <span>Stammbaum &amp; Abstammung</span>
+          <span>Stammbaum (links &rarr; rechts)</span>
           <span id="tree-summary-badge"></span>
         </div>
+        <div class="tree-filter-bar">
+          <div class="segmented" style="max-width:300px;">
+            <button class="seg-btn active" id="tree-filter-active" onclick="setTreeFilter('active')">Aktive Linien</button>
+            <button class="seg-btn" id="tree-filter-all" onclick="setTreeFilter('all')">Alle (+ Archiv)</button>
+          </div>
+          <span style="font-size:0.78rem; font-weight:700; color:var(--wood-light);">&harr; Seitlich wischen</span>
+        </div>
         <div class="icon-legend-bar">
-          <span class="lineage-pill bestand">Stamm / Bestand</span>
+          <span class="lineage-pill bestand">Bestand</span>
           <span class="lineage-pill ableger">Ableger</span>
-          <span class="lineage-pill zugekauft">Zugekaufte Kö</span>
+          <span class="lineage-pill zugekauft">Zugekauft</span>
           <span class="lineage-pill schwarm">Schwarm</span>
         </div>
         <div id="eval-tree-container"></div>
@@ -1495,7 +1576,7 @@
         </div>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <div class="form-group">
+        <div class="form-group" id="entry-hr-wrap">
           <label for="entry-hr-count">Honigräume</label>
           <select id="entry-hr-count">
             <option value="keep">Unverändert</option>
@@ -1540,9 +1621,18 @@
       <button class="close-btn" onclick="closeModal('add-hive-modal')">&times;</button>
     </div>
     <form onsubmit="createHive(event)">
-      <div class="form-group">
-        <label for="new-hive-stand">Bienenstand</label>
-        <select id="new-hive-stand"></select>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label for="new-hive-stand">Bienenstand</label>
+          <select id="new-hive-stand"></select>
+        </div>
+        <div class="form-group">
+          <label for="new-hive-type">Beutentyp</label>
+          <select id="new-hive-type" onchange="toggleNewHiveType()">
+            <option value="dadant">Dadant US (12er)</option>
+            <option value="ableger">Ablegerkasten (6er, ½ breit)</option>
+          </select>
+        </div>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
         <div class="form-group">
@@ -1566,7 +1656,7 @@
             <option value="pink">Pink</option>
           </select>
         </div>
-        <div class="form-group">
+        <div class="form-group" id="new-hive-hr-wrap">
           <label for="new-hive-hr">Honigräume</label>
           <select id="new-hive-hr">
             <option value="0" selected>0 HR</option>
@@ -1777,7 +1867,7 @@
 
   const DEMO_HIVES = [
     {
-      id: 1, name: "Volk 1", queen: "Kö 2025 blau", queenColor: "blue",
+      id: 1, name: "Volk 1", queen: "Kö 2025 blau", queenColor: "blue", hiveType: "dadant", archived: false,
       origin: "Stammvolk", status: "stark", temperament: 2, strength: 85, gassen: "6 Waben", futter: "Gut versorgt",
       position: { stand: "Hauptstand (Garten)", benchId: "b1", slot: 1, row: 1, col: 1, facing: "N" },
       dadant: { broodFrames: 6, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, honeySupers: [] },
@@ -1786,13 +1876,13 @@
       entries: [{ date: "2026-12-01", text: "Eingewintert auf 6 Brutwaben geschiedet" }]
     },
     {
-      id: 2, name: "Volk 2", queen: "Kö 2026 weiß", queenColor: "white",
-      origin: "Ableger aus Volk 1", status: "stark", temperament: 2, strength: 80, gassen: "5 Waben", futter: "Gut versorgt",
+      id: 2, name: "Ableger 2", queen: "Kö 2026 weiß", queenColor: "white", hiveType: "ableger", archived: false,
+      origin: "Ableger aus Volk 1", status: "stark", temperament: 2, strength: 80, gassen: "4 Waben", futter: "Gut versorgt",
       position: { stand: "Hauptstand (Garten)", benchId: "b1", slot: 2, row: 1, col: 2, facing: "N" },
-      dadant: { broodFrames: 5, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, honeySupers: [] },
+      dadant: { broodFrames: 4, maxBroodFrames: 6, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, honeySupers: [] },
       breeding: { gentleness: 4, gentlenessLog: [{ date: "2026-06-15", score: 4 }], honeyRating: 3, honeyKg: 0, varroaRating: 3 },
       lineage: { sourceType: "ableger", parentHiveId: 1, parentLabel: "Volk 1", breeder: "", year: 2026, queenHistory: [] },
-      entries: [{ date: "2026-12-01", text: "Ableger eingewintert auf 5 Waben" }]
+      entries: [{ date: "2026-12-01", text: "Im 6er Ablegerkasten auf 4 Waben" }]
     }
   ];
 
@@ -1801,13 +1891,23 @@
   const INITIAL_TASKS = [];
 
   function normalizeHive(h, index) {
+    const hiveType = h.hiveType === "ableger" ? "ableger" : "dadant";
+    const archived = Boolean(h.archived);
     const d = h.dadant ? { ...h.dadant } : defaultDadantForId(h.id);
     if (!Array.isArray(d.honeySupers)) d.honeySupers = [];
-    if (!d.maxBroodFrames) d.maxBroodFrames = 12;
-    if (typeof d.broodFrames !== "number") d.broodFrames = parseInt(String(h.gassen || "6"), 10) || 6;
+    d.maxBroodFrames = hiveType === "ableger" ? 6 : (d.maxBroodFrames || 12);
+    if (typeof d.broodFrames !== "number") d.broodFrames = parseInt(String(h.gassen || "5"), 10) || 5;
+    d.broodFrames = Math.max(1, Math.min(d.maxBroodFrames, d.broodFrames));
     if (typeof d.schied !== "boolean") d.schied = true;
-    if (typeof d.asg !== "boolean") d.asg = d.honeySupers.length > 0;
-    if (typeof d.bienenflucht !== "boolean") d.bienenflucht = false;
+    if (hiveType === "ableger") {
+      // Ablegerkästen bekommen keine Honigräume und kein ASG
+      d.honeySupers = [];
+      d.asg = false;
+      d.bienenflucht = false;
+    } else {
+      if (typeof d.asg !== "boolean") d.asg = d.honeySupers.length > 0;
+      if (typeof d.bienenflucht !== "boolean") d.bienenflucht = false;
+    }
     if (typeof d.futterzarge !== "boolean") d.futterzarge = false;
     if (typeof d.windel !== "boolean") d.windel = false;
     if (!d.flugloch) d.flugloch = "offen";
@@ -1815,8 +1915,8 @@
     if (typeof d.weightDate !== "string") d.weightDate = "";
     if (typeof d.weightTargetOneSideKg !== "number") d.weightTargetOneSideKg = 20;
 
-    const pos = h.position ? { ...h.position } : { stand: "Hauptstand", row: 1, col: index + 1, facing: "N" };
-    if (!pos.stand) pos.stand = "Hauptstand";
+    const pos = h.position ? { ...h.position } : { stand: "Hauptstand (Garten)", row: 1, col: index + 1, facing: "N" };
+    if (!pos.stand) pos.stand = "Hauptstand (Garten)";
     if (!pos.row) pos.row = 1;
     if (!pos.col) pos.col = index + 1;
     if (!pos.facing) pos.facing = "N";
@@ -1842,12 +1942,36 @@
     if (!lin.sourceType) lin.sourceType = "bestand";
     if (!Array.isArray(lin.queenHistory)) lin.queenHistory = [];
 
-    return { ...h, dadant: d, position: pos, breeding: br, lineage: lin, entries: Array.isArray(h.entries) ? h.entries : [] };
+    return { ...h, hiveType, archived, dadant: d, position: pos, breeding: br, lineage: lin, entries: Array.isArray(h.entries) ? h.entries : [] };
+  }
+
+  function findFreePlanCell(state, standName, preferredRow = 1, preferredCol = 1, excludeHiveId = null) {
+    const cols = state.gridCols || 6;
+    if (!state.gridRows || state.gridRows < 3) state.gridRows = 3;
+    const used = new Set();
+    (state.hives || []).forEach(h => {
+      if (h.archived || h.id === excludeHiveId) return;
+      if ((h.position.stand || state.stands[0]) === standName && h.position.row && h.position.col) {
+        used.add(`${h.position.row}:${h.position.col}`);
+      }
+    });
+    if (preferredRow >= 1 && preferredRow <= state.gridRows && preferredCol >= 1 && preferredCol <= cols && !used.has(`${preferredRow}:${preferredCol}`)) {
+      return { row: preferredRow, col: preferredCol };
+    }
+    for (let r = 1; r <= state.gridRows; r++) {
+      for (let c = 1; c <= cols; c++) {
+        if (!used.has(`${r}:${c}`)) return { row: r, col: c };
+      }
+    }
+    state.gridRows += 1;
+    return { row: state.gridRows, col: 1 };
   }
 
   function ensureStands(state) {
+    if (!state.gridCols || state.gridCols < 6) state.gridCols = 6;
+    if (!state.gridRows || state.gridRows < 3) state.gridRows = 3;
     const set = new Set(Array.isArray(state.stands) && state.stands.length ? state.stands : ["Hauptstand (Garten)", "Ablegerstand"]);
-    (state.hives || []).forEach(h => { if (h.position && h.position.stand) set.add(h.position.stand); });
+    (state.hives || []).forEach(h => { if (!h.archived && h.position && h.position.stand) set.add(h.position.stand); });
     state.stands = Array.from(set);
     if (!state.activeStand || !state.stands.includes(state.activeStand)) {
       state.activeStand = state.stands[0];
@@ -1858,7 +1982,7 @@
     state.stands.forEach((st, sIdx) => {
       const isMain = st === "Hauptstand" || st === "Hauptstand (Garten)";
       const curBenches = state.standConfigs[st] && Array.isArray(state.standConfigs[st].benches) ? state.standConfigs[st].benches : [];
-      const stHivesCount = (state.hives || []).filter(h => (h.position.stand || state.stands[0]) === st).length;
+      const stHivesCount = (state.hives || []).filter(h => !h.archived && (h.position.stand || state.stands[0]) === st).length;
       const curCap = curBenches.reduce((sum, b) => sum + (b.capacity || 3), 0);
 
       if (!curBenches.length || (isMain && curBenches.length === 1 && curCap < stHivesCount)) {
@@ -1873,43 +1997,82 @@
         }
       }
     });
-    // Ensure every hive has a unique, valid benchId & slot (auto-adds bench if capacity exceeded)
+    // Ensure every active hive has a unique bench slot AND a unique in-bounds Lageplan (row, col)
     state.stands.forEach((st, sIdx) => {
       const benches = state.standConfigs[st].benches;
       const benchMap = new Map(benches.map(b => [b.id, b]));
-      const stHives = (state.hives || []).filter(h => (h.position.stand || state.stands[0]) === st);
-      const used = new Set();
-      const needsSlot = [];
+      const stHives = (state.hives || []).filter(h => !h.archived && (h.position.stand || state.stands[0]) === st);
+      const usedBench = new Set();
+      const needsBench = [];
 
       stHives.forEach(h => {
         const b = benchMap.get(h.position.benchId);
         const key = `${h.position.benchId}:${h.position.slot}`;
-        if (b && h.position.slot >= 1 && h.position.slot <= b.capacity && !used.has(key)) {
-          used.add(key);
+        if (b && h.position.slot >= 1 && h.position.slot <= b.capacity && !usedBench.has(key)) {
+          usedBench.add(key);
         } else {
-          needsSlot.push(h);
+          needsBench.push(h);
         }
       });
 
-      needsSlot.forEach(h => {
+      needsBench.forEach(h => {
         for (const b of benches) {
           for (let sl = 1; sl <= b.capacity; sl++) {
             const key = `${b.id}:${sl}`;
-            if (!used.has(key)) {
+            if (!usedBench.has(key)) {
               h.position.benchId = b.id;
               h.position.slot = sl;
-              used.add(key);
+              usedBench.add(key);
               return;
             }
           }
         }
-        // Capacity full: automatically add a new 3er-Bock so no hive is ever hidden
         const newBench = { id: `s${sIdx + 1}_b${benches.length + 1}`, name: `Bock ${benches.length + 1} (3er-Bock)`, capacity: 3 };
         benches.push(newBench);
         benchMap.set(newBench.id, newBench);
         h.position.benchId = newBench.id;
         h.position.slot = 1;
-        used.add(`${newBench.id}:1`);
+        usedBench.add(`${newBench.id}:1`);
+      });
+
+      // Deduplicate & bounds-check Lageplan (row, col) so new hives NEVER overwrite each other
+      const usedPlan = new Set();
+      stHives.forEach(h => {
+        const r = h.position.row;
+        const c = h.position.col;
+        const valid = Number.isInteger(r) && Number.isInteger(c) && r >= 1 && r <= state.gridRows && c >= 1 && c <= state.gridCols && !usedPlan.has(`${r}:${c}`);
+        if (valid) {
+          usedPlan.add(`${r}:${c}`);
+        } else {
+          const bIdx = Math.max(0, benches.findIndex(b => b.id === h.position.benchId));
+          const prefR = bIdx + 1;
+          const prefC = h.position.slot || 1;
+          let placed = false;
+          if (prefR >= 1 && prefR <= state.gridRows && prefC >= 1 && prefC <= state.gridCols && !usedPlan.has(`${prefR}:${prefC}`)) {
+            h.position.row = prefR;
+            h.position.col = prefC;
+            usedPlan.add(`${prefR}:${prefC}`);
+            placed = true;
+          }
+          if (!placed) {
+            for (let rr = 1; rr <= state.gridRows && !placed; rr++) {
+              for (let cc = 1; cc <= state.gridCols && !placed; cc++) {
+                if (!usedPlan.has(`${rr}:${cc}`)) {
+                  h.position.row = rr;
+                  h.position.col = cc;
+                  usedPlan.add(`${rr}:${cc}`);
+                  placed = true;
+                }
+              }
+            }
+          }
+          if (!placed) {
+            state.gridRows += 1;
+            h.position.row = state.gridRows;
+            h.position.col = 1;
+            usedPlan.add(`${state.gridRows}:1`);
+          }
+        }
       });
     });
     return state;
@@ -1955,6 +2118,7 @@
   let appState = loadInitialState();
   let standViewMode = "stand";
   let evalSubView = "overview";
+  let treeFilterMode = "active";
   let positionEditMode = false;
   let selectedMoveHiveId = null;
   let showAddTaskInput = false;
@@ -2066,9 +2230,13 @@
     return html + `</span>`;
   }
 
+  function getActiveHives() {
+    return appState.hives.filter(h => !h.archived);
+  }
+
   function getStandHives(standName) {
-    return appState.hives
-      .filter(h => (h.position.stand || "Hauptstand") === standName)
+    return getActiveHives()
+      .filter(h => (h.position.stand || appState.stands[0]) === standName)
       .sort((a, b) => (a.position.row - b.position.row) || (a.position.col - b.position.col) || (a.id - b.id));
   }
 
@@ -2220,8 +2388,9 @@
      ======================================================= */
   function renderDadantStackHTML(h) {
     const d = h.dadant;
+    const isAbl = h.hiveType === "ableger";
     const dotClass = "dot-" + (h.queenColor || "pink");
-    const hrCount = d.honeySupers.length;
+    const hrCount = isAbl ? 0 : d.honeySupers.length;
 
     let supersHTML = "";
     for (let i = hrCount - 1; i >= 0; i--) {
@@ -2234,7 +2403,7 @@
     }
 
     let framesHTML = "";
-    const maxF = d.maxBroodFrames || 12;
+    const maxF = isAbl ? 6 : (d.maxBroodFrames || 12);
     const broodF = Math.max(0, Math.min(maxF, d.broodFrames || 0));
     for (let f = 1; f <= maxF; f++) {
       framesHTML += `<div class="dd-frame-slot ${f <= broodF ? "brood" : ""}"></div>`;
@@ -2242,21 +2411,21 @@
     }
 
     return `
-      <div class="dadant-stack">
+      <div class="dadant-stack ${isAbl ? "is-ableger" : ""}">
         <div class="dd-lid">
           <span class="dd-lid-name"><span class="opalith-dot ${dotClass}"></span>${escapeHtml(h.name)}</span>
           <span class="dd-status-dot ${h.status}"></span>
         </div>
         ${d.futterzarge ? `<div class="dd-feeder">Fütterer</div>` : ""}
         ${supersHTML}
-        ${d.bienenflucht ? `<div class="dd-escape"></div>` : ""}
-        ${d.asg ? `<div class="dd-asg"></div>` : ""}
+        ${!isAbl && d.bienenflucht ? `<div class="dd-escape"></div>` : ""}
+        ${!isAbl && d.asg ? `<div class="dd-asg"></div>` : ""}
         <div class="dd-br">
-          <div class="dd-br-head"><span>${typeof d.weightOneSideKg === "number" ? `~${Math.round(d.weightOneSideKg * 2)} kg` : "BR"}</span><span>${broodF} W</span></div>
+          <div class="dd-br-head"><span>${typeof d.weightOneSideKg === "number" ? `~${Math.round(d.weightOneSideKg * 2)} kg` : (isAbl ? "Abl" : "BR")}</span><span>${broodF} W</span></div>
           <div class="dd-frames-strip">${framesHTML}</div>
         </div>
         <div class="dd-floor-rear">
-          <div class="dd-windel-slot ${d.windel ? "in" : "out"}">${d.windel ? "Windel drin" : "Gitter offen"}</div>
+          <div class="dd-windel-slot ${d.windel ? "in" : "out"}">${d.windel ? "Windel" : (isAbl ? "Offen" : "Gitter offen")}</div>
         </div>
       </div>`;
   }
@@ -2296,7 +2465,7 @@
                   ${breed.verdict === "top" ? ICONS.crown(18) : ""}
                   ${attn.severity >= 3 ? ICONS.alert(17) : (attn.severity === 2 ? ICONS.eye(17) : "")}
                 </div>
-                <span class="hr-pill ${hrCount === 0 ? "zero" : ""}">${hrCount} HR</span>
+                <span class="hr-pill ${h.hiveType === "ableger" ? "ableger-pill" : (hrCount === 0 ? "zero" : "")}">${h.hiveType === "ableger" ? "Ableger" : `${hrCount} HR`}</span>
               </div>
               ${renderDadantStackHTML(h)}
             </div>`;
@@ -2399,11 +2568,12 @@
         const h = occupied.get(`${r}:${c}`);
         if (h) {
           const sel = selectedMoveHiveId === h.id;
+          const isAbl = h.hiveType === "ableger";
           cells += `
             <div class="yard-cell" onclick="onPlanCellClick(${r}, ${c}, ${h.id})">
-              <div class="yard-tile ${sel ? "selected" : ""}">
+              <div class="yard-tile ${sel ? "selected" : ""} ${isAbl ? "is-ableger" : ""}">
                 <strong>${escapeHtml(h.name)}</strong>
-                <span>${h.dadant.honeySupers.length} HR</span>
+                <span>${isAbl ? `Abl · ${h.dadant.broodFrames}W` : `${h.dadant.honeySupers.length} HR`}</span>
               </div>
             </div>`;
         } else {
@@ -2440,7 +2610,7 @@
 
     const needs = [];
     const ok = [];
-    appState.hives.forEach(h => {
+    getActiveHives().forEach(h => {
       const a = analyzeHiveAttention(h);
       if (a.severity >= 1) needs.push({ h, ...a });
       else ok.push(h);
@@ -2480,8 +2650,8 @@
     }
     attEl.innerHTML = attHTML;
 
-    // Weiterzucht-Ranking
-    const ranked = appState.hives
+    // Weiterzucht-Ranking (nur aktive Völker)
+    const ranked = getActiveHives()
       .map(h => ({ h, b: computeBreedingScore(h) }))
       .sort((a, b) => b.b.score - a.b.score);
     const topCount = ranked.filter(x => x.b.verdict === "top").length;
@@ -2535,6 +2705,13 @@
     document.getElementById("eval-view-tree").style.display = view === "tree" ? "block" : "none";
   }
 
+  function setTreeFilter(mode) {
+    treeFilterMode = mode;
+    document.getElementById("tree-filter-active").classList.toggle("active", mode === "active");
+    document.getElementById("tree-filter-all").classList.toggle("active", mode === "all");
+    renderGenealogyTree();
+  }
+
   function renderGenealogyTree() {
     const container = document.getElementById("eval-tree-container");
     const badge = document.getElementById("tree-summary-badge");
@@ -2555,64 +2732,89 @@
       }
     });
 
-    // Sort roots: parents with descendants first, then zugekauft, then rest
-    roots.sort((a, b) => {
-      const ca = (childrenMap.get(a.id) || []).length;
-      const cb = (childrenMap.get(b.id) || []).length;
-      if (cb !== ca) return cb - ca;
-      const ba = a.lineage.sourceType === "zugekauft" ? 1 : 0;
-      const bb = b.lineage.sourceType === "zugekauft" ? 1 : 0;
-      if (bb !== ba) return bb - ba;
-      return a.id - b.id;
-    });
+    // Prüfe rekursiv, ob ein Ast noch mindestens ein aktives (nicht aufgelöstes) Volk enthält
+    function hasActiveInSubtree(h, seen = new Set()) {
+      if (seen.has(h.id)) return false;
+      seen.add(h.id);
+      if (!h.archived) return true;
+      return (childrenMap.get(h.id) || []).some(k => hasActiveInSubtree(k, new Set(seen)));
+    }
 
-    const boughtCount = hives.filter(h => h.lineage && h.lineage.sourceType === "zugekauft").length;
-    const ablegerCount = hives.filter(h => h.lineage && h.lineage.sourceType === "ableger").length;
-    if (badge) badge.innerHTML = `<span class="breed-badge ok">${roots.length} Linien · ${ablegerCount} Ableger · ${boughtCount} Zukauf</span>`;
+    const visibleRoots = roots
+      .filter(r => treeFilterMode === "all" || hasActiveInSubtree(r))
+      .sort((a, b) => {
+        const ca = (childrenMap.get(a.id) || []).length;
+        const cb = (childrenMap.get(b.id) || []).length;
+        if (cb !== ca) return cb - ca;
+        const ba = a.lineage.sourceType === "zugekauft" ? 1 : 0;
+        const bb = b.lineage.sourceType === "zugekauft" ? 1 : 0;
+        if (bb !== ba) return bb - ba;
+        return a.id - b.id;
+      });
+
+    const activeCount = hives.filter(h => !h.archived).length;
+    const archivedCount = hives.length - activeCount;
+    if (badge) badge.innerHTML = `<span class="breed-badge ok">${visibleRoots.length} Linien · ${activeCount} aktiv${archivedCount ? ` · ${archivedCount} Archiv` : ""}</span>`;
 
     const visited = new Set();
-    function renderNode(h, depth) {
-      if (visited.has(h.id) || depth > 6) return "";
+    function renderBranch(h, depth) {
+      if (visited.has(h.id) || depth > 8) return "";
       visited.add(h.id);
       const lin = h.lineage || { sourceType: "bestand", queenHistory: [] };
       const b = computeBreedingScore(h);
-      const kids = (childrenMap.get(h.id) || []).sort((x, y) => x.id - y.id);
-      const nodeCls = lin.sourceType === "zugekauft" ? "is-bought" : (depth === 0 && kids.length ? "is-root" : "");
+      const kids = (childrenMap.get(h.id) || [])
+        .filter(k => treeFilterMode === "all" || hasActiveInSubtree(k))
+        .sort((x, y) => (x.lineage.year || 0) - (y.lineage.year || 0) || x.id - y.id);
+
+      const nodeCls = [
+        h.archived ? "is-archived" : (lin.sourceType === "zugekauft" ? "is-bought" : (depth === 0 && kids.length ? "is-root" : "")),
+        kids.length ? "has-kids" : ""
+      ].filter(Boolean).join(" ");
       const srcLabel = SOURCE_LABELS[lin.sourceType] || "Bestand";
-      const histChips = (lin.queenHistory || []).slice(0, 2).map(q =>
-        `<span class="queen-hist-chip">${q.date ? formatDateDE(q.date) + ": " : ""}${escapeHtml(q.note || q.queen)}</span>`
-      ).join("");
+
+      const nodeHTML = h.archived
+        ? `
+          <div class="htree-node ${nodeCls}" onclick="openDetailModal(${h.id}, 'karte')">
+            <div class="tree-node-top">
+              <div class="tree-node-title"><span>&#10013; ${escapeHtml(h.name)}</span></div>
+              <span class="lineage-pill ${lin.sourceType}">${lin.year || ""}</span>
+            </div>
+            <div class="tree-node-meta">
+              <span>${escapeHtml(h.queen)}</span>
+              <span>&bull; Aufgelöst</span>
+            </div>
+          </div>`
+        : `
+          <div class="htree-node ${nodeCls}" onclick="openDetailModal(${h.id}, 'karte')">
+            <div class="tree-node-top">
+              <div class="tree-node-title">
+                <span class="opalith-dot dot-${h.queenColor || "pink"}"></span>
+                <span>${escapeHtml(h.name)}</span>
+                ${b.verdict === "top" ? ICONS.crown(16) : ""}
+              </div>
+              ${ICONS.gentle(21, b.gentleness)}
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:5px;">
+              <span class="lineage-pill ${lin.sourceType}">${srcLabel}${lin.year ? " " + lin.year : ""}</span>
+              ${h.hiveType === "ableger" ? `<span class="lineage-pill ableger">Ablegerkasten</span>` : ""}
+            </div>
+            <div class="tree-node-meta">
+              <span>${escapeHtml(h.queen)}</span>
+              ${lin.breeder ? `<span>&bull; ${escapeHtml(lin.breeder)}</span>` : ""}
+              <span>&bull; Ø ${b.gentlenessAvg.toFixed(1).replace(".", ",")}/5</span>
+            </div>
+          </div>`;
 
       const kidsHTML = kids.length
-        ? `<div class="tree-children">${kids.map(k => `<div class="tree-branch">${renderNode(k, depth + 1)}</div>`).join("")}</div>`
+        ? `<div class="htree-children">${kids.map(k => `<div class="htree-child">${renderBranch(k, depth + 1)}</div>`).join("")}</div>`
         : "";
 
-      return `
-        <div class="tree-node ${nodeCls}" onclick="openDetailModal(${h.id}, 'karte')">
-          <div class="tree-node-top">
-            <div class="tree-node-title">
-              <span class="opalith-dot dot-${h.queenColor || "pink"}"></span>
-              <span>${escapeHtml(h.name)}</span>
-              ${b.verdict === "top" ? ICONS.crown(18) : ""}
-            </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              ${ICONS.gentle(22, b.gentleness)}
-              <span class="lineage-pill ${lin.sourceType}">${srcLabel}${lin.year ? " " + lin.year : ""}</span>
-            </div>
-          </div>
-          <div class="tree-node-meta">
-            <span>${escapeHtml(h.queen)}</span>
-            ${lin.breeder ? `<span>&bull; ${escapeHtml(lin.breeder)}</span>` : ""}
-            <span>&bull; Ø ${b.gentlenessAvg.toFixed(1).replace(".", ",")}/5</span>
-            ${kids.length ? `<span>&bull; ${kids.length} ${kids.length === 1 ? "Ableger" : "Ableger"}</span>` : ""}
-          </div>
-          ${histChips ? `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:7px;">${histChips}</div>` : ""}
-        </div>
-        ${kidsHTML}`;
+      return `<div class="htree-branch">${nodeHTML}${kidsHTML}</div>`;
     }
 
-    container.innerHTML = roots.map(r => `<div class="tree-group">${renderNode(r, 0)}</div>`).join("") ||
-      `<p style="color:var(--wood-mid);">Noch keine Völker im Stammbaum.</p>`;
+    container.innerHTML = visibleRoots.length
+      ? `<div class="htree-scroll"><div class="htree-roots">${visibleRoots.map(r => renderBranch(r, 0)).join("")}</div></div>`
+      : `<p style="color:var(--wood-mid);">Keine passenden Linien vorhanden.</p>`;
   }
 
   function renderBestandsbuch() {
@@ -2729,42 +2931,57 @@
     const el = document.getElementById("detail-content");
 
     if (activeDetailTab === "beute") {
+      const isAbl = h.hiveType === "ableger";
       let hrRows = "";
-      for (let i = d.honeySupers.length - 1; i >= 0; i--) {
-        const hr = d.honeySupers[i];
-        hrRows += `
-          <div class="hr-detail-row">
-            <strong style="min-width:46px;">HR ${i + 1}</strong>
-            <select style="min-height:44px; padding:8px; flex:1;" onchange="setSuperField(${h.id}, ${i}, 'status', this.value)">
-              <option value="ausbau" ${hr.status === "ausbau" ? "selected" : ""}>Ausbau</option>
-              <option value="eingetragen" ${hr.status === "eingetragen" ? "selected" : ""}>Eingetragen</option>
-              <option value="verdeckelt" ${hr.status === "verdeckelt" ? "selected" : ""}>Verdeckelt</option>
-            </select>
-            <input type="number" min="0" max="100" step="10" value="${hr.fill}" style="width:74px; min-height:44px; padding:8px; text-align:center;" onchange="setSuperField(${h.id}, ${i}, 'fill', this.value)" />
-            <strong>%</strong>
-          </div>`;
+      if (!isAbl) {
+        for (let i = d.honeySupers.length - 1; i >= 0; i--) {
+          const hr = d.honeySupers[i];
+          hrRows += `
+            <div class="hr-detail-row">
+              <strong style="min-width:46px;">HR ${i + 1}</strong>
+              <select style="min-height:44px; padding:8px; flex:1;" onchange="setSuperField(${h.id}, ${i}, 'status', this.value)">
+                <option value="ausbau" ${hr.status === "ausbau" ? "selected" : ""}>Ausbau</option>
+                <option value="eingetragen" ${hr.status === "eingetragen" ? "selected" : ""}>Eingetragen</option>
+                <option value="verdeckelt" ${hr.status === "verdeckelt" ? "selected" : ""}>Verdeckelt</option>
+              </select>
+              <input type="number" min="0" max="100" step="10" value="${hr.fill}" style="width:74px; min-height:44px; padding:8px; text-align:center;" onchange="setSuperField(${h.id}, ${i}, 'fill', this.value)" />
+              <strong>%</strong>
+            </div>`;
+        }
       }
 
       el.innerHTML = `
-        <div class="stepper-card">
-          <div class="stepper-row">
-            <div>
-              <div class="stepper-label">Honigräume (HR)</div>
-              <div class="stepper-sub">Dadant US Halbzargen</div>
-            </div>
-            <div class="stepper-btns">
-              <button class="btn-step" onclick="adjustSuperCount(${h.id}, -1, true)" ${d.honeySupers.length === 0 ? "disabled" : ""}>&minus;</button>
-              <span class="step-val">${d.honeySupers.length}</span>
-              <button class="btn-step gold" onclick="adjustSuperCount(${h.id}, 1, true)">+</button>
+        ${isAbl ? `
+          <div class="stepper-card" style="background:var(--sage-soft); border-color:#9EC8A8;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <div>
+                <div class="stepper-label" style="color:var(--sage-green);">Ablegerkasten (6er, ½ breit)</div>
+                <div class="stepper-sub">Ohne Honigräume</div>
+              </div>
+              <button type="button" class="btn-tool" style="min-height:42px; padding:6px 12px; font-size:0.84rem;" onclick="switchHiveType(${h.id}, 'dadant')">In 12er umlogieren</button>
             </div>
           </div>
-        </div>
+        ` : `
+          <div class="stepper-card">
+            <div class="stepper-row">
+              <div>
+                <div class="stepper-label">Honigräume (HR)</div>
+                <div class="stepper-sub">Dadant US Halbzargen</div>
+              </div>
+              <div class="stepper-btns">
+                <button class="btn-step" onclick="adjustSuperCount(${h.id}, -1, true)" ${d.honeySupers.length === 0 ? "disabled" : ""}>&minus;</button>
+                <span class="step-val">${d.honeySupers.length}</span>
+                <button class="btn-step gold" onclick="adjustSuperCount(${h.id}, 1, true)">+</button>
+              </div>
+            </div>
+          </div>
+        `}
 
         <div class="stepper-card">
           <div class="stepper-row">
             <div>
               <div class="stepper-label">Brutwaben vor Schied</div>
-              <div class="stepper-sub">12er Dadant US Brutraum</div>
+              <div class="stepper-sub">${isAbl ? "6er Ablegerkasten" : "12er Dadant US Brutraum"}</div>
             </div>
             <div class="stepper-btns">
               <button class="btn-step" onclick="stepBroodFrames(${h.id}, -1)" ${d.broodFrames <= 1 ? "disabled" : ""}>&minus;</button>
@@ -2777,9 +2994,9 @@
         <div class="toggle-grid">
           <button type="button" class="toggle-tile ${d.windel ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'windel')"><span>Boden</span><span>${d.windel ? "WINDEL" : "GITTER OFFEN"}</span></button>
           <button type="button" class="toggle-tile ${d.schied ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'schied')"><span>Schied</span><span>${d.schied ? "AN" : "AUS"}</span></button>
-          <button type="button" class="toggle-tile ${d.asg ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'asg')"><span>ASG</span><span>${d.asg ? "AN" : "AUS"}</span></button>
           <button type="button" class="toggle-tile ${d.futterzarge ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'futterzarge')"><span>Fütterer</span><span>${d.futterzarge ? "AN" : "AUS"}</span></button>
-          <button type="button" class="toggle-tile ${d.bienenflucht ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'bienenflucht')"><span>Bienenflucht</span><span>${d.bienenflucht ? "AN" : "AUS"}</span></button>
+          ${!isAbl ? `<button type="button" class="toggle-tile ${d.asg ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'asg')"><span>ASG</span><span>${d.asg ? "AN" : "AUS"}</span></button>` : ""}
+          ${!isAbl ? `<button type="button" class="toggle-tile ${d.bienenflucht ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'bienenflucht')"><span>Bienenflucht</span><span>${d.bienenflucht ? "AN" : "AUS"}</span></button>` : ""}
         </div>
 
         <div class="stepper-card">
@@ -2938,7 +3155,8 @@
           <input type="text" value="${escapeHtml(lin.breeder || "")}" placeholder="Züchter / Linie" onchange="updateLineageField(${h.id}, 'breeder', this.value)" />
           <input type="number" min="2020" max="2035" value="${lin.year || 2026}" placeholder="Jahr" onchange="updateLineageField(${h.id}, 'year', parseInt(this.value, 10) || 2026)" />
         </div>
-        <button type="button" class="btn-big secondary" style="min-height:46px; font-size:0.9rem;" onclick="promptRequeen(${h.id})">&#8635; Königin umweiseln (Historie + neuer Verlauf)</button>
+        <button type="button" class="btn-big secondary" style="min-height:46px; font-size:0.9rem; margin-bottom:8px;" onclick="promptRequeen(${h.id})">&#8635; Königin umweiseln (Historie + neuer Verlauf)</button>
+        <button type="button" class="btn-big ${h.archived ? "" : "danger"}" style="min-height:46px; font-size:0.9rem;" onclick="toggleArchiveHive(${h.id})">${h.archived ? "Volk wieder aktivieren" : "Volk auflösen / archivieren (bleibt im Stammbaum)"}</button>
         ${(lin.queenHistory || []).length ? `
           <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:9px;">
             ${lin.queenHistory.map(q => `<span class="queen-hist-chip">${q.date ? formatDateDE(q.date) + ": " : ""}${escapeHtml(q.queen)}${q.breeder ? " (" + escapeHtml(q.breeder) + ")" : ""}</span>`).join("")}
@@ -3050,12 +3268,47 @@
     showToast("Gespeichert");
   }
 
+  function switchHiveType(hiveId, newType) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    h.hiveType = newType === "ableger" ? "ableger" : "dadant";
+    if (h.hiveType === "ableger") {
+      h.dadant.maxBroodFrames = 6;
+      h.dadant.broodFrames = Math.min(6, h.dadant.broodFrames || 4);
+      h.dadant.honeySupers = [];
+      h.dadant.asg = false;
+      h.dadant.bienenflucht = false;
+    } else {
+      h.dadant.maxBroodFrames = 12;
+      h.entries.unshift({ date: new Date().toISOString().slice(0, 10), text: "Aus Ablegerkasten in 12er Dadant US Beute umlogiert" });
+    }
+    saveState();
+    writeBackIfConnected();
+    showToast(h.hiveType === "dadant" ? "In 12er Dadant umlogiert" : "Auf Ablegerkasten umgestellt");
+  }
+
+  function toggleArchiveHive(hiveId) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    if (!h.archived && !window.confirm(`${h.name} wirklich auflösen / archivieren? Es verschwindet vom Stand, bleibt aber im Stammbaum erhalten.`)) return;
+    h.archived = !h.archived;
+    if (h.archived) {
+      h.entries.unshift({ date: new Date().toISOString().slice(0, 10), text: "Volk aufgelöst / archiviert" });
+    }
+    saveState();
+    writeBackIfConnected();
+    showToast(h.archived ? `${h.name} archiviert` : `${h.name} wieder aktiv`);
+  }
+
   function moveHiveToStand(hiveId, newStand) {
     const h = appState.hives.find(x => x.id === hiveId);
     if (!h) return;
     h.position.stand = newStand;
     h.position.benchId = "";
     h.position.slot = 0;
+    const freeCell = findFreePlanCell(appState, newStand, 1, 1, h.id);
+    h.position.row = freeCell.row;
+    h.position.col = freeCell.col;
     appState.activeStand = newStand;
     saveState();
     writeBackIfConnected();
@@ -3193,7 +3446,7 @@
   function openEntryModal(preselectId) {
     const sel = document.getElementById("entry-hive");
     sel.innerHTML = `<option value="all">Alle Völker (${escapeHtml(appState.activeStand)})</option>` +
-      appState.hives.map(h => `<option value="${h.id}">${escapeHtml(h.name)} (${escapeHtml(h.position.stand)})</option>`).join("");
+      getActiveHives().map(h => `<option value="${h.id}">${escapeHtml(h.name)} (${escapeHtml(h.position.stand)})</option>`).join("");
     if (preselectId) sel.value = String(preselectId);
     document.getElementById("entry-date").value = new Date().toISOString().slice(0, 10);
     document.getElementById("entry-note").value = "";
@@ -3204,13 +3457,26 @@
   function prefillEntryFromHive() {
     const val = document.getElementById("entry-hive").value;
     const h = appState.hives.find(x => String(x.id) === val);
-    if (!h) { document.getElementById("entry-hr-count").value = "keep"; return; }
+    const hrWrap = document.getElementById("entry-hr-wrap");
+    if (!h) {
+      document.getElementById("entry-hr-count").value = "keep";
+      if (hrWrap) hrWrap.style.display = "block";
+      return;
+    }
+    const isAbl = h.hiveType === "ableger";
+    if (hrWrap) hrWrap.style.display = isAbl ? "none" : "block";
     document.getElementById("entry-status").value = h.status;
+    document.getElementById("entry-brood-frames").max = isAbl ? "6" : "12";
     document.getElementById("entry-brood-frames").value = h.dadant.broodFrames;
-    document.getElementById("entry-hr-count").value = String(h.dadant.honeySupers.length);
+    document.getElementById("entry-hr-count").value = isAbl ? "0" : String(h.dadant.honeySupers.length);
   }
 
   function setSuperCountExact(h, targetCount) {
+    if (h.hiveType === "ableger") {
+      h.dadant.honeySupers = [];
+      h.dadant.asg = false;
+      return;
+    }
     while (h.dadant.honeySupers.length < targetCount) h.dadant.honeySupers.push(makeSuper(h.dadant.honeySupers.length + 1, 15, "ausbau"));
     while (h.dadant.honeySupers.length > targetCount) h.dadant.honeySupers.pop();
     h.dadant.asg = targetCount > 0;
@@ -3245,6 +3511,17 @@
 
   let pendingNewHiveSlot = null;
 
+  function toggleNewHiveType() {
+    const t = document.getElementById("new-hive-type").value;
+    const hrWrap = document.getElementById("new-hive-hr-wrap");
+    if (hrWrap) hrWrap.style.display = t === "ableger" ? "none" : "block";
+    if (t === "ableger") {
+      document.getElementById("new-hive-hr").value = "0";
+      document.getElementById("new-hive-source").value = "ableger";
+      toggleNewHiveParent();
+    }
+  }
+
   function toggleNewHiveParent() {
     const src = document.getElementById("new-hive-source").value;
     const wrap = document.getElementById("new-hive-parent-wrap");
@@ -3258,11 +3535,14 @@
       `<option value="${escapeHtml(st)}" ${st === appState.activeStand ? "selected" : ""}>${escapeHtml(st)}</option>`
     ).join("");
     document.getElementById("new-hive-parent").innerHTML = `<option value="">Keines</option>` + appState.hives.map(h =>
-      `<option value="${h.id}">${escapeHtml(h.name)}</option>`
+      `<option value="${h.id}">${escapeHtml(h.name)}${h.archived ? " (†)" : ""}</option>`
     ).join("");
+    const defaultType = /ableger/i.test(appState.activeStand || "") ? "ableger" : "dadant";
+    document.getElementById("new-hive-type").value = defaultType;
     document.getElementById("new-hive-source").value = "ableger";
+    toggleNewHiveType();
     toggleNewHiveParent();
-    document.getElementById("new-hive-name").value = `Volk ${nextId}`;
+    document.getElementById("new-hive-name").value = defaultType === "ableger" ? `Ableger ${nextId}` : `Volk ${nextId}`;
     document.getElementById("new-hive-queen").value = "Kö 2026 weiß";
     document.getElementById("new-hive-origin").value = "";
     document.getElementById("add-hive-modal").classList.add("open");
@@ -3272,10 +3552,11 @@
     e.preventDefault();
     const nextId = Math.max(0, ...appState.hives.map(h => h.id)) + 1;
     const stand = document.getElementById("new-hive-stand").value || appState.activeStand;
+    const hiveType = document.getElementById("new-hive-type").value === "ableger" ? "ableger" : "dadant";
     const name = document.getElementById("new-hive-name").value.trim() || `Volk ${nextId}`;
     const queen = document.getElementById("new-hive-queen").value.trim() || "Kö unbekannt";
     const queenColor = document.getElementById("new-hive-qcolor").value;
-    const hrCount = parseInt(document.getElementById("new-hive-hr").value, 10) || 0;
+    const hrCount = hiveType === "ableger" ? 0 : (parseInt(document.getElementById("new-hive-hr").value, 10) || 0);
     const sourceType = document.getElementById("new-hive-source").value || "ableger";
     const parentVal = document.getElementById("new-hive-parent").value;
     const parentHiveId = (sourceType === "ableger" && parentVal) ? parseInt(parentVal, 10) : null;
@@ -3284,18 +3565,25 @@
     const origin = breederText || (parentHive ? `Ableger aus ${parentHive.name}` : (SOURCE_LABELS[sourceType] || "Neu aufgestellt"));
     const today = new Date().toISOString().slice(0, 10);
 
-    const standHives = getStandHives(stand);
     const benchId = (pendingNewHiveSlot && stand === appState.activeStand) ? pendingNewHiveSlot.benchId : "";
     const slot = (pendingNewHiveSlot && stand === appState.activeStand) ? pendingNewHiveSlot.slot : 0;
     pendingNewHiveSlot = null;
-    let row = 1, col = standHives.length + 1;
+
+    // Garantiert freies Feld im Lageplan suchen (überschreibt NIE ein bestehendes Volk!)
+    const benches = (appState.standConfigs[stand] || {}).benches || [];
+    const prefRow = benchId ? Math.max(1, benches.findIndex(b => b.id === benchId) + 1) : 1;
+    const prefCol = slot || 1;
+    const freeCell = findFreePlanCell(appState, stand, prefRow, prefCol);
+
     const supers = [];
     for (let i = 1; i <= hrCount; i++) supers.push(makeSuper(i, 15, "ausbau"));
+    const startFrames = hiveType === "ableger" ? 4 : 5;
 
     appState.hives.push({
-      id: nextId, name, queen, queenColor, origin, status: "stark", temperament: 2, strength: 75, gassen: "5 Waben", futter: "Gut versorgt",
-      position: { stand, benchId, slot, row, col, facing: "N" },
-      dadant: { broodFrames: 5, maxBroodFrames: 12, schied: true, asg: hrCount > 0, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, honeySupers: supers },
+      id: nextId, name, queen, queenColor, origin, hiveType, archived: false,
+      status: "stark", temperament: 2, strength: 75, gassen: `${startFrames} Waben`, futter: "Gut versorgt",
+      position: { stand, benchId, slot, row: freeCell.row, col: freeCell.col, facing: "N" },
+      dadant: { broodFrames: startFrames, maxBroodFrames: hiveType === "ableger" ? 6 : 12, schied: true, asg: hrCount > 0, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, honeySupers: supers },
       breeding: { gentleness: 4, gentlenessLog: [{ date: today, score: 4 }], honeyRating: 3, honeyKg: 0, varroaRating: 3 },
       lineage: {
         sourceType,
@@ -3305,7 +3593,7 @@
         year: parseInt(today.slice(0, 4), 10),
         queenHistory: [{ date: today, queen, sourceType, breeder: breederText || (parentHive ? `Ableger aus ${parentHive.name}` : ""), note: "Aufgestellt" }]
       },
-      entries: [{ date: today, text: `Neu aufgestellt (${origin}, ${hrCount} HR)` }]
+      entries: [{ date: today, text: `Neu aufgestellt (${hiveType === "ableger" ? "Ablegerkasten 6er" : "Dadant US 12er"}, ${origin})` }]
     });
     appState.activeStand = stand;
     closeModal("add-hive-modal");
