@@ -650,33 +650,79 @@
       padding: 8px 10px;
       border-radius: 10px;
     }
-    .plan-front { background: var(--warn-soft); color: var(--honey-amber); margin-bottom: 10px; }
-    .plan-back { background: var(--sage-soft); color: var(--sage-green); margin-top: 10px; }
-    .yard-scroll { overflow-x: auto; padding-bottom: 6px; }
-    .yard-grid {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(84px, 1fr));
-      gap: 8px;
+    .plan-front { background: var(--warn-soft); color: var(--honey-amber); margin-bottom: 12px; }
+    .plan-back { background: var(--sage-soft); color: var(--sage-green); margin-top: 12px; }
+    .plan-benches-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
       background: #E2ECD3;
       border: 2px dashed #9EB586;
       border-radius: 14px;
-      padding: 10px;
-      min-width: 560px;
+      padding: 12px 10px;
     }
-    .yard-cell {
-      aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      border: 1.5px dashed rgba(91, 117, 68, 0.4);
-      background: rgba(255, 253, 249, 0.35);
+    .plan-bench-box {
+      background: rgba(122, 84, 52, 0.14);
+      border: 2px solid #8A6238;
+      border-radius: 13px;
+      padding: 9px 8px 10px;
+    }
+    .plan-bench-head {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--wood-bark);
+      padding: 0 2px;
+    }
+    .plan-bench-slots {
+      display: grid;
+      gap: 8px;
+    }
+    .plan-cols-1 { grid-template-columns: minmax(0, 180px); }
+    .plan-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .plan-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .plan-slot-cell {
+      min-height: 92px;
+      border-radius: 11px;
+      border: 1.5px dashed rgba(91, 117, 68, 0.5);
+      background: rgba(255, 253, 249, 0.5);
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      padding: 12px 4px 6px;
       position: relative;
       cursor: pointer;
     }
-    .yard-cell.can-drop { border-color: var(--honey-gold); background: rgba(217, 130, 24, 0.22); }
+    .plan-slot-cell.can-drop {
+      border-color: var(--honey-gold);
+      background: rgba(217, 130, 24, 0.22);
+    }
+    .plan-slot-num {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--wood-mid);
+      background: rgba(255, 253, 249, 0.85);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    .slot-num-badge {
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: var(--wood-mid);
+      background: rgba(255, 253, 249, 0.92);
+      border: 1px solid var(--border-wood);
+      border-radius: 6px;
+      padding: 1px 6px;
+    }
     .yard-tile {
-      width: 92%; height: 92%;
+      width: 92%; min-height: 68px;
       background: linear-gradient(180deg, #AEB5BA, #848D94);
       border: 2px solid #485056;
       border-radius: 10px;
@@ -686,11 +732,46 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
+      padding: 8px 4px 6px;
       position: relative;
+      text-align: center;
     }
-    .yard-tile.selected { border-color: var(--honey-gold); box-shadow: 0 0 0 3px rgba(217, 130, 24, 0.55); }
-    .yard-tile strong { font-size: 0.9rem; }
-    .yard-tile span { font-size: 0.74rem; font-weight: 800; background: rgba(36, 21, 8, 0.65); padding: 2px 7px; border-radius: 999px; }
+    .yard-tile::before {
+      content: "↑";
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--honey-gold);
+      color: #241508;
+      font-size: 0.68rem;
+      font-weight: 900;
+      width: 20px;
+      height: 14px;
+      line-height: 12px;
+      border-radius: 4px;
+      border: 1px solid #3B2614;
+    }
+    .yard-tile.selected { border-color: var(--honey-gold); box-shadow: 0 0 0 3px rgba(217, 130, 24, 0.6); }
+    .yard-tile strong { font-size: 0.86rem; line-height: 1.1; }
+    .yard-tile span { font-size: 0.72rem; font-weight: 800; background: rgba(36, 21, 8, 0.65); padding: 2px 6px; border-radius: 999px; }
+
+    /* Gefahrenzone & Löschmodal */
+    .danger-zone {
+      margin-top: 16px;
+      padding: 13px;
+      border-radius: 14px;
+      background: #FFF6F5;
+      border: 1.5px solid #E7B3AD;
+    }
+    .danger-zone-title {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--alert-red);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+    }
 
     /* =======================================================
        AUSWERTUNG – ULTRA-VISUELL MIT ICONS & 5 PUNKTEN
@@ -1707,6 +1788,31 @@
   </div>
 </div>
 
+<!-- MODAL: VOLK ENDGÜLTIG LÖSCHEN (2-STUFEN-SICHERHEIT) -->
+<div id="delete-hive-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('delete-hive-modal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 style="color:var(--alert-red);">Volk endgültig löschen?</h3>
+      <button class="close-btn" onclick="closeModal('delete-hive-modal')">&times;</button>
+    </div>
+    <p id="delete-hive-warning" style="font-size:0.94rem; line-height:1.45; margin:0 0 12px; color:var(--wood-bark);"></p>
+    <div class="stepper-card" style="background:var(--alert-soft); border-color:#E7B3AD;">
+      <label style="display:flex; align-items:center; gap:12px; cursor:pointer; font-size:0.94rem; font-weight:800; color:var(--alert-red);">
+        <input type="checkbox" id="delete-hive-check" class="big-check" onchange="updateDeleteConfirmBtn()" />
+        <span id="delete-hive-check-label">Ja, dieses Volk unwiderruflich löschen</span>
+      </label>
+    </div>
+    <div class="form-group">
+      <label for="delete-hive-confirm-input">Zur Sicherheit tippe <strong id="delete-hive-keyword">LÖSCHEN</strong> ein:</label>
+      <input type="text" id="delete-hive-confirm-input" autocomplete="off" placeholder="LÖSCHEN" oninput="updateDeleteConfirmBtn()" />
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
+      <button type="button" class="btn-big secondary" onclick="closeModal('delete-hive-modal')">Abbrechen</button>
+      <button type="button" class="btn-big danger" id="delete-hive-exec-btn" disabled onclick="executeDeleteHive()">Endgültig löschen</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL: SPRACHNOTIZ -->
 <div id="voice-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('voice-modal')">
   <div class="modal-card">
@@ -2440,12 +2546,15 @@
     const bySlot = new Map();
     hives.forEach(h => bySlot.set(`${h.position.benchId}:${h.position.slot}`, h));
 
+    let runningSeat = 0;
     const benchesHTML = benches.map(bench => {
       const cap = Math.max(1, Math.min(3, bench.capacity || 3));
       let occupiedCount = 0;
       let slotsHTML = "";
 
       for (let sl = 1; sl <= cap; sl++) {
+        runningSeat++;
+        const seatNum = runningSeat;
         const h = bySlot.get(`${bench.id}:${sl}`);
         if (h) {
           occupiedCount++;
@@ -2462,8 +2571,9 @@
             <div class="hive-tile ${tileCls}" onclick="onBenchHiveClick(${h.id})">
               <div class="tile-top-meta">
                 <div class="tile-badges">
-                  ${breed.verdict === "top" ? ICONS.crown(18) : ""}
-                  ${attn.severity >= 3 ? ICONS.alert(17) : (attn.severity === 2 ? ICONS.eye(17) : "")}
+                  <span class="slot-num-badge">#${seatNum}</span>
+                  ${breed.verdict === "top" ? ICONS.crown(16) : ""}
+                  ${attn.severity >= 3 ? ICONS.alert(16) : (attn.severity === 2 ? ICONS.eye(16) : "")}
                 </div>
                 <span class="hr-pill ${h.hiveType === "ableger" ? "ableger-pill" : (hrCount === 0 ? "zero" : "")}">${h.hiveType === "ableger" ? "Ableger" : `${hrCount} HR`}</span>
               </div>
@@ -2473,7 +2583,8 @@
           const canDrop = positionEditMode && selectedMoveHiveId !== null;
           slotsHTML += `
             <div class="empty-slot-tile ${canDrop ? "can-drop" : ""}" onclick="onBenchEmptySlotClick('${escapeHtml(bench.id)}', ${sl})">
-              <span style="font-size:1.35rem; line-height:1;">${canDrop ? "&#8595;" : "+"}</span>
+              <span class="slot-num-badge">#${seatNum}</span>
+              <span style="font-size:1.3rem; line-height:1;">${canDrop ? "&#8595;" : "+"}</span>
               <span>${canDrop ? "Hierher" : "Frei"}</span>
             </div>`;
         }
@@ -2497,7 +2608,7 @@
     container.innerHTML = `
       <div class="stand-stage">
         <div class="rear-hint">
-          <span>${positionEditMode ? (selectedMoveHiveId ? "Tippe auf einen freien Platz oder ein anderes Volk" : "Tippe das Volk an, das du umstellen willst") : "Rückansicht (von hinten)"}</span>
+          <span>${positionEditMode ? (selectedMoveHiveId ? "Tippe auf einen freien Platz oder ein anderes Volk" : "Tippe das Volk an, das du umstellen willst") : "Rückansicht (von hinten · #1 → links nach rechts)"}</span>
           <span>&#8593; Flugloch vorne</span>
         </div>
         <div class="benches-wrap">${benchesHTML}</div>
@@ -2512,14 +2623,16 @@
     if (selectedMoveHiveId === null) {
       selectedMoveHiveId = hiveId;
       renderStandPanorama();
+      renderStandPlan();
       return;
     }
     if (selectedMoveHiveId === hiveId) {
       selectedMoveHiveId = null;
       renderStandPanorama();
+      renderStandPlan();
       return;
     }
-    // Swap positions between the two hives
+    // Swap positions between the two hives (syncs Rückansicht + Lageplan 1:1!)
     const a = appState.hives.find(x => x.id === selectedMoveHiveId);
     const b = appState.hives.find(x => x.id === hiveId);
     if (a && b) {
@@ -2554,43 +2667,125 @@
     openAddHiveModal(benchId, slot);
   }
 
+  /* Lageplan (Vogelperspektive) nutzt 1:1 dieselben Böcke & Platznummern (#1..#N) wie die Rückansicht! */
   function renderStandPlan() {
     const container = document.getElementById("view-stand-plan");
-    const cols = appState.gridCols || 6;
-    const rows = appState.gridRows || 3;
-    const hives = getStandHives(appState.activeStand);
-    const occupied = new Map();
-    hives.forEach(h => occupied.set(`${h.position.row}:${h.position.col}`, h));
+    const active = appState.activeStand;
+    const hives = getStandHives(active);
+    const cfg = (appState.standConfigs && appState.standConfigs[active]) || { benches: [{ id: "b1", name: "Bock 1 (3er-Bock)", capacity: 3 }] };
+    const benches = cfg.benches || [];
 
-    let cells = "";
-    for (let r = 1; r <= rows; r++) {
-      for (let c = 1; c <= cols; c++) {
-        const h = occupied.get(`${r}:${c}`);
+    const bySlot = new Map();
+    hives.forEach(h => bySlot.set(`${h.position.benchId}:${h.position.slot}`, h));
+
+    let runningSeat = 0;
+    const benchesHTML = benches.map((bench, bIdx) => {
+      const cap = Math.max(1, Math.min(3, bench.capacity || 3));
+      const firstSeat = runningSeat + 1;
+      const lastSeat = runningSeat + cap;
+      let slotsHTML = "";
+
+      for (let sl = 1; sl <= cap; sl++) {
+        runningSeat++;
+        const seatNum = runningSeat;
+        const h = bySlot.get(`${bench.id}:${sl}`);
         if (h) {
           const sel = selectedMoveHiveId === h.id;
           const isAbl = h.hiveType === "ableger";
-          cells += `
-            <div class="yard-cell" onclick="onPlanCellClick(${r}, ${c}, ${h.id})">
+          slotsHTML += `
+            <div class="plan-slot-cell" onclick="onPlanBenchHiveClick(${h.id})">
+              <span class="plan-slot-num">#${seatNum}</span>
               <div class="yard-tile ${sel ? "selected" : ""} ${isAbl ? "is-ableger" : ""}">
-                <strong>${escapeHtml(h.name)}</strong>
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <span class="opalith-dot dot-${h.queenColor || "pink"}"></span>
+                  <strong>${escapeHtml(h.name)}</strong>
+                </div>
                 <span>${isAbl ? `Abl · ${h.dadant.broodFrames}W` : `${h.dadant.honeySupers.length} HR`}</span>
               </div>
             </div>`;
         } else {
-          cells += `
-            <div class="yard-cell ${selectedMoveHiveId ? "can-drop" : ""}" onclick="onPlanCellClick(${r}, ${c}, null)">
-              <span style="font-size:0.75rem; font-weight:800; color:rgba(46,28,14,0.45);">${selectedMoveHiveId ? "Hier" : `R${r}·${c}`}</span>
+          const canDrop = selectedMoveHiveId !== null;
+          slotsHTML += `
+            <div class="plan-slot-cell ${canDrop ? "can-drop" : ""}" onclick="onPlanBenchEmptyClick('${escapeHtml(bench.id)}', ${sl})">
+              <span class="plan-slot-num">#${seatNum}</span>
+              <span style="font-size:0.8rem; font-weight:800; color:${canDrop ? "var(--honey-amber)" : "var(--wood-light)"};">
+                ${canDrop ? "↓ Hierher" : "Frei"}
+              </span>
             </div>`;
         }
       }
-    }
 
+      return `
+        <div class="plan-bench-box">
+          <div class="plan-bench-head">
+            <span>${escapeHtml(bench.name)}</span>
+            <span class="bench-cap-pill">Plätze #${firstSeat}–#${lastSeat}</span>
+          </div>
+          <div class="plan-bench-slots plan-cols-${cap}">${slotsHTML}</div>
+        </div>`;
+    }).join("");
+
+    const selHive = appState.hives.find(x => x.id === selectedMoveHiveId);
     container.innerHTML = `
       <div class="map-panel">
-        <div class="plan-edge plan-front">&uarr; Flugrichtung (Vorderseite) &uarr;</div>
-        <div class="yard-scroll"><div class="yard-grid">${cells}</div></div>
-        <div class="plan-edge plan-back">Hier stehst du (Bearbeitungsseite hinten)</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <span style="font-size:0.84rem; font-weight:800; color:var(--wood-mid);">
+            ${selHive
+              ? `<strong>${escapeHtml(selHive.name)} gewählt:</strong> Tippe auf einen freien Platz zum Umstellen oder auf ein anderes Volk zum Tauschen.`
+              : "1:1 Synchron mit Rückansicht (#1 bis #" + runningSeat + "). Tippe ein Volk an zum Umstellen."}
+          </span>
+          ${selHive ? `<button class="btn-tool" style="min-height:40px; padding:6px 12px;" onclick="selectedMoveHiveId=null; renderStandPlan();">Abbrechen</button>` : ""}
+        </div>
+        <div class="plan-edge plan-front">&uarr; Flugrichtung (Vorderseite der Beuten – Fluglöcher zeigen weg von dir) &uarr;</div>
+        <div class="plan-benches-wrap">${benchesHTML}</div>
+        <div class="plan-edge plan-back">Bearbeitungsseite – Hier stehst du hinter den Beuten (#1 links &rarr; rechts)</div>
       </div>`;
+  }
+
+  function onPlanBenchHiveClick(hiveId) {
+    if (selectedMoveHiveId === null) {
+      selectedMoveHiveId = hiveId;
+      renderStandPlan();
+      return;
+    }
+    if (selectedMoveHiveId === hiveId) {
+      selectedMoveHiveId = null;
+      openDetailModal(hiveId, "beute");
+      return;
+    }
+    // Swap two hives cleanly in both Lageplan & Rückansicht
+    const a = appState.hives.find(x => x.id === selectedMoveHiveId);
+    const b = appState.hives.find(x => x.id === hiveId);
+    if (a && b) {
+      const tmpB = a.position.benchId, tmpS = a.position.slot, tmpR = a.position.row, tmpC = a.position.col;
+      a.position.benchId = b.position.benchId; a.position.slot = b.position.slot; a.position.row = b.position.row; a.position.col = b.position.col;
+      b.position.benchId = tmpB; b.position.slot = tmpS; b.position.row = tmpR; b.position.col = tmpC;
+      selectedMoveHiveId = null;
+      saveState();
+      writeBackIfConnected();
+      showToast("Plätze getauscht");
+    }
+  }
+
+  function onPlanBenchEmptyClick(benchId, slot) {
+    if (selectedMoveHiveId !== null) {
+      const h = appState.hives.find(x => x.id === selectedMoveHiveId);
+      if (h) {
+        const benches = (appState.standConfigs[appState.activeStand] || {}).benches || [];
+        const bIdx = Math.max(0, benches.findIndex(b => b.id === benchId));
+        h.position.stand = appState.activeStand;
+        h.position.benchId = benchId;
+        h.position.slot = slot;
+        h.position.row = bIdx + 1;
+        h.position.col = slot;
+        selectedMoveHiveId = null;
+        saveState();
+        writeBackIfConnected();
+        showToast(`${h.name} umgestellt`);
+      }
+      return;
+    }
+    openAddHiveModal(benchId, slot);
   }
 
   /* =======================================================
@@ -3173,7 +3368,12 @@
             <div style="font-size:0.95rem; margin-top:3px; line-height:1.35;">${escapeHtml(e.text)}</div>
           </div>
           <button class="btn-step" style="min-width:40px; min-height:40px; font-size:1.1rem;" onclick="deleteEntry(${h.id}, ${idx})">&times;</button>
-        </div>`).join("") || '<p style="color:var(--wood-mid);">Noch keine Einträge.</p>'}`;
+        </div>`).join("") || '<p style="color:var(--wood-mid);">Noch keine Einträge.</p>'}
+
+      <div class="danger-zone">
+        <div class="danger-zone-title">Gefahrenzone</div>
+        <button type="button" class="btn-big danger" style="min-height:48px; font-size:0.92rem;" onclick="openDeleteHiveModal(${h.id})">Volk endgültig löschen...</button>
+      </div>`;
   }
 
   /* Direkte Änderungen im Detail-Modal */
@@ -3285,6 +3485,51 @@
     saveState();
     writeBackIfConnected();
     showToast(h.hiveType === "dadant" ? "In 12er Dadant umlogiert" : "Auf Ablegerkasten umgestellt");
+  }
+
+  let pendingDeleteHiveId = null;
+
+  function openDeleteHiveModal(hiveId) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    pendingDeleteHiveId = hiveId;
+    document.getElementById("delete-hive-warning").innerHTML =
+      `Damit wird <strong>${escapeHtml(h.name)}</strong> unwiderruflich aus der App (inkl. Stockkarte und Stammbaum) entfernt. Wenn du die Abstammung für Ableger behalten möchtest, nutze stattdessen <strong>Archivieren</strong>.`;
+    document.getElementById("delete-hive-check-label").textContent = `Ja, ${h.name} unwiderruflich löschen`;
+    document.getElementById("delete-hive-check").checked = false;
+    document.getElementById("delete-hive-confirm-input").value = "";
+    document.getElementById("delete-hive-exec-btn").disabled = true;
+    document.getElementById("delete-hive-modal").classList.add("open");
+  }
+
+  function updateDeleteConfirmBtn() {
+    const h = appState.hives.find(x => x.id === pendingDeleteHiveId);
+    const checked = document.getElementById("delete-hive-check").checked;
+    const typed = document.getElementById("delete-hive-confirm-input").value.trim().toLowerCase();
+    const matchesKeyword = typed === "löschen" || typed === "loeschen" || (h && typed === h.name.trim().toLowerCase());
+    document.getElementById("delete-hive-exec-btn").disabled = !(checked && matchesKeyword);
+  }
+
+  function executeDeleteHive() {
+    const h = appState.hives.find(x => x.id === pendingDeleteHiveId);
+    if (!h) return;
+    const name = h.name;
+    // Preserve parentLabel on any descendants so genealogy stays intact
+    appState.hives.forEach(child => {
+      if (child.lineage && child.lineage.parentHiveId === h.id) {
+        child.lineage.parentHiveId = null;
+        if (!child.lineage.parentLabel) child.lineage.parentLabel = name;
+      }
+    });
+    appState.hives = appState.hives.filter(x => x.id !== h.id);
+    if (selectedMoveHiveId === h.id) selectedMoveHiveId = null;
+    if (activeDetailHiveId === h.id) activeDetailHiveId = null;
+    pendingDeleteHiveId = null;
+    closeModal("delete-hive-modal");
+    closeModal("detail-modal");
+    saveState();
+    writeBackIfConnected();
+    showToast(`${name} endgültig gelöscht`);
   }
 
   function toggleArchiveHive(hiveId) {
