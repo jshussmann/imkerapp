@@ -1,0 +1,3075 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#3B2614" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Imkerapp" />
+    <title>Imkerapp – Dadant US Bienenstand &amp; Stockkarten</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg-wax: #FAF6EE;
+      --bg-card: #FFFDF9;
+      --bg-wood: #EFE4D1;
+      --wood-bark: #3B2614;
+      --wood-mid: #6A492B;
+      --wood-light: #9A7451;
+      --honey-gold: #D98218;
+      --honey-bright: #F0A830;
+      --honey-amber: #B8640C;
+      --sage-green: #3D6B48;
+      --sage-soft: #E5F0E7;
+      --alert-red: #B63A2B;
+      --alert-soft: #FBE8E6;
+      --warn-amber: #B86E0A;
+      --warn-soft: #FDF2DC;
+      --blue-info: #2D6A8E;
+      --blue-soft: #E4F0F7;
+      --border-wood: #DFD1BC;
+      --shadow-card: 0 4px 14px rgba(59, 38, 20, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --nav-height: 68px;
+      --zarge-br-top: #E6C899;
+      --zarge-br-bot: #D5AF78;
+      --zarge-hr-top: #F2DBB3;
+      --zarge-hr-bot: #E3C28C;
+      --zarge-stroke: #8A6238;
+      --lid-top: #B2B9BE;
+      --lid-bot: #7F878E;
+      --lid-edge: #586066;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-wax);
+      background-image: radial-gradient(rgba(217, 130, 24, 0.06) 1px, transparent 1px);
+      background-size: 18px 18px;
+      color: var(--wood-bark);
+      padding-bottom: calc(var(--nav-height) + 86px);
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #3B2614 0%, #56381D 100%);
+      color: #FFFDF9;
+      padding: 13px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 3px 12px rgba(35, 20, 8, 0.25);
+      border-bottom: 3px solid var(--honey-gold);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-icon {
+      width: 40px; height: 40px;
+      background: var(--honey-gold);
+      border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 1.12rem; margin: 0; line-height: 1.15; font-weight: 800; }
+    .brand p { margin: 2px 0 0; font-size: 0.75rem; color: #E5D4BC; }
+    .header-actions { display: flex; gap: 8px; }
+    .btn-header {
+      background: rgba(255, 253, 249, 0.14);
+      color: #FFFDF9;
+      border: 1px solid rgba(255, 253, 249, 0.25);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 38px;
+    }
+    .btn-header.primary { background: var(--honey-gold); border-color: var(--honey-gold); color: #241508; }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 14px 14px 24px; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* =======================================================
+       STARTSEITE: WAS STEHT ALS NÄCHSTES AN?
+       ======================================================= */
+    .next-actions-card {
+      background: var(--bg-card);
+      border: 1.5px solid #D9B782;
+      border-left: 5px solid var(--honey-gold);
+      border-radius: var(--radius-lg);
+      padding: 14px 15px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+    .next-actions-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .next-actions-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--wood-bark);
+    }
+    .next-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .next-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--bg-wax);
+      border: 1px solid var(--border-wood);
+    }
+    .next-item.prio-high { background: var(--alert-soft); border-color: #E7B8B2; }
+    .next-item.prio-warn { background: var(--warn-soft); border-color: #E8CF9C; }
+    .next-item.prio-ok { background: var(--sage-soft); border-color: #BAD4C0; }
+    .next-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .next-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .next-dot.high { background: var(--alert-red); }
+    .next-dot.warn { background: var(--honey-gold); }
+    .next-dot.todo { background: var(--blue-info); }
+    .next-item-text {
+      font-size: 0.85rem;
+      line-height: 1.3;
+      color: var(--wood-bark);
+    }
+    .next-item-text strong { font-weight: 800; }
+    .next-item-sub {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--wood-mid);
+      margin-top: 1px;
+    }
+    .next-check {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--sage-green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .add-task-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 768px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; } }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-wood);
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-label { font-size: 0.71rem; color: var(--wood-light); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+    .kpi-value { font-size: 1.28rem; font-weight: 800; margin: 2px 0; color: var(--wood-bark); }
+    .kpi-sub { font-size: 0.73rem; color: var(--wood-mid); }
+
+    /* Toolbar */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-wood);
+      border: 1px solid var(--border-wood);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--wood-mid);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+    }
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--wood-bark);
+      box-shadow: 0 2px 6px rgba(59, 38, 20, 0.12);
+    }
+    .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .filter-bar { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-wood);
+      color: var(--wood-mid);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--wood-bark); color: #FFFDF9; border-color: var(--wood-bark); }
+
+    /* =======================================================
+       DADANT US RÜCKANSICHT (BEARBEITUNGSSEITE)
+       ======================================================= */
+    .stand-stage {
+      background: linear-gradient(180deg, #EBF2F5 0%, #F7F3E9 56%, #E5EBD7 56%, #D7E2C2 100%);
+      border: 1px solid var(--border-wood);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 15px 14px 16px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stand-stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .stand-title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 253, 249, 0.94);
+      border: 1px solid var(--border-wood);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--wood-bark);
+    }
+    .rear-orientation-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(59, 38, 20, 0.08);
+      border-radius: 9px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--wood-bark);
+    }
+    .stand-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--wood-mid);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 253, 249, 0.85);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(154, 116, 81, 0.25);
+    }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; border: 1px solid rgba(59, 38, 20, 0.35); }
+
+    .stand-scroll {
+      overflow-x: auto;
+      padding: 12px 6px 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .stand-rows-wrap { display: flex; flex-direction: column; gap: 22px; }
+    .stand-row-block { display: flex; flex-direction: column; min-width: max-content; }
+    .stand-row-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--wood-mid);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stand-hives-line {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      padding: 0 12px;
+      min-height: 278px;
+    }
+    .stand-group-gap { width: 16px; flex-shrink: 0; }
+    .stand-beam {
+      height: 15px;
+      background: linear-gradient(180deg, #7A5434 0%, #5B3C22 100%);
+      border-radius: 5px;
+      border: 1px solid #3B2614;
+      box-shadow: 0 5px 10px rgba(35, 20, 8, 0.24);
+      margin-top: -1px;
+    }
+    .stand-legs { display: flex; justify-content: space-between; padding: 0 28px; }
+    .stand-leg { width: 14px; height: 18px; background: linear-gradient(90deg, #5B3C22, #7A5434, #4D321B); border-radius: 0 0 3px 3px; }
+
+    /* Single Dadant US Hive Stack (Rear View) */
+    .dadant-col {
+      width: 148px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .dadant-col.selected-move {
+      outline: 3px dashed var(--honey-gold);
+      outline-offset: 6px;
+      border-radius: 12px;
+    }
+    .dadant-top-tag {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 5px;
+      gap: 4px;
+    }
+    .pos-pill {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--wood-mid);
+      background: rgba(255, 253, 249, 0.92);
+      border: 1px solid var(--border-wood);
+      border-radius: 6px;
+      padding: 2px 6px;
+    }
+    .hr-count-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: var(--honey-gold);
+      color: #241508;
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .hr-count-pill.zero {
+      background: var(--bg-wood);
+      color: var(--wood-mid);
+      border: 1px solid var(--border-wood);
+    }
+
+    .dadant-stack {
+      width: 138px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .dadant-stack:hover { transform: translateY(-2px); }
+
+    /* Blechdeckel Rückseite */
+    .dd-lid {
+      width: 146px;
+      height: 24px;
+      background: linear-gradient(180deg, var(--lid-top) 0%, var(--lid-bot) 100%);
+      border: 1.5px solid var(--lid-edge);
+      border-bottom: 3px solid #4A5258;
+      border-radius: 5px 5px 2px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 7px;
+      color: #FFFDF9;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+      z-index: 4;
+    }
+    .dd-lid-name {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dd-status-dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #FFFDF9; flex-shrink: 0; }
+    .dd-status-dot.stark { background: #3D9B56; }
+    .dd-status-dot.beobachten { background: #E89B1E; }
+    .dd-status-dot.kritisch { background: #D64535; }
+
+    /* Futterzarge */
+    .dd-feeder {
+      width: 136px;
+      height: 22px;
+      background: linear-gradient(180deg, #DFEFF7 0%, #C4DFEE 100%);
+      border: 1.5px solid #5989A6;
+      border-top: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #1F4D68;
+    }
+
+    /* Honigraum (Dadant US Halbzarge) */
+    .dd-hr {
+      width: 136px;
+      height: 36px;
+      background: linear-gradient(180deg, var(--zarge-hr-top) 0%, var(--zarge-hr-bot) 100%);
+      border: 1.5px solid var(--zarge-stroke);
+      border-top: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 3px 6px 4px;
+      box-shadow: inset 6px 0 0 rgba(138, 98, 56, 0.12), inset -6px 0 0 rgba(138, 98, 56, 0.12);
+    }
+    .dd-hr-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.67rem; font-weight: 800; color: var(--wood-bark); }
+    .dd-hr-grip { width: 34px; height: 4px; border-radius: 3px; background: rgba(90, 58, 28, 0.3); margin: 0 auto; }
+    .dd-hr-fill-track { width: 100%; height: 7px; background: rgba(59, 38, 20, 0.14); border-radius: 999px; overflow: hidden; }
+    .dd-hr-fill-bar { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .fill-ausbau { background: linear-gradient(90deg, #EED58C, #DFB953); }
+    .fill-eingetragen { background: linear-gradient(90deg, #F0A830, #D98218); }
+    .fill-verdeckelt { background: linear-gradient(90deg, #C96E0B, #9E4F05); }
+
+    .dd-escape {
+      width: 138px;
+      height: 9px;
+      background: repeating-linear-gradient(90deg, #3D6B48 0, #3D6B48 8px, #A5CCB0 8px, #A5CCB0 12px);
+      border: 1px solid #284B30;
+      border-top: none;
+    }
+    .dd-asg {
+      width: 138px;
+      height: 7px;
+      background: repeating-linear-gradient(90deg, #646D74 0, #646D74 3px, #DCE2E6 3px, #DCE2E6 6px);
+      border: 1px solid #485056;
+      border-top: none;
+    }
+
+    /* Dadant US Brutraum Rückseite (Kaltbau: Waben 1..12 + Schied direkt vor dir!) */
+    .dd-br {
+      width: 136px;
+      height: 82px;
+      background: linear-gradient(180deg, var(--zarge-br-top) 0%, var(--zarge-br-bot) 100%);
+      border: 1.5px solid var(--zarge-stroke);
+      border-top: none;
+      padding: 5px 7px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 7px 0 0 rgba(138, 98, 56, 0.14), inset -7px 0 0 rgba(138, 98, 56, 0.14);
+    }
+    .dd-br-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.67rem; font-weight: 800; color: var(--wood-bark); }
+    .dd-br-grip { width: 44px; height: 5px; border-radius: 3px; background: rgba(90, 58, 28, 0.34); margin: 0 auto; }
+    .dd-frames-strip {
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
+      height: 22px;
+      background: rgba(59, 38, 20, 0.14);
+      padding: 2px 3px;
+      border-radius: 4px;
+      border: 1px solid rgba(106, 73, 43, 0.28);
+    }
+    .dd-frame-slot { flex: 1; border-radius: 2px; background: rgba(255, 253, 249, 0.35); }
+    .dd-frame-slot.brood { background: linear-gradient(180deg, #F0B43C 0%, #B8640C 100%); }
+    .dd-schied-bar { width: 3px; background: #2C1A0B; border-radius: 1px; flex-shrink: 0; }
+    .dd-br-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.65rem; font-weight: 700; color: var(--wood-bark); }
+
+    /* Boden Rückseite: Varroa-Windel / Diagnose-Schublade (statt Flugloch!) */
+    .dd-floor-rear {
+      width: 140px;
+      height: 22px;
+      background: linear-gradient(180deg, #9C7247 0%, #7C5631 100%);
+      border: 1.5px solid #4F351C;
+      border-top: none;
+      border-radius: 0 0 4px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+      position: relative;
+    }
+    .dd-windel-slot {
+      width: 100%;
+      height: 11px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .dd-windel-slot.in {
+      background: #F4EFE6;
+      color: #3B2614;
+      border: 1px solid #5D4126;
+      box-shadow: inset 0 -2px 0 rgba(59, 38, 20, 0.15);
+    }
+    .dd-windel-slot.out {
+      background: repeating-linear-gradient(90deg, #3A2715 0, #3A2715 4px, #583C21 4px, #583C21 6px);
+      color: #E7D5BA;
+      border: 1px solid #2A190B;
+    }
+    .dd-windel-knob {
+      width: 12px;
+      height: 4px;
+      border-radius: 2px;
+      background: #6A492B;
+      display: inline-block;
+    }
+
+    /* Quick controls under each hive */
+    .dadant-controls { margin-top: 8px; width: 100%; display: flex; flex-direction: column; gap: 4px; }
+    .dd-quick-row { display: flex; gap: 4px; justify-content: center; }
+    .btn-xs {
+      background: var(--bg-card);
+      border: 1px solid var(--border-wood);
+      color: var(--wood-bark);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 30px;
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-xs.gold { background: var(--honey-gold); border-color: var(--honey-amber); color: #241508; }
+    .btn-xs:disabled { opacity: 0.4; cursor: default; }
+
+    /* =======================================================
+       LAGEPLAN (AUS BEARBEITER-PERSPEKTIVE VON HINTEN!)
+       ======================================================= */
+    .map-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-wood);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+    }
+    .map-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .plan-edge-banner {
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.3px;
+    }
+    .plan-edge-front {
+      background: var(--warn-soft);
+      color: var(--honey-amber);
+      border: 1px solid #E5C994;
+      margin-bottom: 8px;
+    }
+    .plan-edge-back {
+      background: var(--sage-soft);
+      color: var(--sage-green);
+      border: 1px solid #B7D3BE;
+      margin-top: 8px;
+    }
+    .yard-grid-wrap { overflow-x: auto; padding-bottom: 6px; }
+    .yard-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(76px, 1fr));
+      gap: 8px;
+      background: linear-gradient(135deg, #E8F0DC 0%, #DDE8CD 100%);
+      border: 2px dashed #A3B88C;
+      border-radius: 14px;
+      padding: 12px;
+      min-width: 660px;
+    }
+    .yard-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      border: 1.5px dashed rgba(91, 117, 68, 0.35);
+      background: rgba(255, 253, 249, 0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+    }
+    .yard-cell.can-drop { border-color: var(--honey-gold); background: rgba(217, 130, 24, 0.16); }
+    .yard-cell-coord { position: absolute; top: 4px; left: 5px; font-size: 0.62rem; font-weight: 700; color: rgba(59, 38, 20, 0.42); }
+    .yard-hive-tile {
+      width: 90%;
+      height: 90%;
+      background: linear-gradient(180deg, #B2B9BE 0%, #8A939A 100%);
+      border: 2px solid #4C545A;
+      border-radius: 8px;
+      color: #FFFDF9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px;
+      position: relative;
+      box-shadow: 0 3px 8px rgba(35, 20, 8, 0.25);
+    }
+    .yard-hive-tile.selected { border-color: var(--honey-gold); box-shadow: 0 0 0 3px rgba(217, 130, 24, 0.55); }
+    .yard-hive-tile strong { font-size: 0.78rem; line-height: 1.1; }
+    .yard-hive-tile span { font-size: 0.66rem; font-weight: 700; background: rgba(36, 21, 8, 0.65); padding: 1px 6px; border-radius: 999px; }
+    .flight-arrow-top {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 13px;
+      background: var(--honey-gold);
+      color: #241508;
+      border-radius: 4px;
+      font-size: 0.64rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #3B2614;
+    }
+
+    /* =======================================================
+       AUSWERTUNG – KLAR & SCHNELL ERFASSBAR
+       ======================================================= */
+    .eval-summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .eval-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .eval-pill.alert { background: var(--alert-soft); color: var(--alert-red); border: 1px solid #E7B8B2; }
+    .eval-pill.warn { background: var(--warn-soft); color: var(--warn-amber); border: 1px solid #E7CE98; }
+    .eval-pill.ok { background: var(--sage-soft); color: var(--sage-green); border: 1px solid #BAD4C0; }
+
+    .attention-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 720px) { .attention-list { grid-template-columns: repeat(2, 1fr); } }
+    .attention-card {
+      background: var(--bg-wax);
+      border: 1px solid var(--border-wood);
+      border-left: 5px solid var(--warn-amber);
+      border-radius: 12px;
+      padding: 12px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .attention-card.sev-high {
+      background: var(--alert-soft);
+      border-color: #E7B8B2;
+      border-left-color: var(--alert-red);
+    }
+    .attention-card.sev-honey {
+      background: var(--warn-soft);
+      border-color: #E8CF9C;
+      border-left-color: var(--honey-gold);
+    }
+    .attention-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .attention-reasons {
+      font-size: 0.82rem;
+      color: var(--wood-mid);
+      line-height: 1.35;
+    }
+    .ok-strip {
+      background: var(--sage-soft);
+      border: 1px solid #BAD4C0;
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--sage-green);
+      font-weight: 700;
+    }
+    .ok-hive-btn {
+      background: #FFFDF9;
+      border: 1px solid #9EC4A8;
+      color: var(--sage-green);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Weiterzucht-Karten & Punkte */
+    .breed-top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 720px) { .breed-top-grid { grid-template-columns: repeat(3, 1fr); } }
+    .breed-card {
+      background: var(--bg-wax);
+      border: 1.5px solid var(--border-wood);
+      border-radius: 14px;
+      padding: 13px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .breed-card:hover { transform: translateY(-2px); }
+    .breed-card.rank-1 {
+      background: linear-gradient(180deg, #FFFDF7 0%, #FBF3DE 100%);
+      border-color: var(--honey-gold);
+      box-shadow: 0 4px 14px rgba(217, 130, 24, 0.14);
+    }
+    .breed-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .breed-rank {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--sage-green);
+    }
+    .breed-card.rank-1 .breed-rank {
+      background: var(--honey-gold);
+      color: #241508;
+    }
+    .breed-score {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--wood-bark);
+    }
+    .trait-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+    }
+    .trait-row:last-child { margin-bottom: 0; }
+    .dots-5 { display: inline-flex; gap: 3px; align-items: center; }
+    .dot-pip {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #E2D5C0;
+      display: inline-block;
+    }
+    .dot-pip.on { background: var(--sage-green); }
+    .dot-pip.on.gold { background: var(--honey-gold); }
+    .dot-pip.on.blue { background: var(--blue-info); }
+    .dot-pip.on.red { background: var(--alert-red); }
+
+    .breed-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .breed-badge.top { background: var(--sage-soft); color: var(--sage-green); }
+    .breed-badge.ok { background: var(--blue-soft); color: var(--blue-info); }
+    .breed-badge.no { background: var(--alert-soft); color: var(--alert-red); }
+
+    /* =======================================================
+       KARTENANSICHT
+       ======================================================= */
+    .hive-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 720px) { .hive-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1040px) { .hive-grid { grid-template-columns: repeat(3, 1fr); } }
+    .beute-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-wood);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .beute-lid {
+      background: linear-gradient(180deg, #9AA1A6 0%, #7C848A 100%);
+      color: #FFFFFF;
+      padding: 10px 13px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 3px solid #5B6267;
+    }
+    .beute-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .beute-num { background: var(--wood-bark); color: #FFFDF9; font-weight: 800; font-size: 0.9rem; padding: 4px 9px; border-radius: 8px; }
+    .queen-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--wood-bark);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .opalith-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0, 0, 0, 0.25); flex-shrink: 0; }
+    .dot-pink { background: #E84A8A; }
+    .dot-white { background: #FFFFFF; border: 1.5px solid #666; }
+    .dot-yellow { background: #F2C94C; }
+    .dot-red { background: #D94136; }
+    .dot-green { background: #3D9B56; }
+    .dot-blue { background: #3B82F6; }
+    .status-pill { font-size: 0.72rem; font-weight: 700; padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
+    .status-stark { background: var(--sage-soft); color: var(--sage-green); }
+    .status-beobachten { background: var(--warn-soft); color: var(--warn-amber); }
+    .status-kritisch { background: var(--alert-soft); color: var(--alert-red); }
+
+    .beute-body {
+      padding: 13px;
+      background: linear-gradient(180deg, #FBF5E9 0%, #F4E8D3 100%);
+      border-bottom: 1px solid var(--border-wood);
+      flex: 1;
+    }
+    .card-split { display: grid; grid-template-columns: 78px 1fr; gap: 12px; align-items: end; margin-bottom: 10px; }
+    .mini-stack {
+      display: flex; flex-direction: column; align-items: center;
+      background: rgba(255, 253, 249, 0.65);
+      border: 1px solid var(--border-wood);
+      border-radius: 10px;
+      padding: 8px 6px 6px;
+      min-height: 112px;
+      justify-content: flex-end;
+    }
+    .ms-lid { width: 62px; height: 9px; background: #8A939A; border: 1px solid #4C545A; border-radius: 2px 2px 0 0; }
+    .ms-feeder { width: 58px; height: 9px; background: #C4DFEE; border: 1px solid #5989A6; border-top: none; font-size: 0.55rem; font-weight: 800; color: #1F4D68; display: flex; align-items: center; justify-content: center; }
+    .ms-hr { width: 58px; height: 14px; background: linear-gradient(180deg, #F2DBB3, #E3C28C); border: 1px solid #8A6238; border-top: none; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 0.56rem; font-weight: 800; }
+    .ms-asg { width: 60px; height: 3px; background: #5B6267; }
+    .ms-br { width: 58px; height: 28px; background: linear-gradient(180deg, #E6C899, #D5AF78); border: 1px solid #8A6238; border-top: none; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 800; }
+    .ms-floor { width: 60px; height: 6px; background: #7C5631; border-radius: 0 0 2px 2px; }
+
+    .origin-line { font-size: 0.79rem; color: var(--wood-mid); font-weight: 600; margin-bottom: 8px; }
+    .metrics-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .metric-mini { background: rgba(255, 253, 249, 0.78); border: 1px solid var(--border-wood); border-radius: 8px; padding: 5px 6px; text-align: center; }
+    .metric-mini span { display: block; font-size: 0.64rem; color: var(--wood-light); text-transform: uppercase; }
+    .metric-mini strong { font-size: 0.82rem; color: var(--wood-bark); }
+    .latest-note { background: #FFFDF9; border-left: 3px solid var(--honey-gold); padding: 7px 9px; border-radius: 0 8px 8px 0; font-size: 0.8rem; line-height: 1.38; }
+    .latest-note time { display: block; font-size: 0.7rem; font-weight: 700; color: var(--honey-amber); margin-bottom: 2px; }
+    .beute-entrance { background: #DFC9A6; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .card-actions { display: flex; gap: 6px; }
+    .btn-sm {
+      background: #FFFDF9;
+      border: 1px solid var(--wood-light);
+      color: var(--wood-bark);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 34px;
+    }
+    .btn-sm.accent { background: var(--honey-gold); border-color: var(--honey-amber); color: #231508; }
+
+    /* Bottom Navigation & FAB */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: var(--nav-height);
+      background: #FFFDF9;
+      border-top: 1px solid var(--border-wood);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 45;
+      box-shadow: 0 -3px 12px rgba(59, 38, 20, 0.08);
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--wood-light);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer; padding: 4px;
+    }
+    .nav-btn.active { color: var(--honey-amber); }
+    .nav-btn svg { width: 22px; height: 22px; }
+
+    .fab-mic {
+      position: fixed;
+      right: 16px;
+      bottom: calc(var(--nav-height) + 14px);
+      width: 58px; height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--honey-gold) 0%, var(--honey-amber) 100%);
+      color: #FFFDF9;
+      border: 3px solid #FFFDF9;
+      box-shadow: 0 6px 18px rgba(184, 100, 12, 0.42);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      z-index: 46;
+    }
+
+    /* Panels & Tables */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-wood);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+    .panel h2 { margin: 0 0 6px; font-size: 1.04rem; display: flex; align-items: center; gap: 8px; }
+    .panel-sub { margin: 0 0 12px; font-size: 0.81rem; color: var(--wood-mid); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border-wood); }
+    th { background: var(--bg-wood); font-weight: 700; }
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr.clickable:hover { background: var(--bg-wax); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(35, 20, 8, 0.58);
+      display: none; align-items: flex-end; justify-content: center;
+      z-index: 60;
+    }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--bg-card);
+      width: 100%; max-width: 630px; max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding: 18px;
+    }
+    @media (min-width: 640px) { .modal-card { border-radius: 18px; } }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-wood); }
+    .modal-head h3 { margin: 0; font-size: 1.05rem; }
+    .close-btn { background: var(--bg-wood); border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 1.15rem; font-weight: 700; cursor: pointer; }
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; color: var(--wood-mid); }
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border-wood); border-radius: 10px; font-size: 0.9rem; font-family: inherit; background: #FFFDF9; color: var(--wood-bark); }
+    textarea { min-height: 84px; resize: vertical; }
+    .btn-block { width: 100%; padding: 11px; border-radius: 12px; border: none; font-size: 0.9rem; font-weight: 700; cursor: pointer; background: var(--honey-gold); color: #231508; margin-top: 6px; min-height: 42px; }
+    .btn-secondary { background: var(--bg-wood); color: var(--wood-bark); border: 1px solid var(--border-wood); }
+
+    .detail-dadant-box {
+      background: var(--bg-wax);
+      border: 1px solid var(--border-wood);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .detail-dadant-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    @media (min-width: 520px) { .detail-dadant-grid { grid-template-columns: 165px 1fr; } }
+    .hr-editor-item {
+      display: flex; align-items: center; gap: 6px;
+      background: #FFFDF9; border: 1px solid var(--border-wood);
+      border-radius: 9px; padding: 6px 8px; margin-bottom: 6px; font-size: 0.78rem;
+    }
+    .toggle-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+    .toggle-pill {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #FFFDF9; border: 1px solid var(--border-wood);
+      border-radius: 9px; padding: 7px 9px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .toggle-pill.on { background: var(--sage-soft); border-color: var(--sage-green); color: var(--sage-green); }
+
+    .timeline-item {
+      border-left: 3px solid var(--honey-gold);
+      padding: 7px 0 7px 11px;
+      margin-bottom: 9px;
+      background: var(--bg-wax);
+      border-radius: 0 8px 8px 0;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    }
+    .toast {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      background: var(--wood-bark); color: #FFFDF9;
+      padding: 10px 16px; border-radius: 999px;
+      font-size: 0.84rem; font-weight: 600;
+      z-index: 80; display: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+    .info-callout {
+      background: var(--blue-soft);
+      border: 1px solid #B7D4E5;
+      color: #1F4D68;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#241508" stroke-width="2">
+          <polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2" fill="#FFFDF9" fill-opacity="0.35"/>
+          <circle cx="12" cy="12" r="3" fill="#241508"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Imkerapp</h1>
+        <p>Dadant US (Rückansicht) &bull; Obsidian Sync</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-header" onclick="openAddHiveModal()">+ Volk</button>
+      <button class="btn-header primary" onclick="openEntryModal()">+ Durchsicht</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: STARTSEITE / BIENENSTAND -->
+  <section id="tab-voelker" class="view-section active">
+    <!-- ERSTSTART / IMPORT-BANNER (nur sichtbar wenn noch keine eigenen Daten geladen sind) -->
+    <div id="onboarding-banner" style="display:none; background:linear-gradient(135deg,#FFFDF9 0%,#FBF2DF 100%); border:2px solid var(--honey-gold); border-radius:var(--radius-lg); padding:15px; margin-bottom:14px; box-shadow:var(--shadow-card);">
+      <h2 style="margin:0 0 6px; font-size:1rem;">Willkommen in deiner Imkerapp (Offline-PWA)</h2>
+      <p style="margin:0 0 11px; font-size:0.83rem; color:var(--wood-mid); line-height:1.45;">
+        Deine Daten bleiben zu 100&nbsp;% lokal auf diesem Gerät. Lade deine aktuelle <code>imkerapp-data.json</code> (z.&nbsp;B. aus deinem Google-Drive-Ordner <strong>Imkerapp</strong>) oder starte mit einem neutralen Beispielstand.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <label class="btn-sm accent" style="display:inline-flex; align-items:center; cursor:pointer;">
+          imkerapp-data.json laden
+          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+        </label>
+        <button class="btn-sm" onclick="loadNeutralDemoStand()">Beispielstand testen</button>
+        <button class="btn-sm" onclick="dismissOnboarding()">Leer starten</button>
+      </div>
+    </div>
+
+    <!-- WAS STEHT ALS NÄCHSTES AN? -->
+    <div class="next-actions-card" id="next-actions-box"></div>
+
+    <!-- KOMPAKTE KENNZAHLEN -->
+    <div class="kpi-grid" id="kpi-container"></div>
+
+    <!-- ANSICHT-WECHSLER -->
+    <div class="toolbar-row">
+      <div class="segmented" role="tablist">
+        <button class="seg-btn active" id="mode-btn-stand" onclick="setStandViewMode('stand')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="12" width="18" height="8" rx="1"/><rect x="3" y="6" width="18" height="6" rx="1"/><path d="M2 6h20"/></svg>
+          Rückansicht
+        </button>
+        <button class="seg-btn" id="mode-btn-plan" onclick="setStandViewMode('plan')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Lageplan
+        </button>
+        <button class="seg-btn" id="mode-btn-cards" onclick="setStandViewMode('cards')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/></svg>
+          Karten
+        </button>
+      </div>
+
+      <div class="toolbar-actions">
+        <select id="group-mode-select" style="width:auto; padding:6px 10px; font-size:0.78rem; font-weight:700;" onchange="changeStandGrouping(this.value)" title="Beutenbock-Gruppierung">
+          <option value="row">Durchgehende Reihe</option>
+          <option value="pairs">2er-Böcke</option>
+          <option value="triples">3er-Böcke</option>
+        </select>
+        <button class="btn-sm" id="btn-edit-pos" onclick="togglePositionEdit()">Positionen ändern</button>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="filter-bar"></div>
+
+    <div id="view-stand-panorama"></div>
+    <div id="view-stand-plan" style="display:none;"></div>
+    <div id="view-stand-cards" style="display:none;">
+      <div class="hive-grid" id="hive-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ÜBERARBEITETE AUSWERTUNG (AUFMERKSAMKEIT + WEITERZUCHT) -->
+  <section id="tab-auswertung" class="view-section">
+    <div class="panel">
+      <h2>1. Wer braucht gerade Aufmerksamkeit?</h2>
+      <p class="panel-sub">Alle Völker mit Handlungsbedarf, Beobachtungsstatus oder vollem Honigraum auf einen Blick.</p>
+      <div id="eval-attention-container"></div>
+    </div>
+
+    <div class="panel">
+      <h2>2. Weiterzucht-Empfehlung (Nachzucht)</h2>
+      <p class="panel-sub">Bewertung nach <strong>Gutmütigkeit</strong>, <strong>Honigertrag</strong> und <strong>Varroatoleranz</strong>. Tippe auf ein Volk, um die Zuchtwerte anzupassen.</p>
+      <div id="eval-breeding-container"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: OBSIDIAN & GOOGLE DRIVE SYNC -->
+  <section id="tab-sync" class="view-section">
+    <div class="panel">
+      <h2>Obsidian Stockkarten-Abgleich (Obsidian Sync)</h2>
+      <p style="font-size:0.84rem; color:var(--wood-mid); margin-top:0;">
+        Exportiert alle Völker inkl. <strong>Dadant-US-Aufbau</strong>, <strong>Zuchtmerkmalen</strong> und <strong>offenen Aufgaben</strong> als Obsidian-Markdown. Durch dein Obsidian Sync landen Änderungen automatisch auf PC und Android.
+      </p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+        <button class="btn-block" style="margin:0;" onclick="shareToObsidian()">An Obsidian teilen</button>
+        <button class="btn-block btn-secondary" style="margin:0;" onclick="copyMarkdown()">Markdown kopieren</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn-block btn-secondary" style="margin:0;" onclick="connectObsidianFile()">PC: .md Datei verbinden</button>
+        <button class="btn-block btn-secondary" style="margin:0;" onclick="downloadMarkdown()">.md herunterladen</button>
+      </div>
+      <p id="file-status" style="font-size:0.78rem; color:var(--sage-green); font-weight:700; margin:8px 0 0;"></p>
+    </div>
+
+    <div class="panel">
+      <h2>App-Datenbank (Google Drive &harr; PC &amp; Android)</h2>
+      <div class="info-callout">
+        <strong>Wöchentlicher Montags-Sync &amp; auf Zuruf:</strong> Lege deine Sprachdatei nach dem Standbesuch in Google Drive ab. Nach der Auswertung werden deine Obsidian-Stockkarte und <code>imkerapp-data.json</code> automatisch aktualisiert.
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn-block btn-secondary" style="margin:0;" onclick="exportJSON()">JSON sichern</button>
+        <label class="btn-block" style="margin:0; text-align:center; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+          JSON einlesen
+          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+        </label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Freie Sprachnotiz / Transkript auswerten</h2>
+      <p style="font-size:0.8rem; color:var(--wood-mid); margin-top:0;">
+        Erkennt Volknummer, Honigräume (z. B. <em>„3. Honigraum aufgesetzt“</em>), Brutwaben/Schied, Sanftmut und Behandlungen.
+      </p>
+      <div class="form-group">
+        <textarea id="raw-import-text" placeholder="Beispiel: Volk 4 heute durchgesehen, 8 Brutwaben vor dem Schied, 3. Honigraum aufgesetzt, sehr ruhig."></textarea>
+      </div>
+      <button class="btn-block" onclick="parseImportedNotes()">Notizen auswerten &amp; eintragen</button>
+    </div>
+  </section>
+
+  <!-- TAB 4: BESTANDSBUCH -->
+  <section id="tab-bestandsbuch" class="view-section">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0;">Bestandsbuch (Varroa-Behandlungen)</h2>
+        <button class="btn-sm accent" onclick="exportBestandsbuchCSV()">CSV Export</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Datum</th><th>Volk</th><th>Mittel</th><th>Menge</th></tr></thead>
+          <tbody id="bestandsbuch-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="fab-mic" onclick="openVoiceModal()" aria-label="Sprachnotiz diktieren">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+    <line x1="12" y1="19" x2="12" y2="23"/>
+    <line x1="8" y1="23" x2="16" y2="23"/>
+  </svg>
+</button>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('voelker', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"/></svg>
+    <span>Bienenstand</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('auswertung', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>Auswertung</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('sync', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+    <span>Obsidian Sync</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('bestandsbuch', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    <span>Bestandsbuch</span>
+  </button>
+</nav>
+
+<!-- MODAL: VOLK DETAILS, DADANT US KONFIGURATOR & ZUCHTWERTE -->
+<div id="detail-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('detail-modal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="detail-title">Volk Details</h3>
+      <button class="close-btn" onclick="closeModal('detail-modal')">&times;</button>
+    </div>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<!-- MODAL: DURCHSICHT ERFASSEN -->
+<div id="entry-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('entry-modal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>Durchsicht / Eintrag erfassen</h3>
+      <button class="close-btn" onclick="closeModal('entry-modal')">&times;</button>
+    </div>
+    <form onsubmit="saveEntry(event)">
+      <div class="form-group">
+        <label for="entry-hive">Volk auswählen</label>
+        <select id="entry-hive" onchange="prefillEntryFromHive()"></select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label for="entry-date">Datum</label>
+          <input type="date" id="entry-date" required />
+        </div>
+        <div class="form-group">
+          <label for="entry-status">Gesamteindruck</label>
+          <select id="entry-status">
+            <option value="stark">Stark / Läuft gut</option>
+            <option value="beobachten">Beobachten</option>
+            <option value="kritisch">Kritisch / Handlungsbedarf</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label for="entry-hr-count">Honigräume (Dadant HR)</label>
+          <select id="entry-hr-count">
+            <option value="keep">Unverändert lassen</option>
+            <option value="0">0 Honigräume</option>
+            <option value="1">1 Honigraum</option>
+            <option value="2">2 Honigräume</option>
+            <option value="3">3 Honigräume</option>
+            <option value="4">4 Honigräume</option>
+            <option value="5">5 Honigräume</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="entry-brood-frames">Brutwaben vor Schied</label>
+          <input type="number" id="entry-brood-frames" min="1" max="12" value="7" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="entry-temperament">Gutmütigkeit &amp; Wabenstetigkeit</label>
+        <select id="entry-temperament">
+          <option value="1">1 &ndash; Lammfromm (bleibt ruhig auf der Wabe)</option>
+          <option value="2" selected>2 &ndash; Ruhig / Normal</option>
+          <option value="3">3 &ndash; Nervös / Fliegt schnell auf</option>
+          <option value="4">4 &ndash; Stechlustig / Anflug ins Gesicht</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label for="entry-strength">Vitalität (0&ndash;100 %)</label>
+          <input type="number" id="entry-strength" min="10" max="100" value="85" />
+        </div>
+        <div class="form-group">
+          <label for="entry-futter">Futtervorrat</label>
+          <select id="entry-futter">
+            <option value="Gut versorgt">Gut versorgt</option>
+            <option value="Ausreichend">Ausreichend</option>
+            <option value="Knapp (füttern)">Knapp (füttern)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="entry-note">Beobachtung / Maßnahme</label>
+        <textarea id="entry-note" required placeholder="z. B. 3. Honigraum aufgesetzt, Brutnest auf 8 Waben vor Schied, keine Schwarmzellen."></textarea>
+      </div>
+      <button type="submit" class="btn-block">Speichern</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: NEUES VOLK -->
+<div id="add-hive-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('add-hive-modal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>Neues Bienenvolk (Dadant US) anlegen</h3>
+      <button class="close-btn" onclick="closeModal('add-hive-modal')">&times;</button>
+    </div>
+    <form onsubmit="createHive(event)">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label for="new-hive-name">Name / Nummer</label>
+          <input type="text" id="new-hive-name" required placeholder="z. B. Volk 7" />
+        </div>
+        <div class="form-group">
+          <label for="new-hive-queen">Königin</label>
+          <input type="text" id="new-hive-queen" placeholder="z. B. Kö 2026 weiß" />
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label for="new-hive-qcolor">Plättchen-Farbe</label>
+          <select id="new-hive-qcolor">
+            <option value="white">Weiß (1/6)</option>
+            <option value="yellow">Gelb (2/7)</option>
+            <option value="red">Rot (3/8)</option>
+            <option value="green">Grün (4/9)</option>
+            <option value="blue">Blau (0/5)</option>
+            <option value="pink">Pink / Sondermarkierung</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="new-hive-hr">Start-Honigräume</label>
+          <select id="new-hive-hr">
+            <option value="0" selected>0 Honigräume (z. B. Ableger)</option>
+            <option value="1">1 Honigraum</option>
+            <option value="2">2 Honigräume</option>
+            <option value="3">3 Honigräume</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="new-hive-origin">Herkunft / Hinweis</label>
+        <input type="text" id="new-hive-origin" placeholder="z. B. Ableger oder Wirtschaftsvolk" />
+      </div>
+      <button type="submit" class="btn-block">Volk auf den Stand stellen</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: SPRACHNOTIZ -->
+<div id="voice-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('voice-modal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>Sprachnotiz am Bienenstand</h3>
+      <button class="close-btn" onclick="closeModal('voice-modal')">&times;</button>
+    </div>
+    <p style="font-size:0.82rem; color:var(--wood-mid); margin-top:0;">
+      Tippe auf <strong>Diktat starten</strong> (oder nutze das Mikrofon deiner Handytastatur) und sprich direkt Honigräume und Waben mit:
+    </p>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;" id="quick-hive-chips"></div>
+    <div class="form-group">
+      <textarea id="voice-text" placeholder="z. B. Volk 4 hat 3 Honigräume, sitzt lammfromm auf 8 Brutwaben vor dem Schied."></textarea>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button type="button" class="btn-block btn-secondary" style="margin:0;" id="speech-btn" onclick="toggleSpeechRecognition()">Diktat starten</button>
+      <button type="button" class="btn-block" style="margin:0;" onclick="processVoiceNote()">Eintragen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "imkerapp_state_v6";
+  const PREV_KEYS = ["imkerapp_state_v5", "dadant_hives_v4"];
+
+  const HR_STATUS_LABELS = {
+    ausbau: "Ausbau",
+    eingetragen: "Eingetragen",
+    verdeckelt: "Verdeckelt"
+  };
+
+  const TEMP_LABELS = {
+    1: "Lammfromm",
+    2: "Ruhig",
+    3: "Nervös",
+    4: "Stechlustig"
+  };
+
+  const FACING_ARROWS = {
+    N: "↑", NO: "↗", O: "→", SO: "↘", S: "↓", SW: "↙", W: "←", NW: "↖"
+  };
+
+  function makeSuper(idx, fill = 35, status = "eingetragen") {
+    return { id: idx, fill, status };
+  }
+
+  function defaultDadantForId(id) {
+    const presets = {
+      1: {
+        broodFrames: 7, maxBroodFrames: 12, schied: true, asg: true, bienenflucht: false, futterzarge: false, windel: true, flugloch: "offen",
+        honeySupers: [makeSuper(1, 80, "verdeckelt"), makeSuper(2, 45, "eingetragen")]
+      },
+      2: {
+        broodFrames: 5, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: true, windel: true, flugloch: "eingeengt",
+        honeySupers: []
+      },
+      3: {
+        broodFrames: 7, maxBroodFrames: 12, schied: true, asg: true, bienenflucht: false, futterzarge: false, windel: false, flugloch: "offen",
+        honeySupers: [makeSuper(1, 75, "verdeckelt"), makeSuper(2, 50, "eingetragen")]
+      },
+      4: {
+        broodFrames: 8, maxBroodFrames: 12, schied: true, asg: true, bienenflucht: false, futterzarge: false, windel: true, flugloch: "offen",
+        honeySupers: [makeSuper(1, 95, "verdeckelt"), makeSuper(2, 65, "eingetragen"), makeSuper(3, 20, "ausbau")]
+      },
+      5: {
+        broodFrames: 7, maxBroodFrames: 12, schied: true, asg: true, bienenflucht: false, futterzarge: false, windel: false, flugloch: "offen",
+        honeySupers: [makeSuper(1, 70, "eingetragen"), makeSuper(2, 25, "ausbau")]
+      },
+      6: {
+        broodFrames: 6, maxBroodFrames: 12, schied: true, asg: true, bienenflucht: false, futterzarge: false, windel: false, flugloch: "offen",
+        honeySupers: [makeSuper(1, 40, "eingetragen")]
+      }
+    };
+    return presets[id] || {
+      broodFrames: 6, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, flugloch: "offen",
+      honeySupers: []
+    };
+  }
+
+  function defaultBreedingForId(id) {
+    const presets = {
+      1: { honeyRating: 4, honeyKg: 31, varroaRating: 4 },
+      2: { honeyRating: 2, honeyKg: 14, varroaRating: 2 },
+      3: { honeyRating: 4, honeyKg: 35, varroaRating: 5 },
+      4: { honeyRating: 5, honeyKg: 42, varroaRating: 4 },
+      5: { honeyRating: 4, honeyKg: 33, varroaRating: 5 },
+      6: { honeyRating: 3, honeyKg: 22, varroaRating: 3 }
+    };
+    return presets[id] || { honeyRating: 3, honeyKg: 20, varroaRating: 3 };
+  }
+
+  const DEMO_HIVES = [
+    {
+      id: 1, name: "Volk 1", queen: "Kö 2026 weiß", queenColor: "white",
+      origin: "Wirtschaftsvolk", status: "stark", temperament: 1, strength: 88, gassen: "7 Waben", futter: "Gut versorgt",
+      position: { stand: "Hauptstand", row: 1, col: 1, facing: "N" },
+      dadant: {
+        broodFrames: 7, maxBroodFrames: 12, schied: true, asg: true, bienenflucht: false, futterzarge: false, windel: true, flugloch: "offen",
+        honeySupers: [makeSuper(1, 80, "verdeckelt"), makeSuper(2, 45, "eingetragen")]
+      },
+      breeding: { honeyRating: 4, honeyKg: 32, varroaRating: 5 },
+      entries: [{ date: "2026-05-10", text: "Brutnest ruhig auf 7 Waben vor Schied, 2. Honigraum gut angenommen" }]
+    },
+    {
+      id: 2, name: "Volk 2", queen: "Kö 2025 blau", queenColor: "blue",
+      origin: "Wirtschaftsvolk", status: "stark", temperament: 2, strength: 92, gassen: "8 Waben", futter: "Gut versorgt",
+      position: { stand: "Hauptstand", row: 1, col: 2, facing: "N" },
+      dadant: {
+        broodFrames: 8, maxBroodFrames: 12, schied: true, asg: true, bienenflucht: false, futterzarge: false, windel: false, flugloch: "offen",
+        honeySupers: [makeSuper(1, 90, "verdeckelt"), makeSuper(2, 60, "eingetragen"), makeSuper(3, 15, "ausbau")]
+      },
+      breeding: { honeyRating: 5, honeyKg: 40, varroaRating: 4 },
+      entries: [{ date: "2026-05-10", text: "3. Honigraum aufgesetzt, sehr starkes Volk" }]
+    },
+    {
+      id: 3, name: "Volk 3", queen: "Kö 2026 weiß", queenColor: "white",
+      origin: "Ableger", status: "beobachten", temperament: 2, strength: 65, gassen: "5 Waben", futter: "Ausreichend",
+      position: { stand: "Hauptstand", row: 1, col: 3, facing: "N" },
+      dadant: {
+        broodFrames: 5, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: true, windel: true, flugloch: "eingeengt",
+        honeySupers: []
+      },
+      breeding: { honeyRating: 2, honeyKg: 12, varroaRating: 3 },
+      entries: [{ date: "2026-05-10", text: "Ableger auf 5 Waben eingeengt, Futterzarge kontrollieren" }]
+    }
+  ];
+
+  const INITIAL_HIVES = [];
+
+  const INITIAL_TASKS = [];
+
+  function normalizeHive(h, index) {
+    const d = h.dadant ? { ...h.dadant } : defaultDadantForId(h.id);
+    if (!Array.isArray(d.honeySupers)) d.honeySupers = [];
+    if (!d.maxBroodFrames) d.maxBroodFrames = 12;
+    if (typeof d.broodFrames !== "number") d.broodFrames = parseInt(String(h.gassen || "6"), 10) || 6;
+    if (typeof d.schied !== "boolean") d.schied = true;
+    if (typeof d.asg !== "boolean") d.asg = d.honeySupers.length > 0;
+    if (typeof d.bienenflucht !== "boolean") d.bienenflucht = false;
+    if (typeof d.futterzarge !== "boolean") d.futterzarge = false;
+    if (typeof d.windel !== "boolean") d.windel = false;
+    if (!d.flugloch) d.flugloch = "offen";
+
+    const pos = h.position ? { ...h.position } : { stand: "Hauptstand", row: 1, col: index + 1, facing: "N" };
+    if (!pos.stand) pos.stand = "Hauptstand";
+    if (!pos.row) pos.row = 1;
+    if (!pos.col) pos.col = index + 1;
+    if (!pos.facing) pos.facing = "N";
+
+    const br = h.breeding ? { ...h.breeding } : defaultBreedingForId(h.id);
+    if (!br.honeyRating) br.honeyRating = 3;
+    if (typeof br.honeyKg !== "number") br.honeyKg = 20;
+    if (!br.varroaRating) br.varroaRating = 3;
+
+    return { ...h, dadant: d, position: pos, breeding: br, entries: Array.isArray(h.entries) ? h.entries : [] };
+  }
+
+  function loadInitialState() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.hives)) {
+          parsed.hives = parsed.hives.map(normalizeHive);
+          if (!Array.isArray(parsed.tasks)) parsed.tasks = INITIAL_TASKS.slice();
+          return parsed;
+        }
+      } catch (e) {}
+    }
+    for (const key of PREV_KEYS) {
+      const prev = localStorage.getItem(key);
+      if (!prev) continue;
+      try {
+        const parsed = JSON.parse(prev);
+        if (Array.isArray(parsed) && parsed.length) {
+          return { standName: "Hauptstand", grouping: "row", gridCols: 8, gridRows: 3, hives: parsed.map(normalizeHive), tasks: INITIAL_TASKS.slice() };
+        }
+        if (parsed && Array.isArray(parsed.hives)) {
+          return { ...parsed, hives: parsed.hives.map(normalizeHive), tasks: Array.isArray(parsed.tasks) ? parsed.tasks : INITIAL_TASKS.slice() };
+        }
+      } catch (e) {}
+    }
+    return {
+      standName: "Hauptstand",
+      grouping: "row",
+      gridCols: 8,
+      gridRows: 3,
+      hives: INITIAL_HIVES.map(normalizeHive),
+      tasks: INITIAL_TASKS.slice()
+    };
+  }
+
+  let appState = loadInitialState();
+  let currentFilter = "all";
+  let standViewMode = "stand";
+  let positionEditMode = false;
+  let selectedMoveHiveId = null;
+  let showAddTaskInput = false;
+  let fileHandle = null;
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    function updateOnboardingBanner() {
+    const el = document.getElementById("onboarding-banner");
+    if (!el) return;
+    const hasSaved = Boolean(localStorage.getItem(STORAGE_KEY));
+    const empty = appState.hives.length === 0;
+    el.style.display = (!hasSaved && empty) ? "block" : "none";
+  }
+
+  function loadNeutralDemoStand() {
+    appState.hives = DEMO_HIVES.map(normalizeHive);
+    appState.tasks = [{ id: 1, text: "Eigene imkerapp-data.json unter Obsidian Sync einlesen", done: false }];
+    saveState();
+    showToast("Neutraler Beispielstand geladen");
+  }
+
+  function dismissOnboarding() {
+    saveState();
+    openAddHiveModal();
+  }
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  const _origRenderAll = renderAll;
+  renderAll = function() {
+    _origRenderAll();
+    updateOnboardingBanner();
+  };
+
+  renderAll();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2800);
+  }
+
+  function formatDateDE(iso) {
+    if (!iso || !iso.includes("-")) return iso || "";
+    const [y, m, d] = iso.split("-");
+    return `${d}.${m}.${y}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /* =======================================================
+     INTELLIGENTE ANALYSE: AUFMERKSAMKEIT & ZUCHT-SCORE
+     ======================================================= */
+  function analyzeHiveAttention(h) {
+    const reasons = [];
+    let severity = 0; // 0 = ok, 1 = honey/info, 2 = beobachten, 3 = dringend
+
+    if (h.status === "kritisch") {
+      reasons.push("Status kritisch – sofort durchsehen");
+      severity = Math.max(severity, 3);
+    }
+    if (/knapp/i.test(h.futter || "")) {
+      reasons.push("Futtervorrat knapp – nachfüttern");
+      severity = Math.max(severity, 3);
+    }
+    if (h.temperament >= 4) {
+      reasons.push("Stechlustig – Umweiselung prüfen");
+      severity = Math.max(severity, 3);
+    } else if (h.temperament === 3) {
+      reasons.push("Unruhig / auffliegend beobachten");
+      severity = Math.max(severity, 2);
+    }
+    if (h.status === "beobachten") {
+      const extra = h.dadant.futterzarge ? " · Futterzarge aktiv" : "";
+      reasons.push(`Beobachten (${h.dadant.broodFrames} Brutwaben${extra})`);
+      severity = Math.max(severity, 2);
+    }
+    if (h.dadant.bienenflucht) {
+      reasons.push("Bienenflucht liegt ein – Honigraum bald abnehmen");
+      severity = Math.max(severity, 2);
+    }
+    const readySupers = h.dadant.honeySupers
+      .map((s, idx) => ({ nr: idx + 1, ...s }))
+      .filter(s => s.fill >= 85 || s.status === "verdeckelt" && s.fill >= 80);
+    if (readySupers.length > 0) {
+      const top = readySupers[0];
+      reasons.push(`HR ${top.nr} zu ${top.fill}% ${HR_STATUS_LABELS[top.status] || ""} – Ernte / Erweiterung prüfen`);
+      severity = Math.max(severity, 1);
+    }
+
+    return { severity, reasons };
+  }
+
+  function computeBreedingScore(h) {
+    // Gutmütigkeit: temperament 1 -> 5, 2 -> 4, 3 -> 2, 4 -> 1
+    const gentleness = h.temperament === 1 ? 5 : (h.temperament === 2 ? 4 : (h.temperament === 3 ? 2 : 1));
+    const honey = Math.max(1, Math.min(5, h.breeding.honeyRating || 3));
+    const varroa = Math.max(1, Math.min(5, h.breeding.varroaRating || 3));
+
+    // Weighted score out of 100: 35% Gutmütigkeit, 35% Honigertrag, 30% Varroatoleranz
+    let score = Math.round(((gentleness / 5) * 35) + ((honey / 5) * 35) + ((varroa / 5) * 30));
+    let verdict = "geeignet";
+    let verdictLabel = "Geeignet";
+
+    if (h.temperament >= 3 || varroa <= 2 || score < 60) {
+      verdict = "no";
+      verdictLabel = "Nicht nachziehen";
+    } else if (score >= 82 && gentleness >= 4 && varroa >= 4 && honey >= 4) {
+      verdict = "top";
+      verdictLabel = "Top-Zuchtvolk";
+    }
+
+    return { score, gentleness, honey, honeyKg: h.breeding.honeyKg || 0, varroa, verdict, verdictLabel };
+  }
+
+  function renderDots5(val, colorClass = "") {
+    let html = `<span class="dots-5" aria-label="${val} von 5">`;
+    for (let i = 1; i <= 5; i++) {
+      html += `<span class="dot-pip ${i <= val ? "on " + colorClass : ""}"></span>`;
+    }
+    html += `</span>`;
+    return html;
+  }
+
+  /* =======================================================
+     STARTSEITE: WAS STEHT ALS NÄCHSTES AN?
+     ======================================================= */
+  function renderNextActions() {
+    const box = document.getElementById("next-actions-box");
+    const autoItems = [];
+
+    appState.hives.forEach(h => {
+      const a = analyzeHiveAttention(h);
+      if (a.severity >= 1) {
+        autoItems.push({
+          hiveId: h.id,
+          hiveName: h.name,
+          pos: `R${h.position.row}·P${h.position.col}`,
+          severity: a.severity,
+          reason: a.reasons[0]
+        });
+      }
+    });
+    autoItems.sort((a, b) => b.severity - a.severity);
+
+    const openManual = (appState.tasks || []).filter(t => !t.done);
+    const doneCount = (appState.tasks || []).filter(t => t.done).length;
+
+    let listHTML = "";
+    autoItems.slice(0, 4).forEach(item => {
+      const cls = item.severity >= 3 ? "prio-high" : "prio-warn";
+      const dotCls = item.severity >= 3 ? "high" : "warn";
+      listHTML += `
+        <div class="next-item ${cls}">
+          <div class="next-item-left">
+            <span class="next-dot ${dotCls}"></span>
+            <div class="next-item-text">
+              <strong>${escapeHtml(item.hiveName)} (${item.pos}):</strong> ${escapeHtml(item.reason)}
+            </div>
+          </div>
+          <button class="btn-sm" onclick="openDetailModal(${item.hiveId})">Öffnen</button>
+        </div>`;
+    });
+
+    openManual.forEach(t => {
+      listHTML += `
+        <div class="next-item">
+          <label class="next-item-left" style="cursor:pointer;">
+            <input type="checkbox" class="next-check" onchange="toggleTaskDone(${t.id})" />
+            <div class="next-item-text">${escapeHtml(t.text)}</div>
+          </label>
+          <button class="btn-sm" onclick="deleteTask(${t.id})" title="Aufgabe entfernen">&times;</button>
+        </div>`;
+    });
+
+    if (!listHTML) {
+      listHTML = `
+        <div class="next-item prio-ok">
+          <div class="next-item-left">
+            <span class="next-dot" style="background:var(--sage-green)"></span>
+            <div class="next-item-text"><strong>Alles erledigt!</strong> Aktuell stehen keine dringenden Arbeiten am Bienenstand an.</div>
+          </div>
+        </div>`;
+    }
+
+    box.innerHTML = `
+      <div class="next-actions-head">
+        <h2>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--honey-amber)" stroke-width="2.4"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Was steht als Nächstes an?
+        </h2>
+        <div style="display:flex; gap:6px; align-items:center;">
+          ${doneCount ? `<button class="btn-sm" onclick="clearDoneTasks()">Erledigte (${doneCount}) leeren</button>` : ""}
+          <button class="btn-sm accent" onclick="toggleAddTaskBar()">+ Aufgabe</button>
+        </div>
+      </div>
+      <div class="next-list">${listHTML}</div>
+      ${showAddTaskInput ? `
+        <form class="add-task-row" onsubmit="addManualTask(event)">
+          <input type="text" id="new-task-input" placeholder="z. B. Mittelwände für HR 3 mitnehmen" required />
+          <button type="submit" class="btn-sm accent" style="white-space:nowrap;">Hinzufügen</button>
+        </form>
+      ` : ""}
+    `;
+    if (showAddTaskInput) {
+      const inp = document.getElementById("new-task-input");
+      if (inp) inp.focus();
+    }
+  }
+
+  function toggleAddTaskBar() {
+    showAddTaskInput = !showAddTaskInput;
+    renderNextActions();
+  }
+
+  function addManualTask(e) {
+    e.preventDefault();
+    const inp = document.getElementById("new-task-input");
+    const txt = inp ? inp.value.trim() : "";
+    if (!txt) return;
+    if (!Array.isArray(appState.tasks)) appState.tasks = [];
+    appState.tasks.unshift({ id: Date.now(), text: txt, done: false });
+    showAddTaskInput = false;
+    saveState();
+    writeBackIfConnected();
+    showToast("Aufgabe hinzugefügt");
+  }
+
+  function toggleTaskDone(id) {
+    const t = (appState.tasks || []).find(x => x.id === id);
+    if (!t) return;
+    t.done = !t.done;
+    saveState();
+    writeBackIfConnected();
+    showToast(t.done ? "Aufgabe abgehakt" : "Aufgabe wieder offen");
+  }
+
+  function deleteTask(id) {
+    appState.tasks = (appState.tasks || []).filter(x => x.id !== id);
+    saveState();
+    writeBackIfConnected();
+  }
+
+  function clearDoneTasks() {
+    appState.tasks = (appState.tasks || []).filter(x => !x.done);
+    saveState();
+    writeBackIfConnected();
+  }
+
+  function getFilteredHives() {
+    return appState.hives
+      .filter(h => {
+        if (currentFilter === "attention") return analyzeHiveAttention(h).severity >= 1;
+        if (currentFilter === "mit_hr") return h.dadant.honeySupers.length > 0;
+        if (currentFilter === "ohne_hr") return h.dadant.honeySupers.length === 0;
+        if (currentFilter === "stark") return h.status === "stark";
+        return true;
+      })
+      .sort((a, b) => (a.position.row - b.position.row) || (a.position.col - b.position.col) || (a.id - b.id));
+  }
+
+  function renderKPIs() {
+    const hives = appState.hives;
+    const total = hives.length;
+    const totalHR = hives.reduce((sum, h) => sum + h.dadant.honeySupers.length, 0);
+    const attentionCount = hives.filter(h => analyzeHiveAttention(h).severity >= 2).length;
+    const topBreeding = hives.filter(h => computeBreedingScore(h).verdict === "top").length;
+
+    document.getElementById("kpi-container").innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">Bienenvölker</div>
+        <div class="kpi-value">${total}</div>
+        <div class="kpi-sub">${escapeHtml(appState.standName)} &bull; Dadant US</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Honigräume</div>
+        <div class="kpi-value" style="color:var(--honey-amber)">${totalHR} HR</div>
+        <div class="kpi-sub">Aktiv aufgesetzt</div>
+      </div>
+      <div class="kpi-card" style="cursor:pointer;" onclick="jumpToEvaluation()">
+        <div class="kpi-label">Aufmerksamkeit</div>
+        <div class="kpi-value" style="color:${attentionCount ? "var(--warn-amber)" : "var(--sage-green)"}">${attentionCount} ${attentionCount === 1 ? "Volk" : "Völker"}</div>
+        <div class="kpi-sub">Tippen für Details &rarr;</div>
+      </div>
+      <div class="kpi-card" style="cursor:pointer;" onclick="jumpToEvaluation()">
+        <div class="kpi-label">Top-Zuchtvölker</div>
+        <div class="kpi-value" style="color:var(--sage-green)">${topBreeding} / ${total}</div>
+        <div class="kpi-sub">Gutmütig · Ertrag · Varroa</div>
+      </div>
+    `;
+  }
+
+  function jumpToEvaluation() {
+    const btns = document.querySelectorAll(".nav-btn");
+    if (btns[1]) switchTab("auswertung", btns[1]);
+  }
+
+  function renderFilterBar() {
+    const hives = appState.hives;
+    const attCount = hives.filter(h => analyzeHiveAttention(h).severity >= 1).length;
+    const filters = [
+      { id: "all", label: `Alle (${hives.length})` },
+      { id: "attention", label: `Aufmerksamkeit (${attCount})` },
+      { id: "mit_hr", label: `Mit HR (${hives.filter(h => h.dadant.honeySupers.length > 0).length})` },
+      { id: "ohne_hr", label: `Ohne HR (${hives.filter(h => h.dadant.honeySupers.length === 0).length})` },
+      { id: "stark", label: `Stark (${hives.filter(h => h.status === "stark").length})` }
+    ];
+    document.getElementById("filter-bar").innerHTML = filters.map(f =>
+      `<button class="chip ${currentFilter === f.id ? "active" : ""}" onclick="setFilter('${f.id}')">${f.label}</button>`
+    ).join("");
+  }
+
+  /* =======================================================
+     DADANT US BEUTE – RÜCKANSICHT (BEARBEITUNGSSEITE)
+     ======================================================= */
+  function renderDadantStackHTML(h, interactiveClick = true) {
+    const d = h.dadant;
+    const dotClass = "dot-" + (h.queenColor || "pink");
+    const hrCount = d.honeySupers.length;
+
+    let supersHTML = "";
+    for (let i = hrCount - 1; i >= 0; i--) {
+      const hr = d.honeySupers[i];
+      const nr = i + 1;
+      const statusText = HR_STATUS_LABELS[hr.status] || "Eingetragen";
+      supersHTML += `
+        <div class="dd-hr" title="HR ${nr}: ${hr.fill}% (${statusText})">
+          <div class="dd-hr-top">
+            <span>HR ${nr}</span>
+            <span>${hr.fill}%</span>
+          </div>
+          <div class="dd-hr-grip"></div>
+          <div class="dd-hr-fill-track">
+            <div class="dd-hr-fill-bar fill-${hr.status}" style="width:${Math.max(4, Math.min(100, hr.fill))}%"></div>
+          </div>
+        </div>`;
+    }
+
+    // Kaltbau von hinten: Waben 1..12 + Schied exakt von links nach rechts wie vor dir!
+    let framesHTML = "";
+    const maxF = d.maxBroodFrames || 12;
+    const broodF = Math.max(0, Math.min(maxF, d.broodFrames || 0));
+    for (let f = 1; f <= maxF; f++) {
+      framesHTML += `<div class="dd-frame-slot ${f <= broodF ? "brood" : ""}"></div>`;
+      if (d.schied && f === broodF && broodF < maxF) {
+        framesHTML += `<div class="dd-schied-bar" title="Schied nach Wabe ${broodF}"></div>`;
+      }
+    }
+
+    const clickAttr = interactiveClick ? `onclick="onHiveStackClick(${h.id})"` : "";
+
+    return `
+      <div class="dadant-stack" ${clickAttr}>
+        <div class="dd-lid">
+          <span class="dd-lid-name"><span class="opalith-dot ${dotClass}"></span>${escapeHtml(h.name)}</span>
+          <span class="dd-status-dot ${h.status}" title="Status: ${h.status}"></span>
+        </div>
+        ${d.futterzarge ? `<div class="dd-feeder">Futterzarge</div>` : ""}
+        ${supersHTML}
+        ${d.bienenflucht ? `<div class="dd-escape" title="Bienenflucht eingelegt"></div>` : ""}
+        ${d.asg ? `<div class="dd-asg" title="Absperrgitter (ASG)"></div>` : ""}
+        <div class="dd-br">
+          <div class="dd-br-head">
+            <span>Dadant BR</span>
+            <span>${broodF}/${maxF}${d.schied ? " +S" : ""}</span>
+          </div>
+          <div class="dd-br-grip"></div>
+          <div class="dd-frames-strip" title="${broodF} Brutwaben${d.schied ? " vor Schied (Kaltbau von hinten)" : ""}">${framesHTML}</div>
+          <div class="dd-br-meta">
+            <span>${h.strength}% Vital</span>
+            <span>S${h.temperament}</span>
+          </div>
+        </div>
+        <div class="dd-floor-rear" title="Rückseite Gitterboden · Varroa-Windel ${d.windel ? "eingelegt" : "raus"}">
+          <div class="dd-windel-slot ${d.windel ? "in" : "out"}">
+            ${d.windel ? `<span class="dd-windel-knob"></span><span>Windel drin</span>` : `<span>Gitterboden offen</span>`}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderStandPanorama() {
+    const container = document.getElementById("view-stand-panorama");
+    const filtered = getFilteredHives();
+
+    const rowsMap = new Map();
+    filtered.forEach(h => {
+      const r = h.position.row || 1;
+      if (!rowsMap.has(r)) rowsMap.set(r, []);
+      rowsMap.get(r).push(h);
+    });
+    const sortedRowNums = Array.from(rowsMap.keys()).sort((a, b) => a - b);
+    const groupSize = appState.grouping === "pairs" ? 2 : (appState.grouping === "triples" ? 3 : 99);
+
+    const rowsHTML = sortedRowNums.map(rowNum => {
+      const rowHives = rowsMap.get(rowNum);
+      let hivesLineHTML = "";
+      rowHives.forEach((h, idx) => {
+        if (idx > 0 && idx % groupSize === 0) hivesLineHTML += `<div class="stand-group-gap"></div>`;
+        const hrCount = h.dadant.honeySupers.length;
+        const isSelected = positionEditMode && selectedMoveHiveId === h.id;
+        hivesLineHTML += `
+          <div class="dadant-col ${isSelected ? "selected-move" : ""}">
+            <div class="dadant-top-tag">
+              <span class="pos-pill">R${h.position.row}·P${h.position.col}</span>
+              <span class="hr-count-pill ${hrCount === 0 ? "zero" : ""}">${hrCount} HR</span>
+            </div>
+            ${renderDadantStackHTML(h, true)}
+            <div class="dadant-controls">
+              ${positionEditMode ? `
+                <div class="dd-quick-row">
+                  <button class="btn-xs" onclick="moveHiveHorizontally(${h.id}, -1)" title="Nach links">&#9664;</button>
+                  <button class="btn-xs" onclick="moveHiveRow(${h.id})" title="Reihe wechseln">R${h.position.row}</button>
+                  <button class="btn-xs" onclick="moveHiveHorizontally(${h.id}, 1)" title="Nach rechts">&#9654;</button>
+                </div>
+              ` : `
+                <div class="dd-quick-row">
+                  <button class="btn-xs" onclick="adjustSuperCount(${h.id}, -1)" ${hrCount === 0 ? "disabled" : ""} title="Obersten Honigraum abnehmen">- HR</button>
+                  <button class="btn-xs gold" onclick="adjustSuperCount(${h.id}, 1)" title="Honigraum aufsetzen">+ HR</button>
+                </div>
+              `}
+            </div>
+          </div>`;
+      });
+
+      return `
+        <div class="stand-row-block">
+          <div class="stand-row-label">
+            <span>Reihe ${rowNum} (${rowHives.length} ${rowHives.length === 1 ? "Volk" : "Völker"}) &middot; von links nach rechts hinter den Beuten</span>
+          </div>
+          <div class="stand-hives-line">${hivesLineHTML}</div>
+          <div class="stand-beam"></div>
+          <div class="stand-legs">
+            <div class="stand-leg"></div>
+            <div class="stand-leg"></div>
+            ${rowHives.length > 3 ? '<div class="stand-leg"></div>' : ""}
+          </div>
+        </div>`;
+    }).join("");
+
+    container.innerHTML = `
+      <div class="stand-stage">
+        <div class="stand-stage-header">
+          <span class="stand-title-badge">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--honey-amber)" stroke-width="2.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            ${escapeHtml(appState.standName)} &ndash; Rückansicht (Bearbeitungsseite)
+          </span>
+          <div class="stand-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--zarge-hr-top)"></span>Honigraum</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#646D74"></span>ASG</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--zarge-br-top)"></span>Brutraum + Schied</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#F4EFE6"></span>Varroa-Windel</span>
+          </div>
+        </div>
+        <div class="rear-orientation-bar">
+          <span>&#128065; Blick von <strong>hinten</strong> auf die Beuten (wie bei der Durchsicht)</span>
+          <span>&#8593; Fluglöcher zeigen nach vorne weg</span>
+        </div>
+        ${positionEditMode ? `<div class="info-callout" style="margin-bottom:8px;"><strong>Positionsmodus aktiv:</strong> Verschiebe Beuten mit ◀ / ▶ genau so, wie sie hinter den Beuten von links nach rechts stehen.</div>` : ""}
+        <div class="stand-scroll">
+          <div class="stand-rows-wrap">
+            ${rowsHTML || '<p style="color:var(--wood-mid); font-size:0.86rem;">Keine Völker für diesen Filter.</p>'}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderStandPlan() {
+    const container = document.getElementById("view-stand-plan");
+    const cols = appState.gridCols || 8;
+    const rows = appState.gridRows || 3;
+
+    const occupied = new Map();
+    appState.hives.forEach(h => occupied.set(`${h.position.row}:${h.position.col}`, h));
+
+    let cellsHTML = "";
+    for (let r = 1; r <= rows; r++) {
+      for (let c = 1; c <= cols; c++) {
+        const h = occupied.get(`${r}:${c}`);
+        if (h) {
+          const isSelected = selectedMoveHiveId === h.id;
+          const hrCount = h.dadant.honeySupers.length;
+          const dotClass = "dot-" + (h.queenColor || "pink");
+          cellsHTML += `
+            <div class="yard-cell" onclick="onPlanCellClick(${r}, ${c}, ${h.id})">
+              <div class="yard-hive-tile ${isSelected ? "selected" : ""}">
+                <div class="flight-arrow-top" title="Flugloch zeigt weg (${h.position.facing})">${FACING_ARROWS[h.position.facing] || "↑"}</div>
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <span class="opalith-dot ${dotClass}"></span>
+                  <strong>${escapeHtml(h.name)}</strong>
+                </div>
+                <span>${hrCount} HR · ${h.dadant.broodFrames}W</span>
+              </div>
+            </div>`;
+        } else {
+          const canDrop = selectedMoveHiveId !== null;
+          cellsHTML += `
+            <div class="yard-cell ${canDrop ? "can-drop" : ""}" onclick="onPlanCellClick(${r}, ${c}, null)">
+              <span class="yard-cell-coord">R${r}·P${c}</span>
+              ${canDrop ? `<span style="font-size:0.7rem; font-weight:800; color:var(--honey-amber);">Hierher</span>` : ""}
+            </div>`;
+        }
+      }
+    }
+
+    const selectedHive = appState.hives.find(x => x.id === selectedMoveHiveId);
+
+    container.innerHTML = `
+      <div class="map-panel">
+        <div class="map-header">
+          <div>
+            <h2 style="margin:0 0 3px; font-size:1rem;">Lageplan aus Bearbeiter-Sicht (von hinten)</h2>
+            <p style="margin:0; font-size:0.78rem; color:var(--wood-mid);">
+              ${selectedHive
+                ? `<strong>${escapeHtml(selectedHive.name)} gewählt:</strong> Tippe auf ein freies Feld zum Umstellen.`
+                : "Links und rechts entsprechen genau deiner Rückansicht hinter den Beuten."}
+            </p>
+          </div>
+          ${selectedHive ? `
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn-sm" onclick="rotateHiveFacing(${selectedHive.id})">Flugloch (${selectedHive.position.facing})</button>
+              <button class="btn-sm accent" onclick="openDetailModal(${selectedHive.id})">Stockkarte</button>
+              <button class="btn-sm" onclick="selectedMoveHiveId=null; renderStandPlan();">Fertig</button>
+            </div>
+          ` : ""}
+        </div>
+        <div class="plan-edge-banner plan-edge-front">&uarr; Flugrichtung (Vorderseite der Beuten – Fluglöcher zeigen nach vorne weg) &uarr;</div>
+        <div class="yard-grid-wrap">
+          <div class="yard-grid" style="grid-template-columns: repeat(${cols}, minmax(78px, 1fr));">
+            ${cellsHTML}
+          </div>
+        </div>
+        <div class="plan-edge-banner plan-edge-back">&#128100; Bearbeitungsseite – Hier stehst du hinter den Beuten (links &rarr; rechts)</div>
+      </div>`;
+  }
+
+  function renderCards() {
+    const grid = document.getElementById("hive-grid");
+    const filtered = getFilteredHives();
+    grid.innerHTML = filtered.map(h => {
+      const latest = h.entries[0] || { date: "", text: "Keine Einträge" };
+      const dotClass = "dot-" + (h.queenColor || "pink");
+      const statusLabel = h.status === "stark" ? "Stark" : (h.status === "kritisch" ? "Kritisch" : "Beobachten");
+      const d = h.dadant;
+      const hrCount = d.honeySupers.length;
+      const breed = computeBreedingScore(h);
+
+      let miniSupers = "";
+      for (let i = hrCount - 1; i >= 0; i--) {
+        miniSupers += `<div class="ms-hr"><span>HR${i + 1}</span><span>${d.honeySupers[i].fill}%</span></div>`;
+      }
+
+      return `
+        <article class="beute-card">
+          <div class="beute-lid">
+            <div class="beute-title-wrap">
+              <span class="beute-num">${escapeHtml(h.name)}</span>
+              <span class="queen-badge"><span class="opalith-dot ${dotClass}"></span>${escapeHtml(h.queen)}</span>
+            </div>
+            <span class="status-pill status-${h.status}">${statusLabel}</span>
+          </div>
+          <div class="beute-body">
+            <div class="card-split">
+              <div class="mini-stack" onclick="openDetailModal(${h.id})" style="cursor:pointer;" title="Tippen zum Konfigurieren">
+                <div class="ms-lid"></div>
+                ${d.futterzarge ? `<div class="ms-feeder">Fütt.</div>` : ""}
+                ${miniSupers}
+                ${d.asg ? `<div class="ms-asg"></div>` : ""}
+                <div class="ms-br">BR ${d.broodFrames}W</div>
+                <div class="ms-floor"></div>
+              </div>
+              <div>
+                <div class="origin-line">R${h.position.row}·P${h.position.col} &bull; ${escapeHtml(h.origin)}</div>
+                <div class="metrics-row">
+                  <div class="metric-mini"><span>Honigräume</span><strong>${hrCount} HR</strong></div>
+                  <div class="metric-mini"><span>Brutraum</span><strong>${d.broodFrames}/${d.maxBroodFrames}W</strong></div>
+                  <div class="metric-mini"><span>Zucht-Score</span><strong>${breed.score} Pkt</strong></div>
+                </div>
+                <div style="font-size:0.76rem; color:var(--wood-mid); font-weight:700;">
+                  Gutmütigkeit: ${TEMP_LABELS[h.temperament]} &bull; Windel: ${d.windel ? "drin" : "raus"}
+                </div>
+              </div>
+            </div>
+            <div class="latest-note"><time>${formatDateDE(latest.date)}</time>${escapeHtml(latest.text)}</div>
+          </div>
+          <div class="beute-entrance">
+            <div style="display:flex; gap:5px;">
+              <button class="btn-sm" onclick="adjustSuperCount(${h.id}, -1)" ${hrCount === 0 ? "disabled" : ""}>- HR</button>
+              <button class="btn-sm" onclick="adjustSuperCount(${h.id}, 1)">+ HR</button>
+            </div>
+            <div class="card-actions">
+              <button class="btn-sm" onclick="openDetailModal(${h.id})">Beute &amp; Karte</button>
+              <button class="btn-sm accent" onclick="openEntryModal(${h.id})">+ Eintrag</button>
+            </div>
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  /* =======================================================
+     ÜBERARBEITETE AUSWERTUNG: AUFMERKSAMKEIT + WEITERZUCHT
+     ======================================================= */
+  function renderEvaluation() {
+    const attContainer = document.getElementById("eval-attention-container");
+    const breedContainer = document.getElementById("eval-breeding-container");
+
+    const needsAttention = [];
+    const allGood = [];
+
+    appState.hives.forEach(h => {
+      const a = analyzeHiveAttention(h);
+      if (a.severity >= 1) {
+        needsAttention.push({ hive: h, ...a });
+      } else {
+        allGood.push(h);
+      }
+    });
+    needsAttention.sort((a, b) => b.severity - a.severity);
+
+    const urgentCount = needsAttention.filter(x => x.severity >= 3).length;
+    const watchCount = needsAttention.filter(x => x.severity === 2).length;
+    const honeyCount = needsAttention.filter(x => x.severity === 1).length;
+
+    let attHTML = `
+      <div class="eval-summary-strip">
+        ${urgentCount ? `<span class="eval-pill alert">${urgentCount} Dringend</span>` : ""}
+        ${watchCount ? `<span class="eval-pill warn">${watchCount} Beobachten</span>` : ""}
+        ${honeyCount ? `<span class="eval-pill warn">${honeyCount} Honigraum prüfen</span>` : ""}
+        <span class="eval-pill ok">${allGood.length} Stabil / unauffällig</span>
+      </div>`;
+
+    if (needsAttention.length > 0) {
+      attHTML += `<div class="attention-list">` + needsAttention.map(item => {
+        const h = item.hive;
+        const sevCls = item.severity >= 3 ? "sev-high" : (item.severity === 1 ? "sev-honey" : "");
+        const tag = item.severity >= 3 ? "Dringend" : (item.severity === 2 ? "Beobachten" : "Honigraum");
+        const tagCls = item.severity >= 3 ? "status-kritisch" : "status-beobachten";
+        return `
+          <div class="attention-card ${sevCls}">
+            <div>
+              <div class="attention-title">
+                <span>${escapeHtml(h.name)}</span>
+                <span class="pos-pill">R${h.position.row}·P${h.position.col}</span>
+                <span class="status-pill ${tagCls}">${tag}</span>
+              </div>
+              <div class="attention-reasons">${item.reasons.map(r => escapeHtml(r)).join(" &bull; ")}</div>
+            </div>
+            <button class="btn-sm accent" onclick="openDetailModal(${h.id})">Prüfen</button>
+          </div>`;
+      }).join("") + `</div>`;
+    } else {
+      attHTML += `<div class="ok-strip" style="margin-bottom:10px;">Alle Völker sind aktuell unauffällig – kein akuter Handlungsbedarf.</div>`;
+    }
+
+    if (allGood.length > 0) {
+      attHTML += `
+        <div class="ok-strip">
+          <span>Unauffällig (${allGood.length}):</span>
+          ${allGood.map(h => `<button class="ok-hive-btn" onclick="openDetailModal(${h.id})">${escapeHtml(h.name)} (${h.dadant.honeySupers.length} HR)</button>`).join("")}
+        </div>`;
+    }
+    attContainer.innerHTML = attHTML;
+
+    // 2. WEITERZUCHT-RANKING
+    const ranked = appState.hives
+      .map(h => ({ hive: h, b: computeBreedingScore(h) }))
+      .sort((a, b) => b.b.score - a.b.score);
+
+    const topPicks = ranked.filter(x => x.b.verdict !== "no").slice(0, 3);
+
+    const topCardsHTML = topPicks.length ? `
+      <div class="breed-top-grid">
+        ${topPicks.map((item, idx) => {
+          const h = item.hive;
+          const b = item.b;
+          return `
+            <div class="breed-card ${idx === 0 ? "rank-1" : ""}" onclick="openDetailModal(${h.id})">
+              <div class="breed-card-head">
+                <div>
+                  <span class="breed-rank">#${idx + 1} ${b.verdictLabel}</span>
+                  <div style="font-size:1rem; font-weight:900; margin-top:5px;">${escapeHtml(h.name)}</div>
+                  <div style="font-size:0.74rem; color:var(--wood-mid);">${escapeHtml(h.queen)}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="breed-score">${b.score}</div>
+                  <div style="font-size:0.68rem; color:var(--wood-light); font-weight:700;">von 100</div>
+                </div>
+              </div>
+              <div class="trait-row">
+                <span>Gutmütigkeit</span>
+                ${renderDots5(b.gentleness, "")}
+              </div>
+              <div class="trait-row">
+                <span>Honigertrag (${b.honeyKg} kg)</span>
+                ${renderDots5(b.honey, "gold")}
+              </div>
+              <div class="trait-row">
+                <span>Varroatoleranz</span>
+                ${renderDots5(b.varroa, "blue")}
+              </div>
+            </div>`;
+        }).join("")}
+      </div>` : "";
+
+    const tableHTML = `
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Volk</th>
+              <th>Gutmütigkeit</th>
+              <th>Honigertrag</th>
+              <th>Varroatoleranz</th>
+              <th>Eignung</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${ranked.map(({ hive: h, b }) => `
+              <tr class="clickable" onclick="openDetailModal(${h.id})">
+                <td><strong>${escapeHtml(h.name)}</strong><div style="font-size:0.72rem; color:var(--wood-light);">${b.score} Pkt.</div></td>
+                <td>${renderDots5(b.gentleness, b.gentleness <= 2 ? "red" : "")}<div style="font-size:0.72rem; color:var(--wood-mid);">${TEMP_LABELS[h.temperament]}</div></td>
+                <td>${renderDots5(b.honey, "gold")}<div style="font-size:0.72rem; color:var(--wood-mid);">${b.honeyKg} kg</div></td>
+                <td>${renderDots5(b.varroa, b.varroa <= 2 ? "red" : "blue")}</td>
+                <td><span class="breed-badge ${b.verdict === "top" ? "top" : (b.verdict === "no" ? "no" : "ok")}">${b.verdictLabel}</span></td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>`;
+
+    breedContainer.innerHTML = topCardsHTML + tableHTML;
+  }
+
+  function renderBestandsbuch() {
+    const rows = [];
+    appState.hives.forEach(h => {
+      h.entries.forEach(e => {
+        if (e.treatment || /oxalsäure|formicpro|ameisensäure|varromed|milchsäure/i.test(e.text)) {
+          const mittel = e.treatment ? e.treatment.mittel : (/formicpro/i.test(e.text) ? "Formicpro" : (/ameisensäure/i.test(e.text) ? "Ameisensäure" : "Oxalsäure"));
+          const menge = e.treatment ? e.treatment.menge : ((e.text.match(/\d+\s*(ml|streifen)/i) || ["lt. Packung"])[0]);
+          rows.push({ date: e.date, hive: h.name, mittel, menge });
+        }
+      });
+    });
+    rows.sort((a, b) => b.date.localeCompare(a.date));
+    document.getElementById("bestandsbuch-body").innerHTML = rows.map(r => `
+      <tr><td>${formatDateDE(r.date)}</td><td><strong>${escapeHtml(r.hive)}</strong></td><td>${escapeHtml(r.mittel)}</td><td>${escapeHtml(r.menge)}</td></tr>`).join("");
+  }
+
+  function renderAll() {
+    document.getElementById("group-mode-select").value = appState.grouping || "row";
+    renderNextActions();
+    renderKPIs();
+    renderFilterBar();
+    renderStandPanorama();
+    renderStandPlan();
+    renderCards();
+    renderEvaluation();
+    renderBestandsbuch();
+  }
+
+  /* View Mode & Navigation */
+  function setStandViewMode(mode) {
+    standViewMode = mode;
+    ["stand", "plan", "cards"].forEach(m => {
+      document.getElementById("mode-btn-" + m).classList.toggle("active", m === mode);
+    });
+    document.getElementById("view-stand-panorama").style.display = mode === "stand" ? "block" : "none";
+    document.getElementById("view-stand-plan").style.display = mode === "plan" ? "block" : "none";
+    document.getElementById("view-stand-cards").style.display = mode === "cards" ? "block" : "none";
+    selectedMoveHiveId = null;
+    renderAll();
+  }
+
+  function changeStandGrouping(val) {
+    appState.grouping = val;
+    saveState();
+  }
+
+  function togglePositionEdit() {
+    positionEditMode = !positionEditMode;
+    selectedMoveHiveId = null;
+    const btn = document.getElementById("btn-edit-pos");
+    btn.classList.toggle("accent", positionEditMode);
+    btn.textContent = positionEditMode ? "Positionen fertig" : "Positionen ändern";
+    renderStandPanorama();
+  }
+
+  function setFilter(filter) {
+    currentFilter = filter;
+    renderAll();
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+    document.getElementById("tab-" + tab).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  /* Dadant US & Breeding Direct Controls */
+  function adjustSuperCount(hiveId, delta, logAction = false) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    const supers = h.dadant.honeySupers;
+    if (delta > 0) {
+      if (supers.length >= 6) { showToast("Maximal 6 Honigräume"); return; }
+      supers.push(makeSuper(supers.length + 1, 10, "ausbau"));
+      if (supers.length === 1) h.dadant.asg = true;
+      if (logAction) {
+        h.entries.unshift({ date: new Date().toISOString().slice(0, 10), text: `Honigraum ${supers.length} aufgesetzt (gesamt ${supers.length} HR)` });
+      }
+      showToast(`${h.name}: ${supers.length}. Honigraum aufgesetzt`);
+    } else if (delta < 0) {
+      if (supers.length === 0) return;
+      supers.pop();
+      if (supers.length === 0) h.dadant.asg = false;
+      if (logAction) {
+        h.entries.unshift({ date: new Date().toISOString().slice(0, 10), text: `Obersten Honigraum abgenommen (jetzt ${supers.length} HR)` });
+      }
+      showToast(`${h.name}: Honigraum abgenommen (${supers.length} HR)`);
+    }
+    saveState();
+    writeBackIfConnected();
+    if (document.getElementById("detail-modal").classList.contains("open")) openDetailModal(hiveId);
+  }
+
+  function setSuperField(hiveId, superIdx, field, value) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h || !h.dadant.honeySupers[superIdx]) return;
+    h.dadant.honeySupers[superIdx][field] = field === "fill"
+      ? Math.max(0, Math.min(100, parseInt(value, 10) || 0))
+      : value;
+    saveState();
+    writeBackIfConnected();
+    openDetailModal(hiveId);
+  }
+
+  function updateDadantField(hiveId, field, value) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    h.dadant[field] = value;
+    if (field === "broodFrames") h.gassen = `${value} Waben`;
+    saveState();
+    writeBackIfConnected();
+    openDetailModal(hiveId);
+  }
+
+  function toggleDadantFlag(hiveId, field) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    h.dadant[field] = !h.dadant[field];
+    saveState();
+    writeBackIfConnected();
+    openDetailModal(hiveId);
+  }
+
+  function updateBreedingField(hiveId, field, value) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    if (field === "temperament") {
+      h.temperament = Math.max(1, Math.min(4, parseInt(value, 10) || 2));
+    } else if (field === "honeyKg") {
+      h.breeding.honeyKg = Math.max(0, parseInt(value, 10) || 0);
+    } else {
+      h.breeding[field] = Math.max(1, Math.min(5, parseInt(value, 10) || 3));
+    }
+    saveState();
+    writeBackIfConnected();
+    openDetailModal(hiveId);
+  }
+
+  /* Positioning Logic */
+  function onHiveStackClick(hiveId) {
+    if (positionEditMode) {
+      selectedMoveHiveId = selectedMoveHiveId === hiveId ? null : hiveId;
+      renderStandPanorama();
+      return;
+    }
+    openDetailModal(hiveId);
+  }
+
+  function moveHiveHorizontally(hiveId, dir) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    const sameRow = appState.hives
+      .filter(x => x.position.row === h.position.row)
+      .sort((a, b) => a.position.col - b.position.col);
+    const idx = sameRow.findIndex(x => x.id === hiveId);
+    const swapIdx = idx + dir;
+    if (swapIdx >= 0 && swapIdx < sameRow.length) {
+      const other = sameRow[swapIdx];
+      const tmp = h.position.col;
+      h.position.col = other.position.col;
+      other.position.col = tmp;
+    } else {
+      h.position.col = Math.max(1, Math.min(appState.gridCols || 8, h.position.col + dir));
+    }
+    saveState();
+    writeBackIfConnected();
+  }
+
+  function moveHiveRow(hiveId) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    const maxRows = appState.gridRows || 3;
+    const nextRow = (h.position.row % maxRows) + 1;
+    const usedCols = new Set(appState.hives.filter(x => x.position.row === nextRow).map(x => x.position.col));
+    let targetCol = h.position.col;
+    if (usedCols.has(targetCol)) {
+      for (let c = 1; c <= (appState.gridCols || 8); c++) {
+        if (!usedCols.has(c)) { targetCol = c; break; }
+      }
+    }
+    h.position.row = nextRow;
+    h.position.col = targetCol;
+    saveState();
+    writeBackIfConnected();
+    showToast(`${h.name} in Reihe ${nextRow}, Platz ${targetCol}`);
+  }
+
+  function onPlanCellClick(row, col, clickedHiveId) {
+    if (clickedHiveId !== null) {
+      if (selectedMoveHiveId === clickedHiveId) {
+        openDetailModal(clickedHiveId);
+      } else {
+        selectedMoveHiveId = clickedHiveId;
+        renderStandPlan();
+      }
+      return;
+    }
+    if (selectedMoveHiveId !== null) {
+      const h = appState.hives.find(x => x.id === selectedMoveHiveId);
+      if (h) {
+        h.position.row = row;
+        h.position.col = col;
+        selectedMoveHiveId = null;
+        saveState();
+        writeBackIfConnected();
+        showToast(`${h.name} auf R${row}·P${col} umgestellt`);
+      }
+    }
+  }
+
+  function rotateHiveFacing(hiveId) {
+    const dirs = ["N", "NO", "O", "SO", "S", "SW", "W", "NW"];
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    const idx = dirs.indexOf(h.position.facing || "N");
+    h.position.facing = dirs[(idx + 1) % dirs.length];
+    saveState();
+    writeBackIfConnected();
+  }
+
+  /* Detail, Dadant & Breeding Modal */
+  function openDetailModal(id) {
+    const h = appState.hives.find(x => x.id === id);
+    if (!h) return;
+    const d = h.dadant;
+    const b = computeBreedingScore(h);
+    document.getElementById("detail-title").textContent = `${h.name} – ${h.queen}`;
+
+    let supersEditorHTML = "";
+    if (d.honeySupers.length === 0) {
+      supersEditorHTML = `<p style="font-size:0.78rem; color:var(--wood-mid); margin:6px 0;">Aktuell kein Honigraum aufgesetzt.</p>`;
+    } else {
+      for (let i = d.honeySupers.length - 1; i >= 0; i--) {
+        const hr = d.honeySupers[i];
+        supersEditorHTML += `
+          <div class="hr-editor-item">
+            <strong style="min-width:36px;">HR ${i + 1}</strong>
+            <select style="padding:5px 7px; font-size:0.76rem; flex:1;" onchange="setSuperField(${h.id}, ${i}, 'status', this.value)">
+              <option value="ausbau" ${hr.status === "ausbau" ? "selected" : ""}>Ausbau</option>
+              <option value="eingetragen" ${hr.status === "eingetragen" ? "selected" : ""}>Eingetragen</option>
+              <option value="verdeckelt" ${hr.status === "verdeckelt" ? "selected" : ""}>Verdeckelt</option>
+            </select>
+            <input type="number" min="0" max="100" step="5" value="${hr.fill}" style="width:62px; padding:5px 6px; font-size:0.76rem;" onchange="setSuperField(${h.id}, ${i}, 'fill', this.value)" />
+            <span style="font-size:0.74rem; font-weight:700;">%</span>
+          </div>`;
+      }
+    }
+
+    document.getElementById("detail-content").innerHTML = `
+      <p style="font-size:0.82rem; color:var(--wood-mid); margin:0 0 10px;">
+        <strong>Position (von hinten):</strong> ${escapeHtml(h.position.stand)} · Reihe ${h.position.row}, Platz ${h.position.col}<br/>
+        <strong>Herkunft:</strong> ${escapeHtml(h.origin)}
+      </p>
+
+      <div class="detail-dadant-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="font-size:0.86rem;">Dadant US Rückansicht (${d.honeySupers.length} HR)</strong>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-sm" onclick="adjustSuperCount(${h.id}, -1, true)" ${d.honeySupers.length === 0 ? "disabled" : ""}>- HR</button>
+            <button class="btn-sm accent" onclick="adjustSuperCount(${h.id}, 1, true)">+ HR aufsetzen</button>
+          </div>
+        </div>
+        <div class="detail-dadant-grid">
+          <div style="display:flex; justify-content:center; padding-top:4px;">
+            ${renderDadantStackHTML(h, false)}
+          </div>
+          <div>
+            ${supersEditorHTML}
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:var(--wood-mid);">Brutwaben (vor Schied)</label>
+                <input type="number" min="1" max="${d.maxBroodFrames}" value="${d.broodFrames}" style="padding:6px 8px; font-size:0.82rem;" onchange="updateDadantField(${h.id}, 'broodFrames', Math.max(1, Math.min(${d.maxBroodFrames}, parseInt(this.value, 10) || 1)))" />
+              </div>
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:var(--wood-mid);">Flugloch (Vorderseite)</label>
+                <select style="padding:6px 8px; font-size:0.82rem;" onchange="updateDadantField(${h.id}, 'flugloch', this.value)">
+                  <option value="offen" ${d.flugloch === "offen" ? "selected" : ""}>Voll offen</option>
+                  <option value="eingeengt" ${d.flugloch === "eingeengt" ? "selected" : ""}>Eingeengt</option>
+                  <option value="maeusegitter" ${d.flugloch === "maeusegitter" ? "selected" : ""}>Mäusegitter</option>
+                </select>
+              </div>
+            </div>
+            <div class="toggle-grid">
+              <button type="button" class="toggle-pill ${d.schied ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'schied')"><span>Schied</span><span>${d.schied ? "AN" : "AUS"}</span></button>
+              <button type="button" class="toggle-pill ${d.asg ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'asg')"><span>ASG</span><span>${d.asg ? "AN" : "AUS"}</span></button>
+              <button type="button" class="toggle-pill ${d.windel ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'windel')"><span>Varroa-Windel</span><span>${d.windel ? "DRIN" : "RAUS"}</span></button>
+              <button type="button" class="toggle-pill ${d.bienenflucht ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'bienenflucht')"><span>Bienenflucht</span><span>${d.bienenflucht ? "AN" : "AUS"}</span></button>
+              <button type="button" class="toggle-pill ${d.futterzarge ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'futterzarge')"><span>Futterzarge</span><span>${d.futterzarge ? "AN" : "AUS"}</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-dadant-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:0.86rem;">Zuchtbewertung (${b.score} / 100 Pkt.)</strong>
+          <span class="breed-badge ${b.verdict === "top" ? "top" : (b.verdict === "no" ? "no" : "ok")}">${b.verdictLabel}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
+          <div>
+            <label style="font-size:0.72rem; font-weight:700; color:var(--wood-mid);">Gutmütigkeit</label>
+            <select style="padding:6px 8px; font-size:0.8rem;" onchange="updateBreedingField(${h.id}, 'temperament', this.value)">
+              <option value="1" ${h.temperament === 1 ? "selected" : ""}>1 – Lammfromm</option>
+              <option value="2" ${h.temperament === 2 ? "selected" : ""}>2 – Ruhig</option>
+              <option value="3" ${h.temperament === 3 ? "selected" : ""}>3 – Nervös</option>
+              <option value="4" ${h.temperament === 4 ? "selected" : ""}>4 – Stechlustig</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.72rem; font-weight:700; color:var(--wood-mid);">Varroatoleranz (1–5)</label>
+            <select style="padding:6px 8px; font-size:0.8rem;" onchange="updateBreedingField(${h.id}, 'varroaRating', this.value)">
+              <option value="5" ${h.breeding.varroaRating === 5 ? "selected" : ""}>5 – Sehr hoch (kaum Milben)</option>
+              <option value="4" ${h.breeding.varroaRating === 4 ? "selected" : ""}>4 – Hoch</option>
+              <option value="3" ${h.breeding.varroaRating === 3 ? "selected" : ""}>3 – Durchschnitt</option>
+              <option value="2" ${h.breeding.varroaRating === 2 ? "selected" : ""}>2 – Anfällig</option>
+              <option value="1" ${h.breeding.varroaRating === 1 ? "selected" : ""}>1 – Sehr anfällig</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.72rem; font-weight:700; color:var(--wood-mid);">Honigertrag-Note (1–5)</label>
+            <select style="padding:6px 8px; font-size:0.8rem;" onchange="updateBreedingField(${h.id}, 'honeyRating', this.value)">
+              <option value="5" ${h.breeding.honeyRating === 5 ? "selected" : ""}>5 – Sehr stark</option>
+              <option value="4" ${h.breeding.honeyRating === 4 ? "selected" : ""}>4 – Gut</option>
+              <option value="3" ${h.breeding.honeyRating === 3 ? "selected" : ""}>3 – Mittel</option>
+              <option value="2" ${h.breeding.honeyRating === 2 ? "selected" : ""}>2 – Gering</option>
+              <option value="1" ${h.breeding.honeyRating === 1 ? "selected" : ""}>1 – Kaum Ertrag</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.72rem; font-weight:700; color:var(--wood-mid);">Ertrag gesamt (kg)</label>
+            <input type="number" min="0" max="150" value="${h.breeding.honeyKg}" style="padding:6px 8px; font-size:0.8rem;" onchange="updateBreedingField(${h.id}, 'honeyKg', this.value)" />
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <button class="btn-block" onclick="closeModal('detail-modal'); openEntryModal(${h.id})">+ Neue Durchsicht für ${escapeHtml(h.name)}</button>
+      </div>
+      <h4 style="margin:0 0 8px; font-size:0.88rem; color:var(--wood-mid);">Stockkarten-Verlauf</h4>
+      ${h.entries.map((e, idx) => `
+        <div class="timeline-item">
+          <div>
+            <strong style="font-size:0.78rem; color:var(--honey-amber);">${formatDateDE(e.date)}</strong>
+            <div style="font-size:0.86rem; margin-top:2px;">${escapeHtml(e.text)}</div>
+          </div>
+          <button class="btn-sm" onclick="deleteEntry(${h.id}, ${idx})">&times;</button>
+        </div>`).join("")}`;
+
+    document.getElementById("detail-modal").classList.add("open");
+  }
+
+  function deleteEntry(hiveId, idx) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    h.entries.splice(idx, 1);
+    saveState();
+    writeBackIfConnected();
+    openDetailModal(hiveId);
+    showToast("Eintrag gelöscht");
+  }
+
+  /* Entry Modal */
+  function openEntryModal(preselectId) {
+    const sel = document.getElementById("entry-hive");
+    sel.innerHTML = `<option value="all">Alle Völker (Sammelaktion)</option>` +
+      appState.hives.map(h => `<option value="${h.id}">${escapeHtml(h.name)} (${escapeHtml(h.queen)})</option>`).join("");
+    if (preselectId) sel.value = String(preselectId);
+    document.getElementById("entry-date").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("entry-note").value = "";
+    prefillEntryFromHive();
+    document.getElementById("entry-modal").classList.add("open");
+  }
+
+  function prefillEntryFromHive() {
+    const val = document.getElementById("entry-hive").value;
+    const h = appState.hives.find(x => String(x.id) === val);
+    if (!h) {
+      document.getElementById("entry-hr-count").value = "keep";
+      return;
+    }
+    document.getElementById("entry-status").value = h.status;
+    document.getElementById("entry-temperament").value = String(h.temperament);
+    document.getElementById("entry-strength").value = h.strength;
+    document.getElementById("entry-futter").value = h.futter;
+    document.getElementById("entry-brood-frames").value = h.dadant.broodFrames;
+    document.getElementById("entry-hr-count").value = String(h.dadant.honeySupers.length);
+  }
+
+  function setSuperCountExact(h, targetCount) {
+    while (h.dadant.honeySupers.length < targetCount) {
+      h.dadant.honeySupers.push(makeSuper(h.dadant.honeySupers.length + 1, 15, "ausbau"));
+    }
+    while (h.dadant.honeySupers.length > targetCount) {
+      h.dadant.honeySupers.pop();
+    }
+    h.dadant.asg = targetCount > 0;
+  }
+
+  function saveEntry(e) {
+    e.preventDefault();
+    const target = document.getElementById("entry-hive").value;
+    const date = document.getElementById("entry-date").value;
+    const status = document.getElementById("entry-status").value;
+    const temperament = parseInt(document.getElementById("entry-temperament").value, 10);
+    const strength = parseInt(document.getElementById("entry-strength").value, 10);
+    const futter = document.getElementById("entry-futter").value;
+    const broodFrames = parseInt(document.getElementById("entry-brood-frames").value, 10);
+    const hrChoice = document.getElementById("entry-hr-count").value;
+    const note = document.getElementById("entry-note").value.trim();
+
+    const targets = target === "all" ? appState.hives : appState.hives.filter(h => h.id === parseInt(target, 10));
+    targets.forEach(h => {
+      h.status = status;
+      h.temperament = temperament;
+      h.strength = strength;
+      h.futter = futter;
+      if (!Number.isNaN(broodFrames) && target !== "all") {
+        h.dadant.broodFrames = Math.max(1, Math.min(h.dadant.maxBroodFrames, broodFrames));
+        h.gassen = `${h.dadant.broodFrames} Waben`;
+      }
+      if (hrChoice !== "keep") setSuperCountExact(h, parseInt(hrChoice, 10));
+      h.entries.unshift({ date, text: note });
+    });
+    closeModal("entry-modal");
+    saveState();
+    writeBackIfConnected();
+    showToast("Durchsicht gespeichert");
+  }
+
+  /* Add New Hive */
+  function openAddHiveModal() {
+    const nextId = Math.max(0, ...appState.hives.map(h => h.id)) + 1;
+    document.getElementById("new-hive-name").value = `Volk ${nextId}`;
+    document.getElementById("new-hive-queen").value = "Kö 2026 weiß";
+    document.getElementById("new-hive-origin").value = "";
+    document.getElementById("add-hive-modal").classList.add("open");
+  }
+
+  function createHive(e) {
+    e.preventDefault();
+    const nextId = Math.max(0, ...appState.hives.map(h => h.id)) + 1;
+    const name = document.getElementById("new-hive-name").value.trim() || `Volk ${nextId}`;
+    const queen = document.getElementById("new-hive-queen").value.trim() || "Kö unbekannt";
+    const queenColor = document.getElementById("new-hive-qcolor").value;
+    const hrCount = parseInt(document.getElementById("new-hive-hr").value, 10) || 0;
+    const origin = document.getElementById("new-hive-origin").value.trim() || "Neu aufgestellt";
+
+    let row = 1, col = 1;
+    const used = new Set(appState.hives.map(h => `${h.position.row}:${h.position.col}`));
+    outer: for (let r = 1; r <= (appState.gridRows || 3); r++) {
+      for (let c = 1; c <= (appState.gridCols || 8); c++) {
+        if (!used.has(`${r}:${c}`)) { row = r; col = c; break outer; }
+      }
+    }
+
+    const supers = [];
+    for (let i = 1; i <= hrCount; i++) supers.push(makeSuper(i, 15, "ausbau"));
+
+    appState.hives.push({
+      id: nextId,
+      name,
+      queen,
+      queenColor,
+      origin,
+      status: "stark",
+      temperament: 2,
+      strength: 75,
+      gassen: "5 Waben",
+      futter: "Ausreichend",
+      position: { stand: appState.standName, row, col, facing: "N" },
+      dadant: {
+        broodFrames: 5,
+        maxBroodFrames: 12,
+        schied: true,
+        asg: hrCount > 0,
+        bienenflucht: false,
+        futterzarge: false,
+        windel: false,
+        flugloch: "eingeengt",
+        honeySupers: supers
+      },
+      breeding: { honeyRating: 3, honeyKg: 0, varroaRating: 3 },
+      entries: [{ date: new Date().toISOString().slice(0, 10), text: `Volk neu aufgestellt (${hrCount} Honigräume)` }]
+    });
+
+    closeModal("add-hive-modal");
+    saveState();
+    writeBackIfConnected();
+    showToast(`${name} auf R${row}·P${col} aufgestellt`);
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  /* Voice & Smart Note Parser */
+  function openVoiceModal() {
+    document.getElementById("voice-text").value = "";
+    document.getElementById("quick-hive-chips").innerHTML = appState.hives.map(h =>
+      `<button type="button" class="chip" onclick="appendVoicePrefix('${escapeHtml(h.name)}: ')">${escapeHtml(h.name)}</button>`
+    ).join("");
+    document.getElementById("voice-modal").classList.add("open");
+  }
+
+  function appendVoicePrefix(prefix) {
+    const ta = document.getElementById("voice-text");
+    ta.value = prefix + ta.value;
+    ta.focus();
+  }
+
+  let recognition = null;
+  function toggleSpeechRecognition() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) { showToast("Bitte Mikrofon auf der Handytastatur nutzen"); return; }
+    const btn = document.getElementById("speech-btn");
+    if (recognition) { recognition.stop(); recognition = null; btn.textContent = "Diktat starten"; return; }
+    recognition = new SpeechRec();
+    recognition.lang = "de-DE";
+    recognition.continuous = true;
+    recognition.onresult = (event) => {
+      document.getElementById("voice-text").value = Array.from(event.results).map(r => r[0].transcript).join(" ");
+    };
+    recognition.onend = () => { recognition = null; btn.textContent = "Diktat starten"; };
+    recognition.start();
+    btn.textContent = "Stopp (hört zu...)";
+  }
+
+  function applySmartParser(rawText) {
+    const today = new Date().toISOString().slice(0, 10);
+    const lines = rawText.split(/\r?\n+|(?=\bVolk\s*\d)/i).map(l => l.trim()).filter(Boolean);
+    let count = 0;
+    lines.forEach(line => {
+      const m = line.match(/Volk\s*(\d+)/i);
+      if (!m) return;
+      const h = appState.hives.find(x => x.id === parseInt(m[1], 10));
+      if (!h) return;
+      const cleanText = line.replace(/^Volk\s*\d+\s*[:\-–]?\s*/i, "").trim() || line;
+
+      if (/lammfromm|sehr ruhig/i.test(cleanText)) h.temperament = 1;
+      else if (/ruhig|sanft/i.test(cleanText)) h.temperament = 2;
+      else if (/nervös|aufflieg/i.test(cleanText)) h.temperament = 3;
+      else if (/stechlustig|ins gesicht|aggressiv/i.test(cleanText)) h.temperament = 4;
+
+      if (/schwach|knapp|weisellos/i.test(cleanText)) h.status = "beobachten";
+      if (/stark|sehr gut|top/i.test(cleanText)) h.status = "stark";
+
+      const hrMatch = cleanText.match(/(\d+)\.?\s*(?:honigr[äa]um|hr\b)/i);
+      if (/kein(?:en)?\s+honigraum|0\s*(?:honigr|hr\b)/i.test(cleanText)) {
+        setSuperCountExact(h, 0);
+      } else if (hrMatch) {
+        setSuperCountExact(h, Math.max(0, Math.min(6, parseInt(hrMatch[1], 10))));
+      } else if (/honigraum\s+aufgesetzt|weiteren?\s+hr/i.test(cleanText)) {
+        setSuperCountExact(h, Math.min(6, h.dadant.honeySupers.length + 1));
+      } else if (/honigraum\s+abgenommen|hr\s+abgenommen/i.test(cleanText)) {
+        setSuperCountExact(h, Math.max(0, h.dadant.honeySupers.length - 1));
+      }
+
+      const frameMatch = cleanText.match(/(\d+)\s*(?:brutwaben|waben|gassen)/i);
+      if (frameMatch) {
+        const w = Math.max(1, Math.min(h.dadant.maxBroodFrames, parseInt(frameMatch[1], 10)));
+        h.dadant.broodFrames = w;
+        h.gassen = `${w} Waben`;
+      }
+
+      if (/windel\s+(?:rein|eingelegt|drin)/i.test(cleanText)) h.dadant.windel = true;
+      if (/windel\s+(?:raus|entfernt)/i.test(cleanText)) h.dadant.windel = false;
+      if (/futterzarge\s+aufgesetzt|fütterer\s+auf/i.test(cleanText)) h.dadant.futterzarge = true;
+      if (/futterzarge\s+ab|fütterer\s+ab/i.test(cleanText)) h.dadant.futterzarge = false;
+      if (/bienenflucht\s+eingelegt/i.test(cleanText)) h.dadant.bienenflucht = true;
+
+      h.entries.unshift({ date: today, text: cleanText });
+      count++;
+    });
+
+    if (count === 0 && rawText.trim() && appState.hives.length) {
+      appState.hives[0].entries.unshift({ date: today, text: rawText.trim() });
+      count = 1;
+    }
+    saveState();
+    writeBackIfConnected();
+    return count;
+  }
+
+  function processVoiceNote() {
+    const txt = document.getElementById("voice-text").value.trim();
+    if (!txt) return;
+    const count = applySmartParser(txt);
+    closeModal("voice-modal");
+    showToast(`${count} Eintrag/Einträge übernommen`);
+  }
+
+  function parseImportedNotes() {
+    const txt = document.getElementById("raw-import-text").value.trim();
+    if (!txt) return;
+    const count = applySmartParser(txt);
+    document.getElementById("raw-import-text").value = "";
+    showToast(`${count} Notizen ausgewertet`);
+  }
+
+  /* Obsidian Markdown & JSON Sync */
+  function buildMarkdown() {
+    const today = formatDateDE(new Date().toISOString().slice(0, 10));
+    let md = `---\nstand: "${appState.standName}"\nbeutensystem: "Dadant US"\nansicht: "Rückansicht (Bearbeitungsseite)"\naktualisiert: "${new Date().toISOString().slice(0, 10)}"\nvoelker: ${appState.hives.length}\n---\n\n`;
+    md += `# Stockkarten – ${appState.standName} (Stand ${today})\n\n`;
+
+    const openTasks = (appState.tasks || []).filter(t => !t.done);
+    if (openTasks.length) {
+      md += `## Nächste Aufgaben\n`;
+      openTasks.forEach(t => { md += `- [ ] ${t.text}\n`; });
+      md += `\n`;
+    }
+
+    appState.hives
+      .slice()
+      .sort((a, b) => (a.position.row - b.position.row) || (a.position.col - b.position.col))
+      .forEach(h => {
+        const d = h.dadant;
+        const b = computeBreedingScore(h);
+        const hrInfo = d.honeySupers.length
+          ? d.honeySupers.map((s, idx) => `HR${idx + 1}: ${s.fill}% (${HR_STATUS_LABELS[s.status] || s.status})`).join(", ")
+          : "keine";
+        md += `## ${h.name} (${h.queen})\n`;
+        md += `- **Position (von hinten):** Reihe ${h.position.row}, Platz ${h.position.col}\n`;
+        md += `- **Dadant US Aufbau:** ${d.honeySupers.length} Honigräume (${hrInfo}) | Brutraum: ${d.broodFrames}/${d.maxBroodFrames} Waben${d.schied ? " + Schied" : ""}${d.asg ? " | ASG" : ""}${d.windel ? " | Windel drin" : ""}${d.bienenflucht ? " | Bienenflucht" : ""}${d.futterzarge ? " | Futterzarge" : ""}\n`;
+        md += `- **Zucht & Eigenschaften:** ${b.verdictLabel} (${b.score}/100) | Gutmütigkeit: ${TEMP_LABELS[h.temperament]} | Honigertrag: ${b.honey}/5 (${b.honeyKg} kg) | Varroatoleranz: ${b.varroa}/5\n`;
+        md += `- **Herkunft:** ${h.origin}\n\n`;
+        md += `### Durchsichten\n`;
+        h.entries.forEach(e => { md += `- **${formatDateDE(e.date)}:** ${e.text}\n`; });
+        md += `\n`;
+      });
+    return md;
+  }
+
+  async function shareToObsidian() {
+    const md = buildMarkdown();
+    if (navigator.share) {
+      try { await navigator.share({ title: "Stockkarten – Imkerapp", text: md }); showToast("An Obsidian geteilt"); return; } catch (err) {}
+    }
+    copyMarkdown();
+  }
+
+  function copyMarkdown() {
+    navigator.clipboard.writeText(buildMarkdown());
+    showToast("Markdown in Zwischenablage kopiert");
+  }
+
+  function downloadMarkdown() {
+    const blob = new Blob([buildMarkdown()], { type: "text/markdown;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Stockkarten_Imkerapp.md";
+    a.click();
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "imkerapp-data.json";
+    a.click();
+    showToast("imkerapp-data.json exportiert");
+  }
+
+  function importJSON(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (parsed && Array.isArray(parsed.hives)) {
+          parsed.hives = parsed.hives.map(normalizeHive);
+          if (!Array.isArray(parsed.tasks)) parsed.tasks = [];
+          appState = parsed;
+          saveState();
+          writeBackIfConnected();
+          showToast(`${parsed.hives.length} Völker aus JSON geladen`);
+        } else {
+          showToast("Ungültiges JSON-Format");
+        }
+      } catch (e) {
+        showToast("Fehler beim Einlesen der JSON-Datei");
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = "";
+  }
+
+  async function connectObsidianFile() {
+    if (!window.showOpenFilePicker) { showToast("Direktzugriff nur am PC (Chrome/Edge)"); return; }
+    try {
+      [fileHandle] = await window.showOpenFilePicker({ types: [{ description: "Obsidian Markdown", accept: { "text/markdown": [".md"] } }] });
+      const file = await fileHandle.getFile();
+      document.getElementById("file-status").textContent = `Verbunden mit: ${file.name}`;
+      await writeBackIfConnected();
+      showToast(`Verbunden & synchronisiert: ${file.name}`);
+    } catch (e) {}
+  }
+
+  async function writeBackIfConnected() {
+    if (!fileHandle) return;
+    try {
+      const writable = await fileHandle.createWritable();
+      await writable.write(buildMarkdown());
+      await writable.close();
+    } catch (e) {}
+  }
+
+  function exportBestandsbuchCSV() {
+    let csv = "Datum;Volk;Tierarzneimittel;Menge\n";
+    appState.hives.forEach(h => {
+      h.entries.forEach(e => {
+        if (e.treatment || /oxalsäure|formicpro|ameisensäure|varromed|milchsäure/i.test(e.text)) {
+          const mittel = e.treatment ? e.treatment.mittel : (/formicpro/i.test(e.text) ? "Formicpro" : "Oxalsäure");
+          const menge = e.treatment ? e.treatment.menge : ((e.text.match(/\d+\s*(ml|streifen)/i) || ["lt. Packung"])[0]);
+          csv += `${formatDateDE(e.date)};${h.name};${mittel};${menge}\n`;
+        }
+      });
+    });
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Bestandsbuch_Varroa.csv";
+    a.click();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
