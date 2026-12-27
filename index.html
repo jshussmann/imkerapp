@@ -276,13 +276,13 @@
     .btn-tool.active { background: var(--honey-gold); border-color: var(--honey-amber); color: #241508; }
 
     /* =======================================================
-       DADANT US RÜCKANSICHT – GROSS, RUHIG, 2 PRO ZEILE AM HANDY
+       DADANT US RÜCKANSICHT – BEUTENBÖCKE (3er / 2er / 3er)
        ======================================================= */
     .stand-stage {
       background: linear-gradient(180deg, #EBF3F7 0%, #F7F2E7 52%, #E5EBD6 52%, #D7E2C1 100%);
       border: 1.5px solid var(--border-wood);
       border-radius: var(--radius-lg);
-      padding: 14px 12px 18px;
+      padding: 14px 10px 18px;
       margin-bottom: 16px;
       box-shadow: var(--shadow-card);
     }
@@ -291,7 +291,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      background: rgba(255, 253, 249, 0.88);
+      background: rgba(255, 253, 249, 0.9);
       border: 1px solid var(--border-wood);
       border-radius: 11px;
       padding: 8px 12px;
@@ -300,35 +300,111 @@
       font-weight: 800;
       color: var(--wood-bark);
     }
-    .stand-grid {
+    .benches-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .bench-block {
+      display: flex;
+      flex-direction: column;
+    }
+    .bench-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding: 0 4px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: var(--wood-bark);
+    }
+    .bench-cap-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(255, 253, 249, 0.88);
+      border: 1px solid var(--border-wood);
+      color: var(--wood-mid);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .bench-slots {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px 12px;
+      gap: 8px;
       align-items: end;
+      padding: 0 4px;
     }
-    @media (min-width: 640px) {
-      .stand-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 16px; }
+    .bench-cols-1 { grid-template-columns: minmax(0, 220px); }
+    .bench-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .bench-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .bench-beam {
+      height: 14px;
+      background: linear-gradient(180deg, #7A5434 0%, #5B3C22 100%);
+      border-radius: 5px;
+      border: 1.5px solid #3B2614;
+      box-shadow: 0 4px 8px rgba(35, 20, 8, 0.24);
+      margin-top: 2px;
     }
-    @media (min-width: 960px) {
-      .stand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .bench-legs {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 22px;
+    }
+    .bench-leg {
+      width: 12px;
+      height: 15px;
+      background: linear-gradient(90deg, #5B3C22, #7A5434, #4D321B);
+      border-radius: 0 0 3px 3px;
     }
 
     /* Einzelne Dadant-US-Beutenkachel (komplett antippbar!) */
     .hive-tile {
-      background: rgba(255, 253, 249, 0.72);
-      border: 2px solid rgba(133, 93, 52, 0.25);
-      border-radius: 16px;
-      padding: 12px 10px 10px;
+      background: rgba(255, 253, 249, 0.78);
+      border: 2px solid rgba(133, 93, 52, 0.28);
+      border-radius: 14px;
+      padding: 8px 6px 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.12s ease;
       position: relative;
+      min-width: 0;
     }
     .hive-tile:active { transform: scale(0.98); }
-    .hive-tile.attn-high { border-color: var(--alert-red); background: rgba(252, 229, 227, 0.65); }
-    .hive-tile.attn-warn { border-color: var(--honey-gold); background: rgba(254, 241, 214, 0.68); }
+    .hive-tile.attn-high { border-color: var(--alert-red); background: rgba(252, 229, 227, 0.72); }
+    .hive-tile.attn-warn { border-color: var(--honey-gold); background: rgba(254, 241, 214, 0.72); }
+    .hive-tile.selected-move { border-color: var(--honey-gold); box-shadow: 0 0 0 3px rgba(217, 130, 24, 0.5); }
+
+    .empty-slot-tile {
+      min-height: 142px;
+      border: 2px dashed rgba(133, 93, 52, 0.42);
+      border-radius: 14px;
+      background: rgba(255, 253, 249, 0.42);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--wood-light);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 8px 4px;
+      text-align: center;
+    }
+    .empty-slot-tile.can-drop {
+      border-color: var(--honey-gold);
+      background: rgba(217, 130, 24, 0.18);
+      color: var(--wood-bark);
+    }
+
+    .bench-cols-3 .dd-lid { height: 26px; padding: 0 5px; }
+    .bench-cols-3 .dd-lid-name { font-size: 0.78rem; gap: 4px; }
+    .bench-cols-3 .hr-pill { font-size: 0.72rem; padding: 2px 7px; }
+    .bench-cols-3 .dd-br { height: 74px; padding: 5px 5px 6px; }
+    .bench-cols-3 .dd-br-head { font-size: 0.76rem; }
+    .bench-cols-3 .dd-windel-slot { font-size: 0.6rem; }
 
     .tile-top-meta {
       width: 100%;
@@ -1063,7 +1139,7 @@
 <main>
   <!-- TAB 1: BIENENSTAND (STARTSEITE) -->
   <section id="tab-voelker" class="view-section active">
-    <!-- ERSTSTART-BANNER (nur wenn noch keine Daten geladen) -->
+    <!-- ERSTSTART-BANNER -->
     <div id="onboarding-banner" style="display:none; background:linear-gradient(135deg,#FFFDF9 0%,#FDF2DA 100%); border:2px solid var(--honey-gold); border-radius:var(--radius-lg); padding:16px; margin-bottom:14px; box-shadow:var(--shadow-card);">
       <h2 style="margin:0 0 8px; font-size:1.1rem;">Willkommen in der Imkerapp</h2>
       <p style="margin:0 0 12px; font-size:0.9rem; color:var(--wood-mid); line-height:1.4;">
@@ -1389,54 +1465,50 @@
     return { id: idx, fill, status };
   }
 
+  const DEFAULT_STAND_CONFIGS = {
+    "Hauptstand (Garten)": {
+      benches: [
+        { id: "b1", name: "Bock 1 (3er-Bock)", capacity: 3 },
+        { id: "b2", name: "Bock 2 (2er-Bock)", capacity: 2 },
+        { id: "b3", name: "Bock 3 (3er-Bock)", capacity: 3 }
+      ]
+    },
+    "Ablegerstand": {
+      benches: [
+        { id: "a1", name: "Ablegerbock (3er-Bock)", capacity: 3 }
+      ]
+    }
+  };
+
   function defaultDadantForId(id) {
-    const presets = {
-      1: { broodFrames: 7, maxBroodFrames: 12, schied: true, asg: true, bienenflucht: false, futterzarge: false, windel: true, flugloch: "offen", honeySupers: [makeSuper(1, 80, "verdeckelt"), makeSuper(2, 45, "eingetragen")] },
-      2: { broodFrames: 5, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: true, windel: true, flugloch: "eingeengt", honeySupers: [] },
-      3: { broodFrames: 7, maxBroodFrames: 12, schied: true, asg: true, bienenflucht: false, futterzarge: false, windel: false, flugloch: "offen", honeySupers: [makeSuper(1, 75, "verdeckelt"), makeSuper(2, 50, "eingetragen")] },
-      4: { broodFrames: 8, maxBroodFrames: 12, schied: true, asg: true, bienenflucht: false, futterzarge: false, windel: true, flugloch: "offen", honeySupers: [makeSuper(1, 95, "verdeckelt"), makeSuper(2, 65, "eingetragen"), makeSuper(3, 20, "ausbau")] },
-      5: { broodFrames: 7, maxBroodFrames: 12, schied: true, asg: true, bienenflucht: false, futterzarge: false, windel: false, flugloch: "offen", honeySupers: [makeSuper(1, 70, "eingetragen"), makeSuper(2, 25, "ausbau")] },
-      6: { broodFrames: 6, maxBroodFrames: 12, schied: true, asg: true, bienenflucht: false, futterzarge: false, windel: false, flugloch: "offen", honeySupers: [makeSuper(1, 40, "eingetragen")] }
+    const frames = (id === 2 || id === 6) ? 5 : 6;
+    return {
+      broodFrames: frames, maxBroodFrames: 12, schied: true, asg: false,
+      bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt",
+      honeySupers: []
     };
-    return presets[id] || { broodFrames: 6, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, flugloch: "offen", honeySupers: [] };
   }
 
-  function defaultBreedingForId(id) {
-    const presets = {
-      1: { honeyRating: 4, honeyKg: 31, varroaRating: 4 },
-      2: { honeyRating: 2, honeyKg: 14, varroaRating: 2 },
-      3: { honeyRating: 4, honeyKg: 35, varroaRating: 5 },
-      4: { honeyRating: 5, honeyKg: 42, varroaRating: 4 },
-      5: { honeyRating: 4, honeyKg: 33, varroaRating: 5 },
-      6: { honeyRating: 3, honeyKg: 22, varroaRating: 3 }
-    };
-    return presets[id] || { honeyRating: 3, honeyKg: 20, varroaRating: 3 };
+  function defaultBreedingForId() {
+    return { honeyRating: 3, honeyKg: 0, varroaRating: 3 };
   }
 
   const DEMO_HIVES = [
     {
       id: 1, name: "Volk 1", queen: "Kö 2026 weiß", queenColor: "white",
-      origin: "Wirtschaftsvolk", status: "stark", temperament: 1, strength: 88, gassen: "7 Waben", futter: "Gut versorgt",
-      position: { stand: "Hauptstand", row: 1, col: 1, facing: "N" },
-      dadant: { broodFrames: 7, maxBroodFrames: 12, schied: true, asg: true, bienenflucht: false, futterzarge: false, windel: true, flugloch: "offen", honeySupers: [makeSuper(1, 80, "verdeckelt"), makeSuper(2, 45, "eingetragen")] },
-      breeding: { honeyRating: 4, honeyKg: 32, varroaRating: 5 },
-      entries: [{ date: "2026-05-10", text: "Brutnest ruhig auf 7 Waben, 2. HR gut angenommen" }]
+      origin: "Wirtschaftsvolk", status: "stark", temperament: 2, strength: 80, gassen: "6 Waben", futter: "Gut versorgt",
+      position: { stand: "Hauptstand (Garten)", benchId: "b1", slot: 1, row: 1, col: 1, facing: "N" },
+      dadant: { broodFrames: 6, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", honeySupers: [] },
+      breeding: { honeyRating: 3, honeyKg: 0, varroaRating: 3 },
+      entries: [{ date: "2026-12-01", text: "Eingewintert auf 6 Brutwaben geschiedet, Gitterboden offen, Flugloch klein" }]
     },
     {
       id: 2, name: "Volk 2", queen: "Kö 2025 blau", queenColor: "blue",
-      origin: "Wirtschaftsvolk", status: "stark", temperament: 2, strength: 92, gassen: "8 Waben", futter: "Gut versorgt",
-      position: { stand: "Hauptstand", row: 1, col: 2, facing: "N" },
-      dadant: { broodFrames: 8, maxBroodFrames: 12, schied: true, asg: true, bienenflucht: false, futterzarge: false, windel: false, flugloch: "offen", honeySupers: [makeSuper(1, 90, "verdeckelt"), makeSuper(2, 60, "eingetragen"), makeSuper(3, 15, "ausbau")] },
-      breeding: { honeyRating: 5, honeyKg: 40, varroaRating: 4 },
-      entries: [{ date: "2026-05-10", text: "3. HR aufgesetzt, sehr starkes Volk" }]
-    },
-    {
-      id: 3, name: "Volk 3", queen: "Kö 2026 weiß", queenColor: "white",
-      origin: "Ableger", status: "beobachten", temperament: 2, strength: 65, gassen: "5 Waben", futter: "Ausreichend",
-      position: { stand: "Ablegerstand", row: 1, col: 1, facing: "N" },
-      dadant: { broodFrames: 5, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: true, windel: true, flugloch: "eingeengt", honeySupers: [] },
-      breeding: { honeyRating: 2, honeyKg: 12, varroaRating: 3 },
-      entries: [{ date: "2026-05-10", text: "Ableger auf 5 Waben, Fütterer prüfen" }]
+      origin: "Wirtschaftsvolk", status: "stark", temperament: 2, strength: 80, gassen: "5 Waben", futter: "Gut versorgt",
+      position: { stand: "Hauptstand (Garten)", benchId: "b1", slot: 2, row: 1, col: 2, facing: "N" },
+      dadant: { broodFrames: 5, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", honeySupers: [] },
+      breeding: { honeyRating: 3, honeyKg: 0, varroaRating: 3 },
+      entries: [{ date: "2026-12-01", text: "Eingewintert auf 5 Brutwaben geschiedet" }]
     }
   ];
 
@@ -1471,12 +1543,54 @@
   }
 
   function ensureStands(state) {
-    const set = new Set(Array.isArray(state.stands) && state.stands.length ? state.stands : ["Hauptstand", "Ablegerstand"]);
+    const set = new Set(Array.isArray(state.stands) && state.stands.length ? state.stands : ["Hauptstand (Garten)", "Ablegerstand"]);
     (state.hives || []).forEach(h => { if (h.position && h.position.stand) set.add(h.position.stand); });
     state.stands = Array.from(set);
     if (!state.activeStand || !state.stands.includes(state.activeStand)) {
       state.activeStand = state.stands[0];
     }
+    if (!state.standConfigs || typeof state.standConfigs !== "object") {
+      state.standConfigs = JSON.parse(JSON.stringify(DEFAULT_STAND_CONFIGS));
+    }
+    state.stands.forEach((st, sIdx) => {
+      if (!state.standConfigs[st] || !Array.isArray(state.standConfigs[st].benches) || !state.standConfigs[st].benches.length) {
+        if (DEFAULT_STAND_CONFIGS[st]) {
+          state.standConfigs[st] = JSON.parse(JSON.stringify(DEFAULT_STAND_CONFIGS[st]));
+        } else {
+          state.standConfigs[st] = {
+            benches: [{ id: `s${sIdx + 1}_b1`, name: "Bock 1 (3er-Bock)", capacity: 3 }]
+          };
+        }
+      }
+    });
+    // Ensure every hive has a valid benchId & slot
+    state.stands.forEach(st => {
+      const benches = state.standConfigs[st].benches;
+      const validIds = new Set(benches.map(b => b.id));
+      const stHives = (state.hives || []).filter(h => (h.position.stand || state.stands[0]) === st);
+      const used = new Set();
+      stHives.forEach(h => {
+        if (h.position.benchId && validIds.has(h.position.benchId) && h.position.slot) {
+          used.add(`${h.position.benchId}:${h.position.slot}`);
+        }
+      });
+      stHives.forEach(h => {
+        if (h.position.benchId && validIds.has(h.position.benchId) && h.position.slot) return;
+        for (const b of benches) {
+          for (let sl = 1; sl <= b.capacity; sl++) {
+            const key = `${b.id}:${sl}`;
+            if (!used.has(key)) {
+              h.position.benchId = b.id;
+              h.position.slot = sl;
+              used.add(key);
+              return;
+            }
+          }
+        }
+        h.position.benchId = benches[benches.length - 1].id;
+        h.position.slot = benches[benches.length - 1].capacity;
+      });
+    });
     return state;
   }
 
@@ -1498,7 +1612,7 @@
       try {
         const parsed = JSON.parse(prev);
         if (Array.isArray(parsed) && parsed.length) {
-          return ensureStands({ standName: "Hauptstand", stands: ["Hauptstand", "Ablegerstand"], activeStand: "Hauptstand", gridCols: 6, gridRows: 3, hives: parsed.map(normalizeHive), tasks: INITIAL_TASKS.slice() });
+          return ensureStands({ standName: "Hauptstand (Garten)", stands: ["Hauptstand (Garten)", "Ablegerstand"], activeStand: "Hauptstand (Garten)", gridCols: 6, gridRows: 3, hives: parsed.map(normalizeHive), tasks: INITIAL_TASKS.slice() });
         }
         if (parsed && Array.isArray(parsed.hives)) {
           return ensureStands({ ...parsed, hives: parsed.hives.map(normalizeHive), tasks: Array.isArray(parsed.tasks) ? parsed.tasks : INITIAL_TASKS.slice() });
@@ -1506,9 +1620,10 @@
       } catch (e) {}
     }
     return ensureStands({
-      standName: "Hauptstand",
-      stands: ["Hauptstand", "Ablegerstand"],
-      activeStand: "Hauptstand",
+      standName: "Hauptstand (Garten)",
+      stands: ["Hauptstand (Garten)", "Ablegerstand"],
+      activeStand: "Hauptstand (Garten)",
+      standConfigs: JSON.parse(JSON.stringify(DEFAULT_STAND_CONFIGS)),
       gridCols: 6,
       gridRows: 3,
       hives: INITIAL_HIVES.map(normalizeHive),
@@ -1820,55 +1935,133 @@
           <div class="dd-frames-strip">${framesHTML}</div>
         </div>
         <div class="dd-floor-rear">
-          <div class="dd-windel-slot ${d.windel ? "in" : "out"}">${d.windel ? "Windel drin" : "Offen"}</div>
+          <div class="dd-windel-slot ${d.windel ? "in" : "out"}">${d.windel ? "Windel drin" : "Gitter offen"}</div>
         </div>
       </div>`;
   }
 
   function renderStandPanorama() {
     const container = document.getElementById("view-stand-panorama");
-    const hives = getStandHives(appState.activeStand);
+    const active = appState.activeStand;
+    const hives = getStandHives(active);
+    const cfg = (appState.standConfigs && appState.standConfigs[active]) || { benches: [{ id: "b1", name: "Bock 1 (3er-Bock)", capacity: 3 }] };
+    const benches = cfg.benches || [];
 
-    if (!hives.length) {
-      container.innerHTML = `
-        <div class="stand-stage" style="text-align:center; padding:28px 16px;">
-          <p style="font-size:1rem; font-weight:800; color:var(--wood-mid); margin:0;">Noch keine Völker am Stand „${escapeHtml(appState.activeStand)}“.</p>
-        </div>`;
-      return;
-    }
+    const bySlot = new Map();
+    hives.forEach(h => bySlot.set(`${h.position.benchId}:${h.position.slot}`, h));
 
-    const tilesHTML = hives.map(h => {
-      const hrCount = h.dadant.honeySupers.length;
-      const attn = analyzeHiveAttention(h);
-      const breed = computeBreedingScore(h);
-      const tileCls = attn.severity >= 3 ? "attn-high" : (attn.severity >= 1 ? "attn-warn" : "");
+    const benchesHTML = benches.map(bench => {
+      const cap = Math.max(1, Math.min(3, bench.capacity || 3));
+      let occupiedCount = 0;
+      let slotsHTML = "";
+
+      for (let sl = 1; sl <= cap; sl++) {
+        const h = bySlot.get(`${bench.id}:${sl}`);
+        if (h) {
+          occupiedCount++;
+          const hrCount = h.dadant.honeySupers.length;
+          const attn = analyzeHiveAttention(h);
+          const breed = computeBreedingScore(h);
+          const isSel = positionEditMode && selectedMoveHiveId === h.id;
+          const tileCls = [
+            attn.severity >= 3 ? "attn-high" : (attn.severity >= 1 ? "attn-warn" : ""),
+            isSel ? "selected-move" : ""
+          ].filter(Boolean).join(" ");
+
+          slotsHTML += `
+            <div class="hive-tile ${tileCls}" onclick="onBenchHiveClick(${h.id})">
+              <div class="tile-top-meta">
+                <div class="tile-badges">
+                  ${breed.verdict === "top" ? ICONS.crown(18) : ""}
+                  ${attn.severity >= 3 ? ICONS.alert(17) : (attn.severity === 2 ? ICONS.eye(17) : "")}
+                </div>
+                <span class="hr-pill ${hrCount === 0 ? "zero" : ""}">${hrCount} HR</span>
+              </div>
+              ${renderDadantStackHTML(h)}
+            </div>`;
+        } else {
+          const canDrop = positionEditMode && selectedMoveHiveId !== null;
+          slotsHTML += `
+            <div class="empty-slot-tile ${canDrop ? "can-drop" : ""}" onclick="onBenchEmptySlotClick('${escapeHtml(bench.id)}', ${sl})">
+              <span style="font-size:1.35rem; line-height:1;">${canDrop ? "&#8595;" : "+"}</span>
+              <span>${canDrop ? "Hierher" : "Frei"}</span>
+            </div>`;
+        }
+      }
 
       return `
-        <div class="hive-tile ${tileCls}" onclick="${positionEditMode ? "" : `openDetailModal(${h.id}, 'beute')`}">
-          <div class="tile-top-meta">
-            <div class="tile-badges">
-              ${breed.verdict === "top" ? ICONS.crown(20) : ""}
-              ${attn.severity >= 3 ? ICONS.alert(18) : (attn.severity === 2 ? ICONS.eye(18) : "")}
-            </div>
-            <span class="hr-pill ${hrCount === 0 ? "zero" : ""}">${hrCount} HR</span>
+        <div class="bench-block">
+          <div class="bench-head">
+            <span>${escapeHtml(bench.name)}</span>
+            <span class="bench-cap-pill">${occupiedCount} / ${cap} belegt</span>
           </div>
-          ${renderDadantStackHTML(h)}
-          ${positionEditMode ? `
-            <div class="pos-move-row">
-              <button class="btn-move" onclick="event.stopPropagation(); moveHiveOrder(${h.id}, -1)">&#9664;</button>
-              <button class="btn-move" onclick="event.stopPropagation(); moveHiveOrder(${h.id}, 1)">&#9654;</button>
-            </div>` : ""}
+          <div class="bench-slots bench-cols-${cap}">${slotsHTML}</div>
+          <div class="bench-beam"></div>
+          <div class="bench-legs">
+            <div class="bench-leg"></div>
+            <div class="bench-leg"></div>
+          </div>
         </div>`;
     }).join("");
 
     container.innerHTML = `
       <div class="stand-stage">
         <div class="rear-hint">
-          <span>Rückansicht (von hinten)</span>
+          <span>${positionEditMode ? (selectedMoveHiveId ? "Tippe auf einen freien Platz oder ein anderes Volk" : "Tippe das Volk an, das du umstellen willst") : "Rückansicht (von hinten)"}</span>
           <span>&#8593; Flugloch vorne</span>
         </div>
-        <div class="stand-grid">${tilesHTML}</div>
+        <div class="benches-wrap">${benchesHTML}</div>
       </div>`;
+  }
+
+  function onBenchHiveClick(hiveId) {
+    if (!positionEditMode) {
+      openDetailModal(hiveId, "beute");
+      return;
+    }
+    if (selectedMoveHiveId === null) {
+      selectedMoveHiveId = hiveId;
+      renderStandPanorama();
+      return;
+    }
+    if (selectedMoveHiveId === hiveId) {
+      selectedMoveHiveId = null;
+      renderStandPanorama();
+      return;
+    }
+    // Swap positions between the two hives
+    const a = appState.hives.find(x => x.id === selectedMoveHiveId);
+    const b = appState.hives.find(x => x.id === hiveId);
+    if (a && b) {
+      const tmpB = a.position.benchId, tmpS = a.position.slot, tmpR = a.position.row, tmpC = a.position.col;
+      a.position.benchId = b.position.benchId; a.position.slot = b.position.slot; a.position.row = b.position.row; a.position.col = b.position.col;
+      b.position.benchId = tmpB; b.position.slot = tmpS; b.position.row = tmpR; b.position.col = tmpC;
+      selectedMoveHiveId = null;
+      saveState();
+      writeBackIfConnected();
+      showToast("Plätze getauscht");
+    }
+  }
+
+  function onBenchEmptySlotClick(benchId, slot) {
+    if (positionEditMode && selectedMoveHiveId !== null) {
+      const h = appState.hives.find(x => x.id === selectedMoveHiveId);
+      if (h) {
+        const benches = (appState.standConfigs[appState.activeStand] || {}).benches || [];
+        const bIdx = Math.max(0, benches.findIndex(b => b.id === benchId));
+        h.position.stand = appState.activeStand;
+        h.position.benchId = benchId;
+        h.position.slot = slot;
+        h.position.row = bIdx + 1;
+        h.position.col = slot;
+        selectedMoveHiveId = null;
+        saveState();
+        writeBackIfConnected();
+        showToast(`${h.name} umgestellt`);
+      }
+      return;
+    }
+    openAddHiveModal(benchId, slot);
   }
 
   function renderStandPlan() {
@@ -2162,20 +2355,43 @@
         </div>
 
         <div class="toggle-grid">
-          <button type="button" class="toggle-tile ${d.windel ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'windel')"><span>Windel</span><span>${d.windel ? "DRIN" : "RAUS"}</span></button>
+          <button type="button" class="toggle-tile ${d.windel ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'windel')"><span>Boden</span><span>${d.windel ? "WINDEL" : "GITTER OFFEN"}</span></button>
+          <button type="button" class="toggle-tile ${d.schied ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'schied')"><span>Schied</span><span>${d.schied ? "AN" : "AUS"}</span></button>
           <button type="button" class="toggle-tile ${d.asg ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'asg')"><span>ASG</span><span>${d.asg ? "AN" : "AUS"}</span></button>
           <button type="button" class="toggle-tile ${d.futterzarge ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'futterzarge')"><span>Fütterer</span><span>${d.futterzarge ? "AN" : "AUS"}</span></button>
           <button type="button" class="toggle-tile ${d.bienenflucht ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'bienenflucht')"><span>Bienenflucht</span><span>${d.bienenflucht ? "AN" : "AUS"}</span></button>
-          <button type="button" class="toggle-tile ${d.schied ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'schied')"><span>Schied</span><span>${d.schied ? "AN" : "AUS"}</span></button>
+        </div>
+
+        <div class="stepper-card">
+          <div class="stepper-label" style="margin-bottom:8px;">Flugloch (Vorderseite)</div>
+          <div class="status-choice-grid" style="margin-bottom:0;">
+            <button type="button" class="status-choice-btn ${d.flugloch === "eingeengt" ? "active-beobachten" : ""}" onclick="setFlugloch(${h.id}, 'eingeengt')">Klein</button>
+            <button type="button" class="status-choice-btn ${d.flugloch === "maeusegitter" ? "active-stark" : ""}" onclick="setFlugloch(${h.id}, 'maeusegitter')">Mäusegitter</button>
+            <button type="button" class="status-choice-btn ${d.flugloch === "offen" ? "active-stark" : ""}" onclick="setFlugloch(${h.id}, 'offen')">Offen</button>
+          </div>
         </div>
 
         ${hrRows ? `<div style="margin-bottom:12px;">${hrRows}</div>` : ""}
 
-        <div class="form-group">
-          <label>Bienenstand</label>
-          <select onchange="moveHiveToStand(${h.id}, this.value)">
-            ${appState.stands.map(st => `<option value="${escapeHtml(st)}" ${st === h.position.stand ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}
-          </select>
+        <div class="stepper-card">
+          <div class="stepper-label" style="margin-bottom:8px;">Nummerierung &amp; Königin</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <input type="text" value="${escapeHtml(h.name)}" placeholder="Volk-Nr." onchange="updateHiveMeta(${h.id}, 'name', this.value)" />
+            <input type="text" value="${escapeHtml(h.queen)}" placeholder="Königin" onchange="updateHiveMeta(${h.id}, 'queen', this.value)" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <select onchange="updateHiveMeta(${h.id}, 'queenColor', this.value)">
+              <option value="white" ${h.queenColor === "white" ? "selected" : ""}>Weiß</option>
+              <option value="yellow" ${h.queenColor === "yellow" ? "selected" : ""}>Gelb</option>
+              <option value="red" ${h.queenColor === "red" ? "selected" : ""}>Rot</option>
+              <option value="green" ${h.queenColor === "green" ? "selected" : ""}>Grün</option>
+              <option value="blue" ${h.queenColor === "blue" ? "selected" : ""}>Blau</option>
+              <option value="pink" ${h.queenColor === "pink" ? "selected" : ""}>Pink</option>
+            </select>
+            <select onchange="moveHiveToStand(${h.id}, this.value)">
+              ${appState.stands.map(st => `<option value="${escapeHtml(st)}" ${st === h.position.stand ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}
+            </select>
+          </div>
         </div>`;
       return;
     }
@@ -2306,10 +2522,31 @@
     writeBackIfConnected();
   }
 
+  function setFlugloch(hiveId, val) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    h.dadant.flugloch = val;
+    saveState();
+    writeBackIfConnected();
+  }
+
+  function updateHiveMeta(hiveId, field, value) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    const v = String(value || "").trim();
+    if (!v && field === "name") return;
+    h[field] = v;
+    saveState();
+    writeBackIfConnected();
+    showToast("Gespeichert");
+  }
+
   function moveHiveToStand(hiveId, newStand) {
     const h = appState.hives.find(x => x.id === hiveId);
     if (!h) return;
     h.position.stand = newStand;
+    h.position.benchId = "";
+    h.position.slot = 0;
     appState.activeStand = newStand;
     saveState();
     writeBackIfConnected();
@@ -2417,7 +2654,10 @@
     showToast("Durchsicht gespeichert");
   }
 
-  function openAddHiveModal() {
+  let pendingNewHiveSlot = null;
+
+  function openAddHiveModal(benchId = null, slot = null) {
+    pendingNewHiveSlot = (benchId && slot) ? { benchId, slot } : null;
     const nextId = Math.max(0, ...appState.hives.map(h => h.id)) + 1;
     document.getElementById("new-hive-stand").innerHTML = appState.stands.map(st =>
       `<option value="${escapeHtml(st)}" ${st === appState.activeStand ? "selected" : ""}>${escapeHtml(st)}</option>`
@@ -2439,13 +2679,16 @@
     const origin = document.getElementById("new-hive-origin").value.trim() || "Neu aufgestellt";
 
     const standHives = getStandHives(stand);
+    const benchId = (pendingNewHiveSlot && stand === appState.activeStand) ? pendingNewHiveSlot.benchId : "";
+    const slot = (pendingNewHiveSlot && stand === appState.activeStand) ? pendingNewHiveSlot.slot : 0;
+    pendingNewHiveSlot = null;
     let row = 1, col = standHives.length + 1;
     const supers = [];
     for (let i = 1; i <= hrCount; i++) supers.push(makeSuper(i, 15, "ausbau"));
 
     appState.hives.push({
-      id: nextId, name, queen, queenColor, origin, status: "stark", temperament: 2, strength: 75, gassen: "5 Waben", futter: "Ausreichend",
-      position: { stand, row, col, facing: "N" },
+      id: nextId, name, queen, queenColor, origin, status: "stark", temperament: 2, strength: 75, gassen: "5 Waben", futter: "Gut versorgt",
+      position: { stand, benchId, slot, row, col, facing: "N" },
       dadant: { broodFrames: 5, maxBroodFrames: 12, schied: true, asg: hrCount > 0, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", honeySupers: supers },
       breeding: { honeyRating: 3, honeyKg: 0, varroaRating: 3 },
       entries: [{ date: new Date().toISOString().slice(0, 10), text: `Neu aufgestellt (${hrCount} HR)` }]
