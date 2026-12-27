@@ -4574,7 +4574,8 @@
       const d = h.dadant;
       const b = computeBreedingScore(h);
       md += `## ${h.name} (${h.queen})\n`;
-      md += `- **Stand:** ${h.position.stand} | **Aufbau:** ${d.honeySupers.length} HR, ${d.broodFrames} Waben${d.schied ? " + Schied" : ""}${d.windel ? `, Windel drin (seit ${formatDateDE(d.windelSince) || today})` : ", Gitter offen"}${typeof d.weightOneSideKg === "number" ? ` | **Gewicht:** ${d.weightOneSideKg} kg einseitig (~${(d.weightOneSideKg * 2).toFixed(1)} kg gesamt)` : ""}${d.varroaLastCount ? ` | **Varroa-Windel:** ${d.varroaLastCount.perDay.toFixed(1)} M/Tag (${formatDateDE(d.varroaLastCount.date)})` : ""}${d.lastSwarmCheck ? ` | **Schwarmkontrolle:** ${formatDateDE(d.lastSwarmCheck)} (${d.swarmCells})` : ""}\n`;
+      const swarmMdMap = { none: "OK", spielnaepfchen: "Spielnäpfchen", bestiftet: "Weiselzellen!", verdeckelt: "Weiselzellen!" };
+      md += `- **Stand:** ${h.position.stand} | **Aufbau:** ${d.honeySupers.length} HR, ${d.broodFrames} Waben${d.schied ? " + Schied" : ""}${d.windel ? `, Windel drin (seit ${formatDateDE(d.windelSince) || today})` : ", Gitter offen"}${typeof d.weightOneSideKg === "number" ? ` | **Gewicht:** ${String(d.weightOneSideKg).replace(".", ",")} kg eins. (~${(d.weightOneSideKg * 2).toFixed(1).replace(".", ",")} kg)` : ""}${d.varroaLastCount ? ` | **Varroa:** ${d.varroaLastCount.perDay.toFixed(1).replace(".", ",")} M/Tag (${formatDateDE(d.varroaLastCount.date)})` : ""}${d.lastSwarmCheck ? ` | **Schwarmkontrolle:** ${formatDateDE(d.lastSwarmCheck)} (${swarmMdMap[d.swarmCells] || "OK"})` : ""}\n`;
       md += `- **Zucht:** ${b.label} (${b.score}/100) | Gutmütigkeit Ø ${b.gentlenessAvg.toFixed(1)}/5 (${b.gentlenessCount}×) | Honig ${b.honey}/5 (${b.honeyKg} kg) | Varroa ${b.varroa}/5\n`;
       if (h.lineage) {
         const l = h.lineage;
