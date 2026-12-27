@@ -334,9 +334,50 @@
       align-items: end;
       padding: 0 4px;
     }
-    .bench-cols-1 { grid-template-columns: minmax(0, 220px); }
+    .bench-cols-1 { grid-template-columns: minmax(0, 210px); justify-content: center; }
     .bench-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .bench-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .bench-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .bench-cols-4 .hive-tile { padding: 6px 3px; border-radius: 11px; }
+    .bench-cols-4 .tile-top-meta { margin-bottom: 4px; gap: 2px; }
+    .bench-cols-4 .slot-num-badge { font-size: 0.64rem; padding: 1px 4px; }
+    .bench-cols-4 .hr-pill { font-size: 0.64rem; padding: 1px 5px; }
+    .bench-cols-4 .dd-lid { height: 22px; padding: 0 3px; }
+    .bench-cols-4 .dd-lid-name { font-size: 0.66rem; gap: 3px; }
+    .bench-cols-4 .opalith-dot { width: 8px; height: 8px; }
+    .bench-cols-4 .dd-status-dot { width: 8px; height: 8px; }
+    .bench-cols-4 .dd-br { height: 64px; padding: 4px 3px 5px; }
+    .bench-cols-4 .dd-br-head { font-size: 0.66rem; }
+    .bench-cols-4 .dd-windel-slot { font-size: 0.54rem; }
+    .bench-cols-4 .dadant-stack.is-ableger { width: 78%; min-width: 48px; }
+    .bench-cols-4 .empty-slot-tile { min-height: 126px; font-size: 0.72rem; padding: 6px 2px; }
+    .bench-head-actions { display: flex; align-items: center; gap: 5px; }
+    .btn-bench-mini {
+      min-width: 34px; min-height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-wood);
+      background: var(--bg-card);
+      color: var(--wood-bark);
+      font-size: 0.85rem;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 7px;
+    }
+    .btn-bench-mini.del { color: var(--alert-red); border-color: #E7B3AD; background: var(--alert-soft); }
+    .bench-stones {
+      display: flex;
+      justify-content: center;
+      gap: 64px;
+      margin-top: 2px;
+    }
+    .bench-stone {
+      width: 36px;
+      height: 16px;
+      background: linear-gradient(180deg, #A4A9AE 0%, #7B8187 100%);
+      border: 1.5px solid #4E545A;
+      border-radius: 4px;
+      box-shadow: 0 3px 6px rgba(35, 20, 8, 0.22);
+    }
     .bench-beam {
       height: 14px;
       background: linear-gradient(180deg, #7A5434 0%, #5B3C22 100%);
@@ -681,9 +722,19 @@
       display: grid;
       gap: 8px;
     }
-    .plan-cols-1 { grid-template-columns: minmax(0, 180px); }
+    .plan-cols-1 { grid-template-columns: minmax(0, 190px); justify-content: center; }
     .plan-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .plan-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .plan-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .plan-cols-4 .yard-tile strong { font-size: 0.74rem; }
+    .plan-cols-4 .yard-tile span { font-size: 0.64rem; padding: 1px 4px; }
+    .plan-cols-4 .yard-tile.is-ableger { width: 82%; }
+    .bench-cap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
     .plan-slot-cell {
       min-height: 92px;
       border-radius: 11px;
@@ -1474,7 +1525,10 @@
     <div id="view-stand-panorama"></div>
     <div id="view-stand-plan" style="display:none;"></div>
 
-    <button class="btn-big secondary" onclick="openAddHiveModal()">+ Neues Volk auf diesen Stand stellen</button>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button class="btn-big secondary" onclick="openAddHiveModal()">+ Neues Volk</button>
+      <button class="btn-big secondary" onclick="openAddBenchModal()">+ Neuer Bock</button>
+    </div>
   </section>
 
   <!-- TAB 2: AUSWERTUNG (ÜBERSICHT | STAMMBAUM) -->
@@ -1767,6 +1821,32 @@
         <input type="text" id="new-hive-origin" placeholder="z. B. Ableger oder Züchter-Name" />
       </div>
       <button type="submit" class="btn-big">Volk aufstellen</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: NEUER BOCK / STELLPLATZ (1er / 2er / 3er / 4er) -->
+<div id="add-bench-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('add-bench-modal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>Neuen Bock / Stellplatz anlegen</h3>
+      <button class="close-btn" onclick="closeModal('add-bench-modal')">&times;</button>
+    </div>
+    <form onsubmit="createBench(event)">
+      <div class="form-group">
+        <label>Größe auswählen</label>
+        <div class="bench-cap-grid" id="bench-cap-choices">
+          <button type="button" class="status-choice-btn" data-cap="1" onclick="selectNewBenchCap(1)">1er (2 Steine)</button>
+          <button type="button" class="status-choice-btn" data-cap="2" onclick="selectNewBenchCap(2)">2er-Bock</button>
+          <button type="button" class="status-choice-btn active-stark" data-cap="3" onclick="selectNewBenchCap(3)">3er-Bock</button>
+          <button type="button" class="status-choice-btn" data-cap="4" onclick="selectNewBenchCap(4)">4er-Bock (Ableger)</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="new-bench-name">Bezeichnung</label>
+        <input type="text" id="new-bench-name" required placeholder="z. B. Bock 4 (4er-Bock)" />
+      </div>
+      <button type="submit" class="btn-big">Bock hinzufügen</button>
     </form>
   </div>
 </div>
@@ -2377,6 +2457,67 @@
     document.getElementById("add-stand-modal").classList.add("open");
   }
 
+  let newBenchCapacity = 3;
+
+  function openAddBenchModal() {
+    selectNewBenchCap(/ableger/i.test(appState.activeStand || "") ? 4 : 3);
+    document.getElementById("add-bench-modal").classList.add("open");
+  }
+
+  function selectNewBenchCap(cap) {
+    newBenchCapacity = cap;
+    document.querySelectorAll("#bench-cap-choices button").forEach(btn => {
+      btn.classList.toggle("active-stark", parseInt(btn.getAttribute("data-cap"), 10) === cap);
+    });
+    const cfg = (appState.standConfigs && appState.standConfigs[appState.activeStand]) || { benches: [] };
+    const nextNr = (cfg.benches || []).length + 1;
+    const labels = {
+      1: `Einzelplatz ${nextNr} (2 Steine)`,
+      2: `Bock ${nextNr} (2er-Bock)`,
+      3: `Bock ${nextNr} (3er-Bock)`,
+      4: `Bock ${nextNr} (4er-Bock)`
+    };
+    document.getElementById("new-bench-name").value = labels[cap] || `Bock ${nextNr}`;
+  }
+
+  function createBench(e) {
+    e.preventDefault();
+    const st = appState.activeStand;
+    ensureStands(appState);
+    const benches = appState.standConfigs[st].benches;
+    const name = document.getElementById("new-bench-name").value.trim() || `Bock ${benches.length + 1}`;
+    const id = "b_" + Date.now().toString(36);
+    benches.push({ id, name, capacity: newBenchCapacity });
+    closeModal("add-bench-modal");
+    saveState();
+    writeBackIfConnected();
+    showToast(`${name} hinzugefügt`);
+  }
+
+  function moveBenchOrder(benchId, dir) {
+    const benches = (appState.standConfigs[appState.activeStand] || {}).benches || [];
+    const idx = benches.findIndex(b => b.id === benchId);
+    const swapIdx = idx + dir;
+    if (idx < 0 || swapIdx < 0 || swapIdx >= benches.length) return;
+    const tmp = benches[idx];
+    benches[idx] = benches[swapIdx];
+    benches[swapIdx] = tmp;
+    saveState();
+    writeBackIfConnected();
+  }
+
+  function deleteEmptyBench(benchId) {
+    const st = appState.activeStand;
+    const benches = (appState.standConfigs[st] || {}).benches || [];
+    if (benches.length <= 1) { showToast("Mindestens 1 Bock muss bleiben"); return; }
+    const hasHive = getStandHives(st).some(h => h.position.benchId === benchId);
+    if (hasHive) { showToast("Bock ist noch belegt"); return; }
+    appState.standConfigs[st].benches = benches.filter(b => b.id !== benchId);
+    saveState();
+    writeBackIfConnected();
+    showToast("Leerer Bock entfernt");
+  }
+
   function createStand(e) {
     e.preventDefault();
     const name = document.getElementById("new-stand-name").value.trim();
@@ -2547,8 +2688,8 @@
     hives.forEach(h => bySlot.set(`${h.position.benchId}:${h.position.slot}`, h));
 
     let runningSeat = 0;
-    const benchesHTML = benches.map(bench => {
-      const cap = Math.max(1, Math.min(3, bench.capacity || 3));
+    const benchesHTML = benches.map((bench, bIdx) => {
+      const cap = Math.max(1, Math.min(4, bench.capacity || 3));
       let occupiedCount = 0;
       let slotsHTML = "";
 
@@ -2590,18 +2731,25 @@
         }
       }
 
+      const baseHTML = cap === 1
+        ? `<div class="bench-stones"><div class="bench-stone"></div><div class="bench-stone"></div></div>`
+        : `<div class="bench-beam"></div><div class="bench-legs"><div class="bench-leg"></div><div class="bench-leg"></div></div>`;
+
       return `
         <div class="bench-block">
           <div class="bench-head">
             <span>${escapeHtml(bench.name)}</span>
-            <span class="bench-cap-pill">${occupiedCount} / ${cap} belegt</span>
+            <div class="bench-head-actions">
+              <span class="bench-cap-pill">${occupiedCount} / ${cap}</span>
+              ${positionEditMode ? `
+                <button type="button" class="btn-bench-mini" onclick="moveBenchOrder('${escapeHtml(bench.id)}', -1)" ${bIdx === 0 ? "disabled" : ""} title="Nach oben">&uarr;</button>
+                <button type="button" class="btn-bench-mini" onclick="moveBenchOrder('${escapeHtml(bench.id)}', 1)" ${bIdx === benches.length - 1 ? "disabled" : ""} title="Nach unten">&darr;</button>
+                ${occupiedCount === 0 && benches.length > 1 ? `<button type="button" class="btn-bench-mini del" onclick="deleteEmptyBench('${escapeHtml(bench.id)}')" title="Leeren Bock entfernen">&times;</button>` : ""}
+              ` : ""}
+            </div>
           </div>
           <div class="bench-slots bench-cols-${cap}">${slotsHTML}</div>
-          <div class="bench-beam"></div>
-          <div class="bench-legs">
-            <div class="bench-leg"></div>
-            <div class="bench-leg"></div>
-          </div>
+          ${baseHTML}
         </div>`;
     }).join("");
 
@@ -2680,9 +2828,10 @@
 
     let runningSeat = 0;
     const benchesHTML = benches.map((bench, bIdx) => {
-      const cap = Math.max(1, Math.min(3, bench.capacity || 3));
+      const cap = Math.max(1, Math.min(4, bench.capacity || 3));
       const firstSeat = runningSeat + 1;
       const lastSeat = runningSeat + cap;
+      let occupiedCount = 0;
       let slotsHTML = "";
 
       for (let sl = 1; sl <= cap; sl++) {
@@ -2690,6 +2839,7 @@
         const seatNum = runningSeat;
         const h = bySlot.get(`${bench.id}:${sl}`);
         if (h) {
+          occupiedCount++;
           const sel = selectedMoveHiveId === h.id;
           const isAbl = h.hiveType === "ableger";
           slotsHTML += `
@@ -2719,7 +2869,12 @@
         <div class="plan-bench-box">
           <div class="plan-bench-head">
             <span>${escapeHtml(bench.name)}</span>
-            <span class="bench-cap-pill">Plätze #${firstSeat}–#${lastSeat}</span>
+            <div class="bench-head-actions">
+              <span class="bench-cap-pill">${cap === 1 ? `Platz #${firstSeat}` : `#${firstSeat}–#${lastSeat}`}</span>
+              <button type="button" class="btn-bench-mini" onclick="moveBenchOrder('${escapeHtml(bench.id)}', -1)" ${bIdx === 0 ? "disabled" : ""} title="Nach oben">&uarr;</button>
+              <button type="button" class="btn-bench-mini" onclick="moveBenchOrder('${escapeHtml(bench.id)}', 1)" ${bIdx === benches.length - 1 ? "disabled" : ""} title="Nach unten">&darr;</button>
+              ${occupiedCount === 0 && benches.length > 1 ? `<button type="button" class="btn-bench-mini del" onclick="deleteEmptyBench('${escapeHtml(bench.id)}')" title="Leeren Bock entfernen">&times;</button>` : ""}
+            </div>
           </div>
           <div class="plan-bench-slots plan-cols-${cap}">${slotsHTML}</div>
         </div>`;
