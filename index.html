@@ -1557,8 +1557,15 @@
       state.standConfigs = JSON.parse(JSON.stringify(DEFAULT_STAND_CONFIGS));
     }
     state.stands.forEach((st, sIdx) => {
-      if (!state.standConfigs[st] || !Array.isArray(state.standConfigs[st].benches) || !state.standConfigs[st].benches.length) {
-        if (DEFAULT_STAND_CONFIGS[st]) {
+      const isMain = st === "Hauptstand" || st === "Hauptstand (Garten)";
+      const curBenches = state.standConfigs[st] && Array.isArray(state.standConfigs[st].benches) ? state.standConfigs[st].benches : [];
+      const stHivesCount = (state.hives || []).filter(h => (h.position.stand || state.stands[0]) === st).length;
+      const curCap = curBenches.reduce((sum, b) => sum + (b.capacity || 3), 0);
+
+      if (!curBenches.length || (isMain && curBenches.length === 1 && curCap < stHivesCount)) {
+        if (isMain) {
+          state.standConfigs[st] = JSON.parse(JSON.stringify(DEFAULT_STAND_CONFIGS["Hauptstand (Garten)"]));
+        } else if (DEFAULT_STAND_CONFIGS[st]) {
           state.standConfigs[st] = JSON.parse(JSON.stringify(DEFAULT_STAND_CONFIGS[st]));
         } else {
           state.standConfigs[st] = {
@@ -1567,19 +1574,25 @@
         }
       }
     });
-    // Ensure every hive has a valid benchId & slot
-    state.stands.forEach(st => {
+    // Ensure every hive has a unique, valid benchId & slot (auto-adds bench if capacity exceeded)
+    state.stands.forEach((st, sIdx) => {
       const benches = state.standConfigs[st].benches;
-      const validIds = new Set(benches.map(b => b.id));
+      const benchMap = new Map(benches.map(b => [b.id, b]));
       const stHives = (state.hives || []).filter(h => (h.position.stand || state.stands[0]) === st);
       const used = new Set();
+      const needsSlot = [];
+
       stHives.forEach(h => {
-        if (h.position.benchId && validIds.has(h.position.benchId) && h.position.slot) {
-          used.add(`${h.position.benchId}:${h.position.slot}`);
+        const b = benchMap.get(h.position.benchId);
+        const key = `${h.position.benchId}:${h.position.slot}`;
+        if (b && h.position.slot >= 1 && h.position.slot <= b.capacity && !used.has(key)) {
+          used.add(key);
+        } else {
+          needsSlot.push(h);
         }
       });
-      stHives.forEach(h => {
-        if (h.position.benchId && validIds.has(h.position.benchId) && h.position.slot) return;
+
+      needsSlot.forEach(h => {
         for (const b of benches) {
           for (let sl = 1; sl <= b.capacity; sl++) {
             const key = `${b.id}:${sl}`;
@@ -1591,8 +1604,13 @@
             }
           }
         }
-        h.position.benchId = benches[benches.length - 1].id;
-        h.position.slot = benches[benches.length - 1].capacity;
+        // Capacity full: automatically add a new 3er-Bock so no hive is ever hidden
+        const newBench = { id: `s${sIdx + 1}_b${benches.length + 1}`, name: `Bock ${benches.length + 1} (3er-Bock)`, capacity: 3 };
+        benches.push(newBench);
+        benchMap.set(newBench.id, newBench);
+        h.position.benchId = newBench.id;
+        h.position.slot = 1;
+        used.add(`${newBench.id}:1`);
       });
     });
     return state;
