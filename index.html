@@ -85,6 +85,30 @@
     }
     .brand h1 { font-size: 1.25rem; margin: 0; line-height: 1.1; font-weight: 900; }
     .brand p { margin: 2px 0 0; font-size: 0.82rem; color: #E8D8C0; font-weight: 600; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn-sun {
+      background: rgba(255, 253, 249, 0.14);
+      color: #FFFDF9;
+      border: 2px solid rgba(255, 253, 249, 0.35);
+      border-radius: 13px;
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-sun.active {
+      background: #FFCC00;
+      color: #000000;
+      border-color: #000000;
+    }
     .btn-header {
       background: var(--honey-gold);
       color: #241508;
@@ -1466,6 +1490,175 @@
       font-weight: 700;
       color: var(--wood-mid);
     }
+
+    /* =======================================================
+       VARROA-WINDEL-RECHNER, SCHWARMKONTROLLE & ERNTE-MODAL
+       ======================================================= */
+    .swarm-tile-badge {
+      width: 100%;
+      margin-top: 6px;
+      padding: 3px 6px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .swarm-tile-badge.ok { background: var(--sage-soft); color: var(--sage-green); border: 1px solid #9EC8A8; }
+    .swarm-tile-badge.warn { background: var(--warn-soft); color: var(--warn-amber); border: 1px solid #E5C17A; }
+    .swarm-tile-badge.high { background: var(--alert-soft); color: var(--alert-red); border: 1.5px solid var(--alert-red); }
+    .bench-cols-4 .swarm-tile-badge { font-size: 0.6rem; padding: 2px 3px; }
+
+    .varroa-calc-card {
+      background: linear-gradient(180deg, #FFFDF9 0%, #EEF6FB 100%);
+      border: 2px solid #7EB0CE;
+      border-radius: 15px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+    .varroa-result-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin: 10px 0;
+      font-weight: 900;
+      font-size: 0.96rem;
+    }
+    .varroa-result-bar.ok { background: var(--sage-soft); color: var(--sage-green); border: 1.5px solid #9EC8A8; }
+    .varroa-result-bar.warn { background: var(--warn-soft); color: var(--warn-amber); border: 1.5px solid #E5C17A; }
+    .varroa-result-bar.high { background: var(--alert-soft); color: var(--alert-red); border: 1.5px solid var(--alert-red); }
+
+    .quick-kg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .btn-quick-kg {
+      min-height: 58px;
+      border-radius: 14px;
+      border: 2px solid var(--honey-amber);
+      background: linear-gradient(180deg, #F8C452 0%, #D98218 100%);
+      color: #241508;
+      font-size: 1.12rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* =======================================================
+       SONNENLICHT- / HOCHKONTRAST-MODUS (PRALLE SONNE AM STAND)
+       ======================================================= */
+    body.sun-mode {
+      --bg-wax: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-wood: #EFEFEF;
+      --wood-bark: #000000;
+      --wood-mid: #111111;
+      --wood-light: #222222;
+      --honey-gold: #FFBF00;
+      --honey-bright: #FFD000;
+      --honey-amber: #000000;
+      --sage-green: #005C24;
+      --sage-soft: #D9F7E4;
+      --alert-red: #B80000;
+      --alert-soft: #FFD6D6;
+      --warn-amber: #7A4400;
+      --warn-soft: #FFF0B3;
+      --blue-info: #00478F;
+      --blue-soft: #D6EBFF;
+      --border-wood: #111111;
+      --shadow-card: none;
+      --zarge-br-top: #F2D194;
+      --zarge-br-bot: #E3B86B;
+      --zarge-hr-top: #FFF2C9;
+      --zarge-hr-bot: #F5DA8C;
+      --zarge-stroke: #000000;
+      --lid-top: #333333;
+      --lid-bot: #111111;
+      --lid-edge: #000000;
+      background-color: #FFFFFF;
+      color: #000000;
+    }
+    body.sun-mode header {
+      background: #000000;
+      border-bottom: 4px solid #FFCC00;
+      box-shadow: none;
+    }
+    body.sun-mode .brand p { color: #FFFFFF; }
+    body.sun-mode .stand-stage {
+      background: #F5F5F5;
+      border: 2.5px solid #000000;
+    }
+    body.sun-mode .rear-hint,
+    body.sun-mode .next-card,
+    body.sun-mode .panel,
+    body.sun-mode .stepper-card,
+    body.sun-mode .rating-box,
+    body.sun-mode .breed-row-card,
+    body.sun-mode .trait-pill,
+    body.sun-mode .hive-tile,
+    body.sun-mode .empty-slot-tile,
+    body.sun-mode .varroa-calc-card {
+      background: #FFFFFF;
+      border-color: #000000;
+      border-width: 2px;
+      box-shadow: none;
+    }
+    body.sun-mode .hive-tile.attn-high,
+    body.sun-mode .next-row.prio-high,
+    body.sun-mode .attn-row.sev-high {
+      background: #FFD6D6;
+      border-color: #B80000;
+      border-width: 2.5px;
+    }
+    body.sun-mode .hive-tile.attn-warn,
+    body.sun-mode .next-row.prio-warn,
+    body.sun-mode .attn-row {
+      background: #FFF0B3;
+      border-color: #000000;
+      border-width: 2.5px;
+    }
+    body.sun-mode .stand-tab,
+    body.sun-mode .btn-tool,
+    body.sun-mode .btn-step,
+    body.sun-mode .toggle-tile,
+    body.sun-mode .rating-dot-btn,
+    body.sun-mode .status-choice-btn,
+    body.sun-mode .btn-big.secondary {
+      border-color: #000000;
+      border-width: 2px;
+      color: #000000;
+    }
+    body.sun-mode .stand-tab.active {
+      background: #000000;
+      color: #FFFFFF;
+    }
+    body.sun-mode .bottom-nav {
+      background: #FFFFFF;
+      border-top: 3px solid #000000;
+    }
+    body.sun-mode .nav-btn { color: #222222; }
+    body.sun-mode .nav-btn.active {
+      color: #000000;
+      background: #FFEA80;
+    }
+    body.sun-mode .fab-mic {
+      background: #000000;
+      color: #FFCC00;
+      border: 4px solid #FFCC00;
+      box-shadow: none;
+    }
+    body.sun-mode .dd-hr-track { background: #CCCCCC; border: 1px solid #000000; }
+    body.sun-mode .dd-frames-strip { background: #222222; }
+    body.sun-mode .dd-frame-slot { background: #FFFFFF; }
+    body.sun-mode .dd-frame-slot.brood { background: #FFAA00; }
+    body.sun-mode .dd-schied-bar { background: #000000; }
+    body.sun-mode .dd-windel-slot.in { background: #FFFFFF; color: #000000; border: 1.5px solid #000000; }
+    body.sun-mode .dd-windel-slot.out { background: #000000; color: #FFFFFF; }
+    body.sun-mode .dot-pip { background: #CCCCCC; border: 1px solid #000000; }
   </style>
 </head>
 <body>
@@ -1489,7 +1682,18 @@
         <p id="header-sub">Dadant US &bull; Rückansicht</p>
       </div>
     </div>
-    <button class="btn-header" onclick="openEntryModal()">+ Durchsicht</button>
+    <div class="header-actions">
+      <button type="button" class="btn-sun" id="btn-sun-mode" onclick="toggleSunMode()" aria-label="Sonnenlicht-Modus umschalten" aria-pressed="false" title="Sonnenlicht- / Hochkontrast-Modus">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5"/>
+          <line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/>
+          <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"/>
+          <line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/>
+          <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"/>
+        </svg>
+      </button>
+      <button class="btn-header" onclick="openEntryModal()">+ Durchsicht</button>
+    </div>
   </div>
 </header>
 
@@ -1728,16 +1932,27 @@
           <input type="number" id="entry-brood-frames" min="1" max="12" value="7" />
         </div>
       </div>
-      <div class="form-group">
-        <label for="entry-gentleness">Gutmütigkeit heute (für Verlaufs-Ø)</label>
-        <select id="entry-gentleness">
-          <option value="skip" selected>Heute nicht bewerten</option>
-          <option value="5">5 – Lammfromm</option>
-          <option value="4">4 – Gutmütig / ruhig</option>
-          <option value="3">3 – Mittel / normal</option>
-          <option value="2">2 – Nervös / auffliegend</option>
-          <option value="1">1 – Stechlustig</option>
-        </select>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label for="entry-gentleness">Gutmütigkeit heute</label>
+          <select id="entry-gentleness">
+            <option value="skip" selected>Nicht bewerten</option>
+            <option value="5">5 – Lammfromm</option>
+            <option value="4">4 – Gutmütig</option>
+            <option value="3">3 – Mittel</option>
+            <option value="2">2 – Nervös</option>
+            <option value="1">1 – Stechlustig</option>
+          </select>
+        </div>
+        <div class="form-group" id="entry-swarm-wrap">
+          <label for="entry-swarm">Schwarmkontrolle</label>
+          <select id="entry-swarm">
+            <option value="skip" selected>Unverändert</option>
+            <option value="none">Keine Zellen (OK)</option>
+            <option value="spielnaepfchen">Spielnäpfchen</option>
+            <option value="bestiftet">Weiselzellen!</option>
+          </select>
+        </div>
       </div>
       <div class="form-group">
         <label for="entry-note">Beobachtung / Maßnahme</label>
@@ -1893,6 +2108,38 @@
   </div>
 </div>
 
+<!-- MODAL: HONIGRAUM ABNEHMEN & ERTRAG BUCHEN -->
+<div id="harvest-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('harvest-modal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="harvest-title">Honigraum abnehmen</h3>
+      <button class="close-btn" onclick="closeModal('harvest-modal')">&times;</button>
+    </div>
+    <p id="harvest-sub" style="font-size:0.92rem; color:var(--wood-mid); margin:0 0 12px; font-weight:700;"></p>
+    <div class="quick-kg-grid">
+      <button type="button" class="btn-quick-kg" onclick="confirmRemoveSuper(8)">+8 kg ernten</button>
+      <button type="button" class="btn-quick-kg" onclick="confirmRemoveSuper(10)">+10 kg ernten</button>
+      <button type="button" class="btn-quick-kg" onclick="confirmRemoveSuper(12)">+12 kg ernten</button>
+      <button type="button" class="btn-quick-kg" onclick="confirmRemoveSuper(15)">+15 kg ernten</button>
+    </div>
+    <div class="stepper-card">
+      <div class="stepper-row">
+        <div>
+          <div class="stepper-label">Eigene Menge</div>
+          <div class="stepper-sub">Wird auf Ertrag addiert</div>
+        </div>
+        <div class="stepper-btns">
+          <button type="button" class="btn-step" onclick="stepHarvestCustomKg(-1)">&minus;</button>
+          <span class="step-val" id="harvest-custom-kg-val">11 kg</span>
+          <button type="button" class="btn-step gold" onclick="stepHarvestCustomKg(1)">+</button>
+        </div>
+      </div>
+      <button type="button" class="btn-big" style="margin-top:10px;" onclick="confirmRemoveSuper(harvestCustomKg)">Mit gewählter Menge ernten</button>
+    </div>
+    <button type="button" class="btn-big secondary" onclick="confirmRemoveSuper(0)">Nur umsetzen / ohne Ertrag (0 kg)</button>
+  </div>
+</div>
+
 <!-- MODAL: SPRACHNOTIZ -->
 <div id="voice-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('voice-modal')">
   <div class="modal-card">
@@ -2001,7 +2248,8 @@
     const frames = (id === 2 || id === 6) ? 5 : 6;
     return {
       broodFrames: frames, maxBroodFrames: 12, schied: true, asg: false,
-      bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt",
+      bienenflucht: false, futterzarge: false, windel: false, windelSince: "",
+      varroaLastCount: null, lastSwarmCheck: "", swarmCells: "none", flugloch: "eingeengt",
       weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20,
       honeySupers: []
     };
@@ -2035,7 +2283,7 @@
       id: 1, name: "Volk 1", queen: "Kö 2025 blau", queenColor: "blue", hiveType: "dadant", archived: false,
       origin: "Stammvolk", status: "stark", temperament: 2, strength: 85, gassen: "6 Waben", futter: "Gut versorgt",
       position: { stand: "Hauptstand (Garten)", benchId: "b1", slot: 1, row: 1, col: 1, facing: "N" },
-      dadant: { broodFrames: 6, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, honeySupers: [] },
+      dadant: { broodFrames: 6, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, windelSince: "", varroaLastCount: null, lastSwarmCheck: "", swarmCells: "none", flugloch: "eingeengt", weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, honeySupers: [] },
       breeding: { gentleness: 4, gentlenessLog: [{ date: "2026-05-01", score: 4 }, { date: "2026-05-15", score: 5 }, { date: "2026-06-01", score: 4 }], honeyRating: 4, honeyKg: 30, varroaRating: 4 },
       lineage: { sourceType: "bestand", parentHiveId: null, parentLabel: "", breeder: "Stammvolk", year: 2025, queenHistory: [] },
       entries: [{ date: "2026-12-01", text: "Eingewintert auf 6 Brutwaben geschiedet" }]
@@ -2044,7 +2292,7 @@
       id: 2, name: "Ableger 2", queen: "Kö 2026 weiß", queenColor: "white", hiveType: "ableger", archived: false,
       origin: "Ableger aus Volk 1", status: "stark", temperament: 2, strength: 80, gassen: "4 Waben", futter: "Gut versorgt",
       position: { stand: "Hauptstand (Garten)", benchId: "b1", slot: 2, row: 1, col: 2, facing: "N" },
-      dadant: { broodFrames: 4, maxBroodFrames: 6, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, honeySupers: [] },
+      dadant: { broodFrames: 4, maxBroodFrames: 6, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, windelSince: "", varroaLastCount: null, lastSwarmCheck: "", swarmCells: "none", flugloch: "eingeengt", weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, honeySupers: [] },
       breeding: { gentleness: 4, gentlenessLog: [{ date: "2026-06-15", score: 4 }], honeyRating: 3, honeyKg: 0, varroaRating: 3 },
       lineage: { sourceType: "ableger", parentHiveId: 1, parentLabel: "Volk 1", breeder: "", year: 2026, queenHistory: [] },
       entries: [{ date: "2026-12-01", text: "Im 6er Ablegerkasten auf 4 Waben" }]
@@ -2075,6 +2323,10 @@
     }
     if (typeof d.futterzarge !== "boolean") d.futterzarge = false;
     if (typeof d.windel !== "boolean") d.windel = false;
+    if (typeof d.windelSince !== "string") d.windelSince = d.windel ? new Date().toISOString().slice(0, 10) : "";
+    if (!d.varroaLastCount || typeof d.varroaLastCount !== "object") d.varroaLastCount = null;
+    if (typeof d.lastSwarmCheck !== "string") d.lastSwarmCheck = "";
+    if (!["none", "spielnaepfchen", "bestiftet", "verdeckelt"].includes(d.swarmCells)) d.swarmCells = "none";
     if (!d.flugloch) d.flugloch = "offen";
     if (d.weightOneSideKg === undefined) d.weightOneSideKg = null;
     if (typeof d.weightDate !== "string") d.weightDate = "";
@@ -2321,6 +2573,74 @@
       .replace(/"/g, "&quot;");
   }
 
+  function todayISO() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function diffDays(fromISO, toISO = todayISO()) {
+    if (!fromISO || !toISO) return null;
+    const a = new Date(fromISO + "T12:00:00");
+    const b = new Date(toISO + "T12:00:00");
+    if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return null;
+    return Math.max(0, Math.round((b - a) / 86400000));
+  }
+
+  function isSwarmSeason() {
+    if (appState.swarmSeasonOverride === true) return true;
+    if (appState.swarmSeasonOverride === false) return false;
+    const m = new Date().getMonth() + 1;
+    return m >= 4 && m <= 6;
+  }
+
+  function getWindelDays(d) {
+    if (!d || !d.windel) return 0;
+    if (!d.windelSince) return 0;
+    return diffDays(d.windelSince, todayISO()) || 0;
+  }
+
+  function getVarroaThresholdLevel(perDay, dateISO = todayISO()) {
+    const m = dateISO && dateISO.includes("-") ? parseInt(dateISO.split("-")[1], 10) : (new Date().getMonth() + 1);
+    const isSummer = m >= 7 && m <= 9;
+    const isWinter = m >= 11 || m <= 2;
+    const highLim = isSummer ? 10 : (isWinter ? 3 : 5);
+    const warnLim = isSummer ? 5 : (isWinter ? 1 : 2);
+    if (perDay >= highLim) return { level: "high", label: "Behandlung nötig!" };
+    if (perDay >= warnLim) return { level: "warn", label: "Beobachten" };
+    return { level: "ok", label: "Unauffällig" };
+  }
+
+  function getSwarmCheckInfo(h) {
+    const d = h.dadant || {};
+    const cells = d.swarmCells || "none";
+    const active = isSwarmSeason();
+    const isAbl = h.hiveType === "ableger";
+    const lastDate = d.lastSwarmCheck || "";
+    const daysSince = lastDate ? diffDays(lastDate, todayISO()) : null;
+
+    if (cells === "bestiftet" || cells === "verdeckelt") {
+      return { active, isAbl, cells, lastDate, daysSince, status: "high", shortLabel: "Weiselzellen!" };
+    }
+    if (cells === "spielnaepfchen") {
+      return { active, isAbl, cells, lastDate, daysSince, status: "warn", shortLabel: "Spielnäpfchen" };
+    }
+    if (isAbl) {
+      return { active: false, isAbl: true, cells: "none", lastDate, daysSince, status: "ok", shortLabel: "" };
+    }
+    if (!active) {
+      return { active: false, isAbl: false, cells: "none", lastDate, daysSince, status: "ok", shortLabel: "" };
+    }
+    if (daysSince === null) {
+      return { active: true, isAbl: false, cells: "none", lastDate: "", daysSince: null, status: "high", shortLabel: "Kontrolle fällig" };
+    }
+    if (daysSince >= 8) {
+      return { active: true, isAbl: false, cells: "none", lastDate, daysSince, status: "high", shortLabel: `Überfällig (${daysSince} T.)` };
+    }
+    if (daysSince === 7) {
+      return { active: true, isAbl: false, cells: "none", lastDate, daysSince, status: "warn", shortLabel: "Heute prüfen (7 T.)" };
+    }
+    return { active: true, isAbl: false, cells: "none", lastDate, daysSince, status: "ok", shortLabel: daysSince === 0 ? "Geprüft: heute" : `Geprüft: vor ${daysSince} T.` };
+  }
+
   function getGentlenessStats(h) {
     const log = (h.breeding && Array.isArray(h.breeding.gentlenessLog) && h.breeding.gentlenessLog.length)
       ? h.breeding.gentlenessLog.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""))
@@ -2345,6 +2665,46 @@
       severity = Math.max(severity, 2);
     }
     if (h.dadant.bienenflucht) { tags.push("Bienenflucht drin"); severity = Math.max(severity, 2); }
+    // Schwarmkontrolle & Weiselzellen
+    const sw = getSwarmCheckInfo(h);
+    if (sw.cells === "bestiftet" || sw.cells === "verdeckelt") {
+      tags.push("Weiselzellen! (Schwarmgefahr)");
+      severity = 3;
+    } else if (sw.cells === "spielnaepfchen") {
+      tags.push("Spielnäpfchen prüfen");
+      severity = Math.max(severity, 2);
+    }
+    if (sw.active && !sw.isAbl && sw.cells === "none") {
+      if (sw.daysSince === null || sw.daysSince >= 8) {
+        tags.push(sw.daysSince === null ? "Schwarmkontrolle fällig" : `Schwarmkontrolle überfällig (${sw.daysSince} T.)`);
+        severity = 3;
+      } else if (sw.daysSince === 7) {
+        tags.push("Schwarmkontrolle heute (7 T.)");
+        severity = Math.max(severity, 2);
+      }
+    }
+    // Varroa-Windel-Timer & Milben-Schadschwelle
+    if (h.dadant.windel) {
+      const wDays = getWindelDays(h.dadant);
+      if (wDays >= 3) {
+        tags.push(`Windel seit ${wDays} T. drin (auszählen)`);
+        severity = Math.max(severity, 2);
+      }
+    }
+    if (h.dadant.varroaLastCount && h.dadant.varroaLastCount.date) {
+      const age = diffDays(h.dadant.varroaLastCount.date, todayISO());
+      if (age !== null && age <= 21) {
+        const vEval = getVarroaThresholdLevel(h.dadant.varroaLastCount.perDay, h.dadant.varroaLastCount.date);
+        const rateStr = h.dadant.varroaLastCount.perDay.toFixed(1).replace(".", ",");
+        if (vEval.level === "high") {
+          tags.push(`Varroa hoch (${rateStr} M/Tag)`);
+          severity = 3;
+        } else if (vEval.level === "warn") {
+          tags.push(`Varroa prüfen (${rateStr} M/Tag)`);
+          severity = Math.max(severity, 2);
+        }
+      }
+    }
     if (typeof h.dadant.weightOneSideKg === "number") {
       const w = h.dadant.weightOneSideKg;
       const tot = Math.round(w * 20) / 10;
@@ -2651,7 +3011,7 @@
           <div class="dd-frames-strip">${framesHTML}</div>
         </div>
         <div class="dd-floor-rear">
-          <div class="dd-windel-slot ${d.windel ? "in" : "out"}">${d.windel ? "Windel" : (isAbl ? "Offen" : "Gitter offen")}</div>
+          <div class="dd-windel-slot ${d.windel ? "in" : "out"}">${d.windel ? (getWindelDays(d) >= 1 ? `Windel · ${getWindelDays(d)} T.` : "Windel (neu)") : (isAbl ? "Offen" : "Gitter offen")}</div>
         </div>
       </div>`;
   }
@@ -2687,6 +3047,11 @@
             isSel ? "selected-move" : ""
           ].filter(Boolean).join(" ");
 
+          const sw = getSwarmCheckInfo(h);
+          const showSwarmBadge = !h.hiveType || h.hiveType !== "ableger"
+            ? (sw.cells !== "none" || sw.active)
+            : (sw.cells !== "none");
+
           slotsHTML += `
             <div class="hive-tile ${tileCls}" onclick="onBenchHiveClick(${h.id})">
               <div class="tile-top-meta">
@@ -2698,6 +3063,7 @@
                 <span class="hr-pill ${h.hiveType === "ableger" ? "ableger-pill" : (hrCount === 0 ? "zero" : "")}">${h.hiveType === "ableger" ? "Ableger" : `${hrCount} HR`}</span>
               </div>
               ${renderDadantStackHTML(h)}
+              ${showSwarmBadge && sw.shortLabel ? `<div class="swarm-tile-badge ${sw.status}">${escapeHtml(sw.shortLabel)}</div>` : ""}
             </div>`;
         } else {
           const canDrop = positionEditMode && selectedMoveHiveId !== null;
@@ -2880,6 +3246,7 @@
           <div class="trait-pill">
             ${ICONS.honey(26, b.honey)}
             ${renderDots5(b.honey, ratingDotColor(b.honey, "gold"))}
+            ${b.honeyKg > 0 ? `<span style="font-size:0.7rem; font-weight:800; color:var(--wood-mid);">${b.honeyKg} kg</span>` : ""}
           </div>
           <div class="trait-pill">
             ${ICONS.varroa(26, b.varroa)}
@@ -3063,9 +3430,19 @@
   /* =======================================================
      DETAIL-MODAL MIT 3 GROSSEN TABS (BEUTE | BEWERTUNG | STOCKKARTE)
      ======================================================= */
+  let windelCalcHiveId = null;
+  let windelCalcMites = 0;
+  let windelCalcDays = 3;
+
   function openDetailModal(id, tab = "beute") {
     activeDetailHiveId = id;
     activeDetailTab = tab;
+    const h = appState.hives.find(x => x.id === id);
+    if (h) {
+      windelCalcHiveId = id;
+      windelCalcMites = 0;
+      windelCalcDays = Math.max(1, getWindelDays(h.dadant) || 3);
+    }
     renderDetailModalBody();
     document.getElementById("detail-modal").classList.add("open");
   }
@@ -3127,7 +3504,7 @@
                 <div class="stepper-sub">Dadant US Halbzargen</div>
               </div>
               <div class="stepper-btns">
-                <button class="btn-step" onclick="adjustSuperCount(${h.id}, -1, true)" ${d.honeySupers.length === 0 ? "disabled" : ""}>&minus;</button>
+                <button class="btn-step" onclick="openHarvestModal(${h.id})" ${d.honeySupers.length === 0 ? "disabled" : ""}>&minus;</button>
                 <span class="step-val">${d.honeySupers.length}</span>
                 <button class="btn-step gold" onclick="adjustSuperCount(${h.id}, 1, true)">+</button>
               </div>
@@ -3150,12 +3527,99 @@
         </div>
 
         <div class="toggle-grid">
-          <button type="button" class="toggle-tile ${d.windel ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'windel')"><span>Boden</span><span>${d.windel ? "WINDEL" : "GITTER OFFEN"}</span></button>
+          <button type="button" class="toggle-tile ${d.windel ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'windel')"><span>Boden</span><span>${d.windel ? `WINDEL (${getWindelDays(d)} T.)` : "GITTER OFFEN"}</span></button>
           <button type="button" class="toggle-tile ${d.schied ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'schied')"><span>Schied</span><span>${d.schied ? "AN" : "AUS"}</span></button>
           <button type="button" class="toggle-tile ${d.futterzarge ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'futterzarge')"><span>Fütterer</span><span>${d.futterzarge ? "AN" : "AUS"}</span></button>
           ${!isAbl ? `<button type="button" class="toggle-tile ${d.asg ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'asg')"><span>ASG</span><span>${d.asg ? "AN" : "AUS"}</span></button>` : ""}
           ${!isAbl ? `<button type="button" class="toggle-tile ${d.bienenflucht ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'bienenflucht')"><span>Bienenflucht</span><span>${d.bienenflucht ? "AN" : "AUS"}</span></button>` : ""}
         </div>
+
+        ${(() => {
+          if (d.windel) {
+            if (windelCalcHiveId !== h.id) {
+              windelCalcHiveId = h.id;
+              windelCalcMites = 0;
+              windelCalcDays = Math.max(1, getWindelDays(d) || 3);
+            }
+            const perDay = Math.round((windelCalcMites / Math.max(1, windelCalcDays)) * 10) / 10;
+            const vEval = getVarroaThresholdLevel(perDay);
+            const rateStr = perDay.toFixed(1).replace(".", ",");
+            return `
+              <div class="varroa-calc-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                  <div>
+                    <div class="stepper-label">Varroa-Windel &amp; Milbenrechner</div>
+                    <div class="stepper-sub">${d.windelSince ? `Eingelegt am ${formatDateDE(d.windelSince)} (vor ${getWindelDays(d)} T.)` : "Windel liegt drin"}</div>
+                  </div>
+                </div>
+                <div class="stepper-row" style="margin-bottom:8px;">
+                  <div class="stepper-label" style="font-size:0.9rem;">Liegedauer (Tage)</div>
+                  <div class="stepper-btns">
+                    <button type="button" class="btn-step" style="min-width:46px; min-height:44px;" onclick="stepWindelDays(-1)">&minus;</button>
+                    <span class="step-val" style="min-width:36px;">${windelCalcDays}</span>
+                    <button type="button" class="btn-step gold" style="min-width:46px; min-height:44px;" onclick="stepWindelDays(1)">+</button>
+                  </div>
+                </div>
+                <div style="margin-bottom:4px;">
+                  <div class="stepper-label" style="font-size:0.9rem; margin-bottom:6px;">Gezählte Milben</div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr 1.3fr 1fr 1fr; gap:6px; align-items:center;">
+                    <button type="button" class="btn-step" style="min-width:0; min-height:48px; font-size:0.95rem; padding:0;" onclick="stepWindelMites(-5)">&minus;5</button>
+                    <button type="button" class="btn-step" style="min-width:0; min-height:48px; padding:0;" onclick="stepWindelMites(-1)">&minus;</button>
+                    <input type="number" min="0" max="999" value="${windelCalcMites}" style="min-height:48px; padding:6px 4px; text-align:center; font-weight:900; font-size:1.1rem;" onchange="setWindelMitesInput(this.value)" />
+                    <button type="button" class="btn-step gold" style="min-width:0; min-height:48px; padding:0;" onclick="stepWindelMites(1)">+</button>
+                    <button type="button" class="btn-step gold" style="min-width:0; min-height:48px; font-size:0.95rem; padding:0;" onclick="stepWindelMites(5)">+5</button>
+                  </div>
+                </div>
+                <div class="varroa-result-bar ${vEval.level}">
+                  <span>${rateStr} Milben / Tag</span>
+                  <span>${vEval.label}</span>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                  <button type="button" class="btn-big secondary" style="min-height:46px; font-size:0.88rem;" onclick="saveWindelCount(${h.id}, false)">In Stockkarte</button>
+                  <button type="button" class="btn-big" style="min-height:46px; font-size:0.88rem;" onclick="saveWindelCount(${h.id}, true)">Speichern &amp; raus</button>
+                </div>
+              </div>`;
+          }
+          if (d.varroaLastCount && d.varroaLastCount.date) {
+            const vEval = getVarroaThresholdLevel(d.varroaLastCount.perDay, d.varroaLastCount.date);
+            const rateStr = d.varroaLastCount.perDay.toFixed(1).replace(".", ",");
+            return `
+              <div class="stepper-card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                  <div class="stepper-label">Letzte Varroa-Windel</div>
+                  <div class="stepper-sub">${formatDateDE(d.varroaLastCount.date)} · ${d.varroaLastCount.mites} Milben / ${d.varroaLastCount.days} T.</div>
+                </div>
+                <span class="breed-badge ${vEval.level === "high" ? "no" : (vEval.level === "warn" ? "top" : "ok")}">${rateStr} M/Tag</span>
+              </div>`;
+          }
+          return "";
+        })()}
+
+        ${!isAbl ? (() => {
+          const sw = getSwarmCheckInfo(h);
+          const swSub = sw.lastDate
+            ? `Letzte Kontrolle: ${formatDateDE(sw.lastDate)} (${sw.daysSince === 0 ? "heute" : `vor ${sw.daysSince} T.`})`
+            : "Noch keine Schwarmkontrolle eingetragen";
+          const seasonBadge = appState.swarmSeasonOverride === true
+            ? "Timer: An"
+            : (isSwarmSeason() ? "Apr–Jun aktiv" : "Auto (Apr–Jun)");
+          return `
+            <div class="stepper-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <div>
+                  <div class="stepper-label">7-Tage-Schwarmkontrolle</div>
+                  <div class="stepper-sub">${swSub}</div>
+                </div>
+                <button type="button" class="btn-tool" style="min-height:36px; padding:4px 10px; font-size:0.78rem;" onclick="toggleSwarmSeasonOverride()">${seasonBadge}</button>
+              </div>
+              <div class="status-choice-grid" style="margin-bottom:8px;">
+                <button type="button" class="status-choice-btn ${d.swarmCells === "none" ? "active-stark" : ""}" onclick="setSwarmCells(${h.id}, 'none')">Keine Zellen</button>
+                <button type="button" class="status-choice-btn ${d.swarmCells === "spielnaepfchen" ? "active-beobachten" : ""}" onclick="setSwarmCells(${h.id}, 'spielnaepfchen')">Spielnäpfchen</button>
+                <button type="button" class="status-choice-btn ${d.swarmCells === "bestiftet" || d.swarmCells === "verdeckelt" ? "active-kritisch" : ""}" onclick="setSwarmCells(${h.id}, 'bestiftet')">Weiselzellen!</button>
+              </div>
+              <button type="button" class="btn-big secondary" style="min-height:46px; font-size:0.9rem;" onclick="markSwarmCheckOk(${h.id})">&#10003; Kontrolle heute OK (in Stockkarte)</button>
+            </div>`;
+        })() : ""}
 
         <div class="stepper-card">
           <div class="stepper-row">
@@ -3377,10 +3841,163 @@
     writeBackIfConnected();
   }
 
+  /* Honigraum abnehmen & direkt Ertrag buchen */
+  let harvestHiveId = null;
+  let harvestCustomKg = 11;
+
+  function openHarvestModal(hiveId) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h || !h.dadant.honeySupers.length) return;
+    harvestHiveId = hiveId;
+    const hrNr = h.dadant.honeySupers.length;
+    const topHr = h.dadant.honeySupers[hrNr - 1];
+    const estKg = Math.max(1, Math.min(20, Math.round(((topHr.fill || 60) / 100) * 13)));
+    harvestCustomKg = estKg;
+    document.getElementById("harvest-title").textContent = `${h.name} · HR ${hrNr} abnehmen`;
+    document.getElementById("harvest-sub").textContent = `Aktuell ${topHr.fill}% (${HR_STATUS_LABELS[topHr.status] || topHr.status}) · Bisheriger Ertrag: ${h.breeding.honeyKg || 0} kg`;
+    document.getElementById("harvest-custom-kg-val").textContent = `${harvestCustomKg} kg`;
+    document.getElementById("harvest-modal").classList.add("open");
+  }
+
+  function stepHarvestCustomKg(delta) {
+    harvestCustomKg = Math.max(1, Math.min(30, harvestCustomKg + delta));
+    document.getElementById("harvest-custom-kg-val").textContent = `${harvestCustomKg} kg`;
+  }
+
+  function confirmRemoveSuper(kg) {
+    const h = appState.hives.find(x => x.id === harvestHiveId);
+    if (!h || !h.dadant.honeySupers.length) { closeModal("harvest-modal"); return; }
+    const removedNr = h.dadant.honeySupers.length;
+    h.dadant.honeySupers.pop();
+    if (h.dadant.honeySupers.length === 0) h.dadant.asg = false;
+    const harvestedKg = Math.max(0, parseInt(kg, 10) || 0);
+    if (harvestedKg > 0) {
+      h.breeding.honeyKg = (h.breeding.honeyKg || 0) + harvestedKg;
+      h.entries.unshift({
+        date: todayISO(),
+        text: `HR ${removedNr} abgenommen & geerntet: +${harvestedKg} kg (Saison gesamt: ${h.breeding.honeyKg} kg)`
+      });
+      showToast(`HR abgenommen · +${harvestedKg} kg gebucht`);
+    } else {
+      h.entries.unshift({
+        date: todayISO(),
+        text: `HR ${removedNr} abgenommen (${h.dadant.honeySupers.length} HR verbleiben)`
+      });
+      showToast("HR abgenommen");
+    }
+    harvestHiveId = null;
+    closeModal("harvest-modal");
+    saveState();
+    writeBackIfConnected();
+  }
+
+  /* Varroa-Windel-Rechner */
+  function stepWindelDays(delta) {
+    windelCalcDays = Math.max(1, Math.min(21, windelCalcDays + delta));
+    renderDetailModalBody();
+  }
+
+  function stepWindelMites(delta) {
+    windelCalcMites = Math.max(0, Math.min(999, windelCalcMites + delta));
+    renderDetailModalBody();
+  }
+
+  function setWindelMitesInput(val) {
+    windelCalcMites = Math.max(0, Math.min(999, parseInt(val, 10) || 0));
+    renderDetailModalBody();
+  }
+
+  function saveWindelCount(hiveId, removeWindel) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    const days = Math.max(1, windelCalcDays);
+    const mites = Math.max(0, windelCalcMites);
+    const perDay = Math.round((mites / days) * 10) / 10;
+    const vEval = getVarroaThresholdLevel(perDay);
+    const rateStr = perDay.toFixed(1).replace(".", ",");
+    const today = todayISO();
+    h.dadant.varroaLastCount = { date: today, mites, days, perDay };
+    if (removeWindel) {
+      h.dadant.windel = false;
+      h.dadant.windelSince = "";
+    }
+    h.entries.unshift({
+      date: today,
+      text: `Varroa-Windel: ${mites} Milben in ${days} Tagen = ${rateStr} Milben/Tag (${vEval.label})${removeWindel ? " – Windel entfernt" : ""}`
+    });
+    windelCalcMites = 0;
+    saveState();
+    writeBackIfConnected();
+    showToast(`${rateStr} Milben/Tag gespeichert`);
+  }
+
+  /* 7-Tage-Schwarmkontrolle */
+  function setSwarmCells(hiveId, state) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    h.dadant.swarmCells = state;
+    h.dadant.lastSwarmCheck = todayISO();
+    const labelMap = { none: "Keine Weiselzellen", spielnaepfchen: "Spielnäpfchen gesehen", bestiftet: "Weiselzellen (Schwarmgefahr!)" };
+    if (state !== "none") {
+      h.entries.unshift({ date: todayISO(), text: `Schwarmkontrolle: ${labelMap[state]}` });
+    }
+    saveState();
+    writeBackIfConnected();
+    showToast(labelMap[state] || "Gespeichert");
+  }
+
+  function markSwarmCheckOk(hiveId) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    h.dadant.swarmCells = "none";
+    h.dadant.lastSwarmCheck = todayISO();
+    h.entries.unshift({ date: todayISO(), text: "Schwarmkontrolle: keine Weiselzellen (7-Tage-Takt zurückgesetzt)" });
+    saveState();
+    writeBackIfConnected();
+    showToast("Schwarmkontrolle OK eingetragen");
+  }
+
+  function toggleSwarmSeasonOverride() {
+    appState.swarmSeasonOverride = appState.swarmSeasonOverride === true ? "auto" : true;
+    saveState();
+    showToast(appState.swarmSeasonOverride === true ? "Schwarm-Timer immer sichtbar" : "Schwarm-Timer automatisch (Apr–Jun)");
+  }
+
+  /* Sonnenlicht- / Hochkontrast-Modus */
+  const SUN_MODE_KEY = "imkerapp_sun_mode";
+  function applySunMode(enabled) {
+    document.body.classList.toggle("sun-mode", enabled);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", enabled ? "#000000" : "#3B2614");
+    const btn = document.getElementById("btn-sun-mode");
+    if (btn) {
+      btn.classList.toggle("active", enabled);
+      btn.setAttribute("aria-pressed", enabled ? "true" : "false");
+    }
+  }
+  function toggleSunMode() {
+    const next = !document.body.classList.contains("sun-mode");
+    localStorage.setItem(SUN_MODE_KEY, next ? "1" : "0");
+    applySunMode(next);
+    showToast(next ? "Sonnenlicht-Modus AN" : "Sonnenlicht-Modus AUS");
+  }
+
   function toggleDadantFlag(hiveId, field) {
     const h = appState.hives.find(x => x.id === hiveId);
     if (!h) return;
     h.dadant[field] = !h.dadant[field];
+    if (field === "windel") {
+      if (h.dadant.windel) {
+        h.dadant.windelSince = todayISO();
+        windelCalcHiveId = hiveId;
+        windelCalcMites = 0;
+        windelCalcDays = 1;
+        showToast("Windel drin – Timer gestartet");
+      } else {
+        h.dadant.windelSince = "";
+        showToast("Windel entfernt (Gitter offen)");
+      }
+    }
     saveState();
     writeBackIfConnected();
   }
@@ -3673,6 +4290,9 @@
     }
     const isAbl = h.hiveType === "ableger";
     if (hrWrap) hrWrap.style.display = isAbl ? "none" : "block";
+    const swWrap = document.getElementById("entry-swarm-wrap");
+    if (swWrap) swWrap.style.display = isAbl ? "none" : "block";
+    document.getElementById("entry-swarm").value = "skip";
     document.getElementById("entry-status").value = h.status;
     document.getElementById("entry-brood-frames").max = isAbl ? "6" : "12";
     document.getElementById("entry-brood-frames").value = h.dadant.broodFrames;
@@ -3698,6 +4318,7 @@
     const broodFrames = parseInt(document.getElementById("entry-brood-frames").value, 10);
     const hrChoice = document.getElementById("entry-hr-count").value;
     const gentChoice = document.getElementById("entry-gentleness").value;
+    const swarmChoice = document.getElementById("entry-swarm").value;
     const note = document.getElementById("entry-note").value.trim();
 
     const targets = target === "all" ? getStandHives(appState.activeStand) : appState.hives.filter(h => h.id === parseInt(target, 10));
@@ -3709,6 +4330,10 @@
       }
       if (hrChoice !== "keep") setSuperCountExact(h, parseInt(hrChoice, 10));
       if (gentChoice !== "skip") recordGentleness(h, parseInt(gentChoice, 10), date);
+      if (swarmChoice !== "skip" && h.hiveType !== "ableger") {
+        h.dadant.swarmCells = swarmChoice;
+        h.dadant.lastSwarmCheck = date;
+      }
       h.entries.unshift({ date, text: note });
     });
     closeModal("entry-modal");
@@ -3791,7 +4416,7 @@
       id: nextId, name, queen, queenColor, origin, hiveType, archived: false,
       status: "stark", temperament: 2, strength: 75, gassen: `${startFrames} Waben`, futter: "Gut versorgt",
       position: { stand, benchId, slot, row: freeCell.row, col: freeCell.col, facing: "N" },
-      dadant: { broodFrames: startFrames, maxBroodFrames: hiveType === "ableger" ? 6 : 12, schied: true, asg: hrCount > 0, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, honeySupers: supers },
+      dadant: { broodFrames: startFrames, maxBroodFrames: hiveType === "ableger" ? 6 : 12, schied: true, asg: hrCount > 0, bienenflucht: false, futterzarge: false, windel: false, windelSince: "", varroaLastCount: null, lastSwarmCheck: "", swarmCells: "none", flugloch: "eingeengt", weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, honeySupers: supers },
       breeding: { gentleness: 4, gentlenessLog: [{ date: today, score: 4 }], honeyRating: 3, honeyKg: 0, varroaRating: 3 },
       lineage: {
         sourceType,
@@ -3874,8 +4499,30 @@
         h.dadant.broodFrames = Math.max(1, Math.min(h.dadant.maxBroodFrames, parseInt(frameMatch[1], 10)));
         h.gassen = `${h.dadant.broodFrames} Waben`;
       }
-      if (/windel\s+(?:rein|eingelegt|drin)/i.test(cleanText)) h.dadant.windel = true;
-      if (/windel\s+(?:raus|entfernt)/i.test(cleanText)) h.dadant.windel = false;
+      if (/windel\s+(?:rein|eingelegt|drin)/i.test(cleanText)) {
+        h.dadant.windel = true;
+        if (!h.dadant.windelSince) h.dadant.windelSince = today;
+      }
+      if (/windel\s+(?:raus|entfernt)/i.test(cleanText)) {
+        h.dadant.windel = false;
+        h.dadant.windelSince = "";
+      }
+      const miteMatch = cleanText.match(/(\d+)\s*milben(?:\s*(?:in|nach)\s*(\d+)\s*tag)?/i);
+      if (miteMatch) {
+        const mCnt = parseInt(miteMatch[1], 10);
+        const mDays = miteMatch[2] ? Math.max(1, parseInt(miteMatch[2], 10)) : Math.max(1, getWindelDays(h.dadant) || 3);
+        h.dadant.varroaLastCount = { date: today, mites: mCnt, days: mDays, perDay: Math.round((mCnt / mDays) * 10) / 10 };
+      }
+      if (/keine\s+(?:schwarm|weisel)zellen/i.test(cleanText)) {
+        h.dadant.swarmCells = "none";
+        h.dadant.lastSwarmCheck = today;
+      } else if (/weiselzellen|schwarmzellen/i.test(cleanText)) {
+        h.dadant.swarmCells = "bestiftet";
+        h.dadant.lastSwarmCheck = today;
+      } else if (/spieln[äa]pfchen/i.test(cleanText)) {
+        h.dadant.swarmCells = "spielnaepfchen";
+        h.dadant.lastSwarmCheck = today;
+      }
       const wMatch = cleanText.match(/(\d+(?:[.,]\d+)?)\s*(?:kg|kilo)\b/i);
       if (wMatch && /wieg|gewog|einseit|gewicht|hinten/i.test(cleanText)) {
         const val = parseFloat(wMatch[1].replace(",", "."));
@@ -3927,7 +4574,7 @@
       const d = h.dadant;
       const b = computeBreedingScore(h);
       md += `## ${h.name} (${h.queen})\n`;
-      md += `- **Stand:** ${h.position.stand} | **Aufbau:** ${d.honeySupers.length} HR, ${d.broodFrames} Waben${d.schied ? " + Schied" : ""}${d.windel ? ", Windel drin" : ", Gitter offen"}${typeof d.weightOneSideKg === "number" ? ` | **Gewicht:** ${d.weightOneSideKg} kg einseitig (~${(d.weightOneSideKg * 2).toFixed(1)} kg gesamt)` : ""}\n`;
+      md += `- **Stand:** ${h.position.stand} | **Aufbau:** ${d.honeySupers.length} HR, ${d.broodFrames} Waben${d.schied ? " + Schied" : ""}${d.windel ? `, Windel drin (seit ${formatDateDE(d.windelSince) || today})` : ", Gitter offen"}${typeof d.weightOneSideKg === "number" ? ` | **Gewicht:** ${d.weightOneSideKg} kg einseitig (~${(d.weightOneSideKg * 2).toFixed(1)} kg gesamt)` : ""}${d.varroaLastCount ? ` | **Varroa-Windel:** ${d.varroaLastCount.perDay.toFixed(1)} M/Tag (${formatDateDE(d.varroaLastCount.date)})` : ""}${d.lastSwarmCheck ? ` | **Schwarmkontrolle:** ${formatDateDE(d.lastSwarmCheck)} (${d.swarmCells})` : ""}\n`;
       md += `- **Zucht:** ${b.label} (${b.score}/100) | Gutmütigkeit Ø ${b.gentlenessAvg.toFixed(1)}/5 (${b.gentlenessCount}×) | Honig ${b.honey}/5 (${b.honeyKg} kg) | Varroa ${b.varroa}/5\n`;
       if (h.lineage) {
         const l = h.lineage;
@@ -4059,6 +4706,7 @@
     updateOnboardingBanner();
   };
 
+  applySunMode(localStorage.getItem(SUN_MODE_KEY) === "1");
   renderAll();
 </script>
 </body>
