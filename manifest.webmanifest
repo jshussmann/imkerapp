@@ -1,0 +1,32 @@
+{
+  "name": "Imkerapp – Dadant US Bienenstand",
+  "short_name": "Imkerapp",
+  "description": "Offline-fähige Imkerapp für Dadant US Beuten (Rückansicht), Stockkarten, Aufgaben und Zuchtbewertung.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF6EE",
+  "theme_color": "#3B2614",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
