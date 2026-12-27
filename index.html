@@ -1485,6 +1485,7 @@
     return {
       broodFrames: frames, maxBroodFrames: 12, schied: true, asg: false,
       bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt",
+      weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20,
       honeySupers: []
     };
   }
@@ -1498,7 +1499,7 @@
       id: 1, name: "Volk 1", queen: "Kö 2026 weiß", queenColor: "white",
       origin: "Wirtschaftsvolk", status: "stark", temperament: 2, strength: 80, gassen: "6 Waben", futter: "Gut versorgt",
       position: { stand: "Hauptstand (Garten)", benchId: "b1", slot: 1, row: 1, col: 1, facing: "N" },
-      dadant: { broodFrames: 6, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", honeySupers: [] },
+      dadant: { broodFrames: 6, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, honeySupers: [] },
       breeding: { honeyRating: 3, honeyKg: 0, varroaRating: 3 },
       entries: [{ date: "2026-12-01", text: "Eingewintert auf 6 Brutwaben geschiedet, Gitterboden offen, Flugloch klein" }]
     },
@@ -1506,7 +1507,7 @@
       id: 2, name: "Volk 2", queen: "Kö 2025 blau", queenColor: "blue",
       origin: "Wirtschaftsvolk", status: "stark", temperament: 2, strength: 80, gassen: "5 Waben", futter: "Gut versorgt",
       position: { stand: "Hauptstand (Garten)", benchId: "b1", slot: 2, row: 1, col: 2, facing: "N" },
-      dadant: { broodFrames: 5, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", honeySupers: [] },
+      dadant: { broodFrames: 5, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false, futterzarge: false, windel: false, flugloch: "eingeengt", weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, honeySupers: [] },
       breeding: { honeyRating: 3, honeyKg: 0, varroaRating: 3 },
       entries: [{ date: "2026-12-01", text: "Eingewintert auf 5 Brutwaben geschiedet" }]
     }
@@ -1527,6 +1528,9 @@
     if (typeof d.futterzarge !== "boolean") d.futterzarge = false;
     if (typeof d.windel !== "boolean") d.windel = false;
     if (!d.flugloch) d.flugloch = "offen";
+    if (d.weightOneSideKg === undefined) d.weightOneSideKg = null;
+    if (typeof d.weightDate !== "string") d.weightDate = "";
+    if (typeof d.weightTargetOneSideKg !== "number") d.weightTargetOneSideKg = 20;
 
     const pos = h.position ? { ...h.position } : { stand: "Hauptstand", row: 1, col: index + 1, facing: "N" };
     if (!pos.stand) pos.stand = "Hauptstand";
@@ -1709,6 +1713,12 @@
       severity = Math.max(severity, 2);
     }
     if (h.dadant.bienenflucht) { tags.push("Bienenflucht drin"); severity = Math.max(severity, 2); }
+    if (typeof h.dadant.weightOneSideKg === "number") {
+      const w = h.dadant.weightOneSideKg;
+      const tot = Math.round(w * 20) / 10;
+      if (w < 13) { tags.push(`Futter knapp (${w} kg / ~${tot} kg)`); severity = 3; }
+      else if (w < 15) { tags.push(`Gewicht prüfen (${w} kg / ~${tot} kg)`); severity = Math.max(severity, 2); }
+    }
     const fullHR = h.dadant.honeySupers
       .map((s, idx) => ({ nr: idx + 1, ...s }))
       .find(s => s.fill >= 85 || (s.status === "verdeckelt" && s.fill >= 80));
@@ -1931,7 +1941,7 @@
         ${d.bienenflucht ? `<div class="dd-escape"></div>` : ""}
         ${d.asg ? `<div class="dd-asg"></div>` : ""}
         <div class="dd-br">
-          <div class="dd-br-head"><span>BR</span><span>${broodF} W</span></div>
+          <div class="dd-br-head"><span>${typeof d.weightOneSideKg === "number" ? `~${Math.round(d.weightOneSideKg * 2)} kg` : "BR"}</span><span>${broodF} W</span></div>
           <div class="dd-frames-strip">${framesHTML}</div>
         </div>
         <div class="dd-floor-rear">
@@ -2363,6 +2373,31 @@
         </div>
 
         <div class="stepper-card">
+          <div class="stepper-row">
+            <div>
+              <div class="stepper-label">Wiegen (einseitig hinten)</div>
+              <div class="stepper-sub">
+                ${typeof d.weightOneSideKg === "number"
+                  ? `≈ <strong>${(d.weightOneSideKg * 2).toFixed(1).replace(".", ",")} kg</strong> gesamt (Ziel: ${d.weightTargetOneSideKg || 20} kg eins.)${d.weightDate ? ` · ${formatDateDE(d.weightDate)}` : ""}`
+                  : `Noch nicht gewogen (Ziel: ${d.weightTargetOneSideKg || 20} kg eins. ≈ ${(d.weightTargetOneSideKg || 20) * 2} kg)`}
+              </div>
+            </div>
+            <div class="stepper-btns">
+              <button class="btn-step" onclick="stepWeightOneSide(${h.id}, -0.5)">&minus;</button>
+              <span class="step-val" style="min-width:58px;">${typeof d.weightOneSideKg === "number" ? `${d.weightOneSideKg.toFixed(1).replace(".", ",")}` : "–"}</span>
+              <button class="btn-step gold" onclick="stepWeightOneSide(${h.id}, 0.5)">+</button>
+            </div>
+          </div>
+          ${typeof d.weightOneSideKg === "number" ? `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px;">
+              <span class="breed-badge ${d.weightOneSideKg < 13 ? "no" : (d.weightOneSideKg < 15 ? "top" : "ok")}">
+                ${d.weightOneSideKg < 13 ? "Futter knapp!" : (d.weightOneSideKg < 15 ? "Beobachten" : "Gut versorgt")}
+              </span>
+              <button type="button" class="btn-tool" style="min-height:42px; padding:6px 12px; font-size:0.84rem;" onclick="logWeightToCard(${h.id})">In Stockkarte</button>
+            </div>` : ""}
+        </div>
+
+        <div class="stepper-card">
           <div class="stepper-label" style="margin-bottom:8px;">Flugloch (Vorderseite)</div>
           <div class="status-choice-grid" style="margin-bottom:0;">
             <button type="button" class="status-choice-btn ${d.flugloch === "eingeengt" ? "active-beobachten" : ""}" onclick="setFlugloch(${h.id}, 'eingeengt')">Klein</button>
@@ -2528,6 +2563,33 @@
     h.dadant.flugloch = val;
     saveState();
     writeBackIfConnected();
+  }
+
+  function stepWeightOneSide(hiveId, delta) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h) return;
+    const base = typeof h.dadant.weightOneSideKg === "number" ? h.dadant.weightOneSideKg : (delta > 0 ? 18.0 : 17.5);
+    const next = Math.max(5, Math.min(40, Math.round((base + delta) * 2) / 2));
+    h.dadant.weightOneSideKg = next;
+    h.dadant.weightDate = new Date().toISOString().slice(0, 10);
+    h.futter = next < 13 ? "Knapp (füttern)" : (next < 15 ? "Ausreichend" : "Gut versorgt");
+    saveState();
+    writeBackIfConnected();
+  }
+
+  function logWeightToCard(hiveId) {
+    const h = appState.hives.find(x => x.id === hiveId);
+    if (!h || typeof h.dadant.weightOneSideKg !== "number") return;
+    const w = h.dadant.weightOneSideKg;
+    const tot = (w * 2).toFixed(1).replace(".", ",");
+    const wStr = w.toFixed(1).replace(".", ",");
+    h.entries.unshift({
+      date: new Date().toISOString().slice(0, 10),
+      text: `Gewichtskontrolle: ${wStr} kg einseitig (~${tot} kg gesamt)`
+    });
+    saveState();
+    writeBackIfConnected();
+    showToast(`Gewicht (${wStr} kg / ~${tot} kg) eingetragen`);
   }
 
   function updateHiveMeta(hiveId, field, value) {
@@ -2766,6 +2828,15 @@
       }
       if (/windel\s+(?:rein|eingelegt|drin)/i.test(cleanText)) h.dadant.windel = true;
       if (/windel\s+(?:raus|entfernt)/i.test(cleanText)) h.dadant.windel = false;
+      const wMatch = cleanText.match(/(\d+(?:[.,]\d+)?)\s*(?:kg|kilo)\b/i);
+      if (wMatch && /wieg|gewog|einseit|gewicht|hinten/i.test(cleanText)) {
+        const val = parseFloat(wMatch[1].replace(",", "."));
+        if (!Number.isNaN(val) && val >= 5 && val <= 45) {
+          h.dadant.weightOneSideKg = Math.round(val * 2) / 2;
+          h.dadant.weightDate = today;
+          h.futter = val < 13 ? "Knapp (füttern)" : (val < 15 ? "Ausreichend" : "Gut versorgt");
+        }
+      }
       h.entries.unshift({ date: today, text: cleanText });
       count++;
     });
@@ -2808,7 +2879,7 @@
       const d = h.dadant;
       const b = computeBreedingScore(h);
       md += `## ${h.name} (${h.queen})\n`;
-      md += `- **Stand:** ${h.position.stand} | **Aufbau:** ${d.honeySupers.length} HR, ${d.broodFrames} Waben${d.schied ? " + Schied" : ""}${d.windel ? ", Windel drin" : ""}\n`;
+      md += `- **Stand:** ${h.position.stand} | **Aufbau:** ${d.honeySupers.length} HR, ${d.broodFrames} Waben${d.schied ? " + Schied" : ""}${d.windel ? ", Windel drin" : ", Gitter offen"}${typeof d.weightOneSideKg === "number" ? ` | **Gewicht:** ${d.weightOneSideKg} kg einseitig (~${(d.weightOneSideKg * 2).toFixed(1)} kg gesamt)` : ""}\n`;
       md += `- **Zucht:** ${b.label} (${b.score}/100) | Gutmütigkeit ${b.gentleness}/5 | Honig ${b.honey}/5 (${b.honeyKg} kg) | Varroa ${b.varroa}/5\n`;
       h.entries.forEach(e => { md += `- **${formatDateDE(e.date)}:** ${e.text}\n`; });
       md += `\n`;
