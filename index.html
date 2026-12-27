@@ -1513,17 +1513,13 @@
     <!-- KOMPAKT: WAS STEHT ALS NÄCHSTES AN? -->
     <div class="next-card" id="next-actions-box"></div>
 
-    <!-- SCHLANKE ANSICHTS-LEISTE -->
+    <!-- ANSICHT-KOPFZEILE (NUR RÜCKANSICHT + UMSTELLEN) -->
     <div class="stand-toolbar">
-      <div class="segmented" role="tablist">
-        <button class="seg-btn active" id="mode-btn-stand" onclick="setStandViewMode('stand')">Rückansicht</button>
-        <button class="seg-btn" id="mode-btn-plan" onclick="setStandViewMode('plan')">Lageplan</button>
-      </div>
+      <div style="font-size:0.95rem; font-weight:900; color:var(--wood-bark);">Bienenstand (Rückansicht)</div>
       <button class="btn-tool" id="btn-edit-pos" onclick="togglePositionEdit()">Umstellen</button>
     </div>
 
     <div id="view-stand-panorama"></div>
-    <div id="view-stand-plan" style="display:none;"></div>
 
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
       <button class="btn-big secondary" onclick="openAddHiveModal()">+ Neues Volk</button>
@@ -2771,16 +2767,14 @@
     if (selectedMoveHiveId === null) {
       selectedMoveHiveId = hiveId;
       renderStandPanorama();
-      renderStandPlan();
       return;
     }
     if (selectedMoveHiveId === hiveId) {
       selectedMoveHiveId = null;
       renderStandPanorama();
-      renderStandPlan();
       return;
     }
-    // Swap positions between the two hives (syncs Rückansicht + Lageplan 1:1!)
+    // Swap positions between the two hives
     const a = appState.hives.find(x => x.id === selectedMoveHiveId);
     const b = appState.hives.find(x => x.id === hiveId);
     if (a && b) {
@@ -2796,134 +2790,6 @@
 
   function onBenchEmptySlotClick(benchId, slot) {
     if (positionEditMode && selectedMoveHiveId !== null) {
-      const h = appState.hives.find(x => x.id === selectedMoveHiveId);
-      if (h) {
-        const benches = (appState.standConfigs[appState.activeStand] || {}).benches || [];
-        const bIdx = Math.max(0, benches.findIndex(b => b.id === benchId));
-        h.position.stand = appState.activeStand;
-        h.position.benchId = benchId;
-        h.position.slot = slot;
-        h.position.row = bIdx + 1;
-        h.position.col = slot;
-        selectedMoveHiveId = null;
-        saveState();
-        writeBackIfConnected();
-        showToast(`${h.name} umgestellt`);
-      }
-      return;
-    }
-    openAddHiveModal(benchId, slot);
-  }
-
-  /* Lageplan (Vogelperspektive) nutzt 1:1 dieselben Böcke & Platznummern (#1..#N) wie die Rückansicht! */
-  function renderStandPlan() {
-    const container = document.getElementById("view-stand-plan");
-    const active = appState.activeStand;
-    const hives = getStandHives(active);
-    const cfg = (appState.standConfigs && appState.standConfigs[active]) || { benches: [{ id: "b1", name: "Bock 1 (3er-Bock)", capacity: 3 }] };
-    const benches = cfg.benches || [];
-
-    const bySlot = new Map();
-    hives.forEach(h => bySlot.set(`${h.position.benchId}:${h.position.slot}`, h));
-
-    let runningSeat = 0;
-    const benchesHTML = benches.map((bench, bIdx) => {
-      const cap = Math.max(1, Math.min(4, bench.capacity || 3));
-      const firstSeat = runningSeat + 1;
-      const lastSeat = runningSeat + cap;
-      let occupiedCount = 0;
-      let slotsHTML = "";
-
-      for (let sl = 1; sl <= cap; sl++) {
-        runningSeat++;
-        const seatNum = runningSeat;
-        const h = bySlot.get(`${bench.id}:${sl}`);
-        if (h) {
-          occupiedCount++;
-          const sel = selectedMoveHiveId === h.id;
-          const isAbl = h.hiveType === "ableger";
-          slotsHTML += `
-            <div class="plan-slot-cell" onclick="onPlanBenchHiveClick(${h.id})">
-              <span class="plan-slot-num">#${seatNum}</span>
-              <div class="yard-tile ${sel ? "selected" : ""} ${isAbl ? "is-ableger" : ""}">
-                <div style="display:flex; align-items:center; gap:4px;">
-                  <span class="opalith-dot dot-${h.queenColor || "pink"}"></span>
-                  <strong>${escapeHtml(h.name)}</strong>
-                </div>
-                <span>${isAbl ? `Abl · ${h.dadant.broodFrames}W` : `${h.dadant.honeySupers.length} HR`}</span>
-              </div>
-            </div>`;
-        } else {
-          const canDrop = selectedMoveHiveId !== null;
-          slotsHTML += `
-            <div class="plan-slot-cell ${canDrop ? "can-drop" : ""}" onclick="onPlanBenchEmptyClick('${escapeHtml(bench.id)}', ${sl})">
-              <span class="plan-slot-num">#${seatNum}</span>
-              <span style="font-size:0.8rem; font-weight:800; color:${canDrop ? "var(--honey-amber)" : "var(--wood-light)"};">
-                ${canDrop ? "↓ Hierher" : "Frei"}
-              </span>
-            </div>`;
-        }
-      }
-
-      return `
-        <div class="plan-bench-box">
-          <div class="plan-bench-head">
-            <span>${escapeHtml(bench.name)}</span>
-            <div class="bench-head-actions">
-              <span class="bench-cap-pill">${cap === 1 ? `Platz #${firstSeat}` : `#${firstSeat}–#${lastSeat}`}</span>
-              <button type="button" class="btn-bench-mini" onclick="moveBenchOrder('${escapeHtml(bench.id)}', -1)" ${bIdx === 0 ? "disabled" : ""} title="Nach oben">&uarr;</button>
-              <button type="button" class="btn-bench-mini" onclick="moveBenchOrder('${escapeHtml(bench.id)}', 1)" ${bIdx === benches.length - 1 ? "disabled" : ""} title="Nach unten">&darr;</button>
-              ${occupiedCount === 0 && benches.length > 1 ? `<button type="button" class="btn-bench-mini del" onclick="deleteEmptyBench('${escapeHtml(bench.id)}')" title="Leeren Bock entfernen">&times;</button>` : ""}
-            </div>
-          </div>
-          <div class="plan-bench-slots plan-cols-${cap}">${slotsHTML}</div>
-        </div>`;
-    }).join("");
-
-    const selHive = appState.hives.find(x => x.id === selectedMoveHiveId);
-    container.innerHTML = `
-      <div class="map-panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-          <span style="font-size:0.84rem; font-weight:800; color:var(--wood-mid);">
-            ${selHive
-              ? `<strong>${escapeHtml(selHive.name)} gewählt:</strong> Tippe auf einen freien Platz zum Umstellen oder auf ein anderes Volk zum Tauschen.`
-              : "1:1 Synchron mit Rückansicht (#1 bis #" + runningSeat + "). Tippe ein Volk an zum Umstellen."}
-          </span>
-          ${selHive ? `<button class="btn-tool" style="min-height:40px; padding:6px 12px;" onclick="selectedMoveHiveId=null; renderStandPlan();">Abbrechen</button>` : ""}
-        </div>
-        <div class="plan-edge plan-front">&uarr; Flugrichtung (Vorderseite der Beuten – Fluglöcher zeigen weg von dir) &uarr;</div>
-        <div class="plan-benches-wrap">${benchesHTML}</div>
-        <div class="plan-edge plan-back">Bearbeitungsseite – Hier stehst du hinter den Beuten (#1 links &rarr; rechts)</div>
-      </div>`;
-  }
-
-  function onPlanBenchHiveClick(hiveId) {
-    if (selectedMoveHiveId === null) {
-      selectedMoveHiveId = hiveId;
-      renderStandPlan();
-      return;
-    }
-    if (selectedMoveHiveId === hiveId) {
-      selectedMoveHiveId = null;
-      openDetailModal(hiveId, "beute");
-      return;
-    }
-    // Swap two hives cleanly in both Lageplan & Rückansicht
-    const a = appState.hives.find(x => x.id === selectedMoveHiveId);
-    const b = appState.hives.find(x => x.id === hiveId);
-    if (a && b) {
-      const tmpB = a.position.benchId, tmpS = a.position.slot, tmpR = a.position.row, tmpC = a.position.col;
-      a.position.benchId = b.position.benchId; a.position.slot = b.position.slot; a.position.row = b.position.row; a.position.col = b.position.col;
-      b.position.benchId = tmpB; b.position.slot = tmpS; b.position.row = tmpR; b.position.col = tmpC;
-      selectedMoveHiveId = null;
-      saveState();
-      writeBackIfConnected();
-      showToast("Plätze getauscht");
-    }
-  }
-
-  function onPlanBenchEmptyClick(benchId, slot) {
-    if (selectedMoveHiveId !== null) {
       const h = appState.hives.find(x => x.id === selectedMoveHiveId);
       if (h) {
         const benches = (appState.standConfigs[appState.activeStand] || {}).benches || [];
@@ -3187,7 +3053,6 @@
     renderStandSwitcher();
     renderNextActions();
     renderStandPanorama();
-    renderStandPlan();
     renderEvaluation();
     renderBestandsbuch();
     if (activeDetailHiveId !== null && document.getElementById("detail-modal").classList.contains("open")) {
@@ -3196,18 +3061,9 @@
   }
 
   /* Navigation & Modes */
-  function setStandViewMode(mode) {
-    standViewMode = mode;
-    document.getElementById("mode-btn-stand").classList.toggle("active", mode === "stand");
-    document.getElementById("mode-btn-plan").classList.toggle("active", mode === "plan");
-    document.getElementById("view-stand-panorama").style.display = mode === "stand" ? "block" : "none";
-    document.getElementById("view-stand-plan").style.display = mode === "plan" ? "block" : "none";
-    selectedMoveHiveId = null;
-    renderAll();
-  }
-
   function togglePositionEdit() {
     positionEditMode = !positionEditMode;
+    selectedMoveHiveId = null;
     const btn = document.getElementById("btn-edit-pos");
     btn.classList.toggle("active", positionEditMode);
     btn.textContent = positionEditMode ? "Fertig" : "Umstellen";
@@ -3219,37 +3075,6 @@
     document.getElementById("tab-" + tab).classList.add("active");
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-  }
-
-  function moveHiveOrder(hiveId, dir) {
-    const hives = getStandHives(appState.activeStand);
-    const idx = hives.findIndex(x => x.id === hiveId);
-    const swapIdx = idx + dir;
-    if (swapIdx < 0 || swapIdx >= hives.length) return;
-    const a = hives[idx], b = hives[swapIdx];
-    const tmpR = a.position.row, tmpC = a.position.col;
-    a.position.row = b.position.row; a.position.col = b.position.col;
-    b.position.row = tmpR; b.position.col = tmpC;
-    saveState();
-    writeBackIfConnected();
-  }
-
-  function onPlanCellClick(row, col, clickedHiveId) {
-    if (clickedHiveId !== null) {
-      if (selectedMoveHiveId === clickedHiveId) openDetailModal(clickedHiveId, "beute");
-      else { selectedMoveHiveId = clickedHiveId; renderStandPlan(); }
-      return;
-    }
-    if (selectedMoveHiveId !== null) {
-      const h = appState.hives.find(x => x.id === selectedMoveHiveId);
-      if (h) {
-        h.position.row = row; h.position.col = col;
-        selectedMoveHiveId = null;
-        saveState();
-        writeBackIfConnected();
-        showToast(`${h.name} umgestellt`);
-      }
-    }
   }
 
   /* =======================================================
