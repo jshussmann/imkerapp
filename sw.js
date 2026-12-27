@@ -1,4 +1,4 @@
-const CACHE_NAME = "imkerapp-pwa-v5";
+const CACHE_NAME = "imkerapp-pwa-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -24,13 +24,33 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const req = event.request;
+  const isNav = req.mode === "navigate" || req.url.endsWith("/") || req.url.endsWith("/index.html");
+
+  if (isNav) {
+    // Network-first for HTML so installed Android PWA gets updates immediately,
+    // with seamless offline fallback at the apiary.
+    event.respondWith(
+      fetch(req, { cache: "no-store" })
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match("./index.html").then((c) => c || caches.match(req)))
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
+    caches.match(req).then((cached) => {
+      const networkFetch = fetch(req)
         .then((response) => {
           if (response && response.status === 200 && response.type === "basic") {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
           return response;
         })
