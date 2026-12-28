@@ -1900,7 +1900,7 @@
           <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event, 'merge')" />
         </label>
         <button class="btn-big secondary" onclick="exportJSON()">imkerapp-data.json sichern</button>
-        <button class="btn-big secondary" onclick="forceAppUpdate()">App-Update laden (aktuell: v21)</button>
+        <button class="btn-big secondary" onclick="forceAppUpdate()">App-Update laden (aktuell: v22)</button>
         <label class="btn-big secondary" style="cursor:pointer; min-height:46px; font-size:0.86rem; opacity:0.85;">
           Backup komplett überschreiben (1:1 ersetzen)
           <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event, 'replace')" />
@@ -5212,6 +5212,15 @@
       let kg = localH.breeding.honeyKg || 0;
       kgOps.forEach(op => { kg = Math.max(0, kg + op.delta); applied.add(op.id); });
       base.breeding.honeyKg = kg;
+    }
+
+    const broodOps = unappliedOps.filter(op => op.type === "brood_delta" && typeof op.delta === "number");
+    if (broodOps.length) {
+      let bf = localH.dadant.broodFrames || 5;
+      const maxBf = base.hiveType === "ableger" ? 6 : (base.dadant.maxBroodFrames || 12);
+      broodOps.forEach(op => { bf = Math.max(1, Math.min(maxBf, bf + op.delta)); applied.add(op.id); });
+      base.dadant.broodFrames = bf;
+      base.gassen = `${bf} Waben`;
     }
 
     base.appliedSyncOps = Array.from(applied).slice(-60);
