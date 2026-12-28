@@ -1548,6 +1548,91 @@
       cursor: pointer;
     }
 
+    /* Audio-Recorder → Google Drive (KI-Auswertung) */
+    .fab-mic-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--alert-red);
+      color: #FFFDF9;
+      border: 2.5px solid #FFFDF9;
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+    }
+    .rec-btn-xxl {
+      width: 100%;
+      min-height: 66px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, var(--honey-gold) 0%, var(--honey-amber) 100%);
+      color: #FFFDF9;
+      font-size: 1.08rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(168, 88, 8, 0.28);
+    }
+    .rec-btn-xxl.recording {
+      background: linear-gradient(135deg, #D62828 0%, #9E1B1B 100%);
+      box-shadow: 0 0 0 4px rgba(214, 40, 40, 0.25);
+    }
+    .rec-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #FFFDF9;
+      display: inline-block;
+      animation: recPulse 1s infinite;
+    }
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.82); }
+    }
+    .audio-queue-card {
+      background: var(--bg-wax);
+      border: 1.5px solid var(--border-wood);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .audio-queue-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .audio-queue-card audio {
+      width: 100%;
+      height: 40px;
+      margin-bottom: 10px;
+    }
+    body.sun-mode .audio-queue-card {
+      background: #FFFFFF;
+      border: 2px solid #000000;
+    }
+    body.sun-mode .rec-btn-xxl {
+      background: #000000;
+      color: #FFCC00;
+      border: 3px solid #FFCC00;
+      box-shadow: none;
+    }
+    body.sun-mode .rec-btn-xxl.recording {
+      background: #B80000;
+      color: #FFFFFF;
+      border: 3px solid #000000;
+    }
+
     /* =======================================================
        SONNENLICHT- / HOCHKONTRAST-MODUS (PRALLE SONNE AM STAND)
        ======================================================= */
@@ -1844,6 +1929,7 @@
 
 <!-- XXL HANDSCHUH-MIKROFON BUTTON -->
 <button class="fab-mic" onclick="openVoiceModal()" aria-label="Sprachnotiz aufnehmen">
+  <span class="fab-mic-badge" id="fab-mic-badge">0</span>
   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
     <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
     <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
@@ -2140,20 +2226,39 @@
   </div>
 </div>
 
-<!-- MODAL: SPRACHNOTIZ -->
-<div id="voice-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('voice-modal')">
+<!-- MODAL: SPRACHNOTIZ (AUDIO -> GOOGLE DRIVE KI | SCHNELLDIKTAT LOKAL) -->
+<div id="voice-modal" class="modal-backdrop" onclick="if(event.target===this) closeVoiceModal()">
   <div class="modal-card">
     <div class="modal-head">
       <h3>Sprachnotiz am Stand</h3>
-      <button class="close-btn" onclick="closeModal('voice-modal')">&times;</button>
+      <button class="close-btn" onclick="closeVoiceModal()">&times;</button>
     </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;" id="quick-hive-chips"></div>
-    <div class="form-group">
-      <textarea id="voice-text" placeholder="Tippe auf ein Volk und sprich los – z. B. 3 Honigräume, 8 Waben, lammfromm."></textarea>
+    <div class="segmented" style="max-width:100%; margin-bottom:14px;" role="tablist">
+      <button type="button" class="seg-btn active" id="vtab-btn-audio" onclick="setVoiceTab('audio')">Audio &rarr; Drive (KI)</button>
+      <button type="button" class="seg-btn" id="vtab-btn-text" onclick="setVoiceTab('text')">Schnelldiktat</button>
     </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-      <button type="button" class="btn-big secondary" id="speech-btn" onclick="toggleSpeechRecognition()">Diktat starten</button>
-      <button type="button" class="btn-big" onclick="processVoiceNote()">Eintragen</button>
+
+    <div id="voice-panel-audio">
+      <p style="font-size:0.88rem; color:var(--wood-mid); margin:0 0 12px; line-height:1.4;">
+        Sprich frei über alle Völker (funktioniert <strong>offline</strong>). Teile die Aufnahme danach an <strong>Google Drive &rarr; Imkerapp / Sprachnotizen</strong> für KI-Auswertung &amp; Obsidian-Stockkarte.
+      </p>
+      <button type="button" class="rec-btn-xxl" id="btn-audio-rec" onclick="toggleAudioRecording()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <span>Aufnahme starten</span>
+      </button>
+      <div id="audio-rec-status" style="font-size:0.84rem; font-weight:800; color:var(--wood-mid); text-align:center; margin-top:8px;"></div>
+      <div id="audio-queue-list" style="margin-top:10px;"></div>
+    </div>
+
+    <div id="voice-panel-text" style="display:none;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;" id="quick-hive-chips"></div>
+      <div class="form-group">
+        <textarea id="voice-text" placeholder="Tippe auf ein Volk und sprich los – z. B. 3 Honigräume, 8 Waben, lammfromm."></textarea>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button type="button" class="btn-big secondary" id="speech-btn" onclick="toggleSpeechRecognition()">Diktat starten</button>
+        <button type="button" class="btn-big" onclick="processVoiceNote()">Eintragen</button>
+      </div>
     </div>
   </div>
 </div>
@@ -4437,7 +4542,98 @@
 
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-  /* Sprachnotiz */
+  /* Sprachnotiz: Audio-Aufnahme (offline -> Google Drive KI) & Schnelldiktat */
+  let voiceTab = "audio";
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let audioStream = null;
+  let audioRecStartMs = 0;
+  let audioRecTimer = null;
+  let audioMemoryFallback = [];
+  let audioObjectUrls = [];
+
+  function openAudioDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) { reject(new Error("no-idb")); return; }
+      const req = indexedDB.open("imkerapp_audio_v1", 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains("clips")) db.createObjectStore("clips", { keyPath: "id" });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbSaveAudio(item) {
+    try {
+      const db = await openAudioDB();
+      await new Promise((res, rej) => {
+        const tx = db.transaction("clips", "readwrite");
+        tx.objectStore("clips").put(item);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    } catch (e) {
+      audioMemoryFallback.unshift(item);
+    }
+  }
+
+  async function dbListAudio() {
+    try {
+      const db = await openAudioDB();
+      const items = await new Promise((res, rej) => {
+        const tx = db.transaction("clips", "readonly");
+        const req = tx.objectStore("clips").getAll();
+        req.onsuccess = () => res(req.result || []);
+        req.onerror = () => rej(req.error);
+      });
+      return items.sort((a, b) => (b.id || 0) - (a.id || 0));
+    } catch (e) {
+      return audioMemoryFallback.slice();
+    }
+  }
+
+  async function dbDeleteAudio(id) {
+    try {
+      const db = await openAudioDB();
+      await new Promise((res, rej) => {
+        const tx = db.transaction("clips", "readwrite");
+        tx.objectStore("clips").delete(id);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    } catch (e) {
+      audioMemoryFallback = audioMemoryFallback.filter(x => x.id !== id);
+    }
+  }
+
+  function pickAudioMime() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return { mime: "", ext: "webm" };
+    const candidates = [
+      { mime: "audio/mp4", ext: "m4a" },
+      { mime: "audio/webm;codecs=opus", ext: "webm" },
+      { mime: "audio/webm", ext: "webm" },
+      { mime: "audio/ogg;codecs=opus", ext: "ogg" }
+    ];
+    return candidates.find(c => MediaRecorder.isTypeSupported(c.mime)) || { mime: "", ext: "webm" };
+  }
+
+  function formatDurationMMSS(sec) {
+    const s = Math.max(0, Math.round(sec || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+
+  function setVoiceTab(tab) {
+    voiceTab = tab;
+    document.getElementById("vtab-btn-audio").classList.toggle("active", tab === "audio");
+    document.getElementById("vtab-btn-text").classList.toggle("active", tab === "text");
+    document.getElementById("voice-panel-audio").style.display = tab === "audio" ? "block" : "none";
+    document.getElementById("voice-panel-text").style.display = tab === "text" ? "block" : "none";
+  }
+
   function openVoiceModal() {
     document.getElementById("voice-text").value = "";
     const standHives = getStandHives(appState.activeStand);
@@ -4445,7 +4641,180 @@
     document.getElementById("quick-hive-chips").innerHTML = list.map(h =>
       `<button type="button" class="chip-voice" onclick="appendVoicePrefix('${escapeHtml(h.name)}: ')">${escapeHtml(h.name)}</button>`
     ).join("");
+    setVoiceTab(voiceTab);
+    renderAudioQueue();
     document.getElementById("voice-modal").classList.add("open");
+  }
+
+  function closeVoiceModal() {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      stopAudioRecording();
+    }
+    closeModal("voice-modal");
+  }
+
+  async function toggleAudioRecording() {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      stopAudioRecording();
+      return;
+    }
+    const statusEl = document.getElementById("audio-rec-status");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      statusEl.textContent = "Audio-Aufnahme wird von diesem Browser nicht unterstützt – nutze die Handy-Recorder-App oder Schnelldiktat.";
+      return;
+    }
+    try {
+      audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chosen = pickAudioMime();
+      audioChunks = [];
+      mediaRecorder = chosen.mime ? new MediaRecorder(audioStream, { mimeType: chosen.mime }) : new MediaRecorder(audioStream);
+      const usedMime = mediaRecorder.mimeType || chosen.mime || "audio/webm";
+      const usedExt = usedMime.includes("mp4") ? "m4a" : (usedMime.includes("ogg") ? "ogg" : "webm");
+
+      mediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) audioChunks.push(ev.data); };
+      mediaRecorder.onstop = async () => {
+        clearInterval(audioRecTimer);
+        if (audioStream) { audioStream.getTracks().forEach(t => t.stop()); audioStream = null; }
+        const durationSec = Math.max(1, Math.round((Date.now() - audioRecStartMs) / 1000));
+        const blob = new Blob(audioChunks, { type: usedMime });
+        audioChunks = [];
+        updateRecButtonUI(false, 0);
+        if (blob.size < 200) {
+          statusEl.textContent = "Aufnahme zu kurz – bitte erneut versuchen.";
+          return;
+        }
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+        const item = {
+          id: Date.now(),
+          name: `Bienenstand_${stamp}.${usedExt}`,
+          mime: usedMime,
+          durationSec,
+          createdAt: now.toISOString(),
+          blob
+        };
+        await dbSaveAudio(item);
+        statusEl.textContent = "Gespeichert! Jetzt unten an Google Drive teilen (oder später im WLAN).";
+        await renderAudioQueue();
+        await updateFabAudioBadge();
+        showToast("Aufnahme offline gespeichert");
+      };
+
+      audioRecStartMs = Date.now();
+      mediaRecorder.start();
+      updateRecButtonUI(true, 0);
+      statusEl.textContent = "Aufnahme läuft – sprich einfach frei drauflos...";
+      audioRecTimer = setInterval(() => {
+        updateRecButtonUI(true, Math.floor((Date.now() - audioRecStartMs) / 1000));
+      }, 500);
+    } catch (err) {
+      statusEl.textContent = "Mikrofon-Zugriff wurde verweigert. Bitte Mikrofon in den Browser-Einstellungen erlauben.";
+    }
+  }
+
+  function stopAudioRecording() {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+    }
+  }
+
+  function updateRecButtonUI(isRecording, elapsedSec) {
+    const btn = document.getElementById("btn-audio-rec");
+    if (!btn) return;
+    btn.classList.toggle("recording", isRecording);
+    if (isRecording) {
+      btn.innerHTML = `<span class="rec-dot"></span><span>Stopp &middot; ${formatDurationMMSS(elapsedSec)}</span>`;
+    } else {
+      btn.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>Aufnahme starten</span>`;
+    }
+  }
+
+  async function renderAudioQueue() {
+    const container = document.getElementById("audio-queue-list");
+    if (!container) return;
+    audioObjectUrls.forEach(u => URL.revokeObjectURL(u));
+    audioObjectUrls = [];
+    const items = await dbListAudio();
+    if (!items.length) {
+      container.innerHTML = "";
+      return;
+    }
+    container.innerHTML = `<div style="font-size:0.84rem; font-weight:900; color:var(--wood-mid); margin-bottom:4px;">Bereit zum Teilen (${items.length}):</div>` +
+      items.map(item => {
+        const url = URL.createObjectURL(item.blob);
+        audioObjectUrls.push(url);
+        const kb = Math.max(1, Math.round((item.blob.size || 0) / 1024));
+        return `
+          <div class="audio-queue-card">
+            <div class="audio-queue-head">
+              <div>
+                <div style="font-size:0.9rem; font-weight:900;">${escapeHtml(item.name)}</div>
+                <div style="font-size:0.78rem; color:var(--wood-mid); font-weight:700;">${formatDurationMMSS(item.durationSec)} &middot; ${kb} KB</div>
+              </div>
+              <button type="button" class="btn-step" style="min-width:42px; min-height:42px; font-size:1.1rem;" onclick="deleteAudioItem(${item.id})" title="Aufnahme löschen">&times;</button>
+            </div>
+            <audio controls preload="metadata" src="${url}"></audio>
+            <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:8px;">
+              <button type="button" class="btn-big" style="min-height:48px; font-size:0.9rem;" onclick="shareAudioItem(${item.id})">An Drive teilen</button>
+              <button type="button" class="btn-big secondary" style="min-height:48px; font-size:0.88rem;" onclick="downloadAudioItem(${item.id})">Speichern</button>
+            </div>
+          </div>`;
+      }).join("");
+  }
+
+  async function shareAudioItem(id) {
+    const items = await dbListAudio();
+    const item = items.find(x => x.id === id);
+    if (!item) return;
+    try {
+      const file = new File([item.blob], item.name, { type: item.mime || "audio/webm" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: item.name,
+          text: "Imkerapp Sprachnotiz (Ordner: Imkerapp/Sprachnotizen)"
+        });
+        showToast("Geteilt! Tippe auf × wenn der Upload fertig ist");
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+    downloadAudioItem(id);
+    showToast("Als Datei gespeichert – lade sie in Drive hoch");
+  }
+
+  async function downloadAudioItem(id) {
+    const items = await dbListAudio();
+    const item = items.find(x => x.id === id);
+    if (!item) return;
+    const url = URL.createObjectURL(item.blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = item.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    showToast(`${item.name} gespeichert`);
+  }
+
+  async function deleteAudioItem(id) {
+    await dbDeleteAudio(id);
+    await renderAudioQueue();
+    await updateFabAudioBadge();
+    showToast("Aufnahme entfernt");
+  }
+
+  async function updateFabAudioBadge() {
+    const badge = document.getElementById("fab-mic-badge");
+    if (!badge) return;
+    const items = await dbListAudio();
+    if (items.length > 0) {
+      badge.textContent = String(items.length);
+      badge.style.display = "inline-flex";
+    } else {
+      badge.style.display = "none";
+    }
   }
 
   function appendVoicePrefix(prefix) {
@@ -4709,6 +5078,7 @@
 
   applySunMode(localStorage.getItem(SUN_MODE_KEY) === "1");
   renderAll();
+  updateFabAudioBadge();
 </script>
 </body>
 </html>
