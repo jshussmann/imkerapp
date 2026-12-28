@@ -1885,7 +1885,7 @@
           <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
         </label>
         <button class="btn-big secondary" onclick="exportJSON()">imkerapp-data.json sichern</button>
-        <button class="btn-big secondary" onclick="forceAppUpdate()">App-Update laden (Cache leeren)</button>
+        <button class="btn-big secondary" onclick="forceAppUpdate()">App-Update laden (aktuell: v18)</button>
       </div>
     </div>
 
@@ -4542,10 +4542,14 @@
 
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-  /* Sprachnotiz: Audio-Aufnahme (offline -> Google Drive KI) & Schnelldiktat */
+  /* Sprachnotiz: Direkte Echtzeit-WAV-Aufnahme (offline -> Google Drive KI) & Schnelldiktat */
   let voiceTab = "audio";
-  let mediaRecorder = null;
-  let audioChunks = [];
+  let pcmAudioCtx = null;
+  let pcmSourceNode = null;
+  let pcmProcessorNode = null;
+  let pcmChunks = [];
+  let pcmSampleRate = 48000;
+  let isAudioRecording = false;
   let audioStream = null;
   let audioRecStartMs = 0;
   let audioRecTimer = null;
@@ -4553,34 +4557,29 @@
   let audioObjectUrls = [];
   let audioQueueCache = [];
 
-  async function blobToMonoWav(blob) {
-    const arrBuf = await blob.arrayBuffer();
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) throw new Error("no-audiocontext");
-    const ctx = new AudioCtx();
-    let decoded;
-    try {
-      decoded = await ctx.decodeAudioData(arrBuf.slice(0));
-    } finally {
-      if (ctx.close) ctx.close().catch(() => {});
+  function encodeFloat32ToMono16kWav(chunks, inputRate) {
+    const totalLen = chunks.reduce((sum, c) => sum + c.length, 0);
+    const merged = new Float32Array(totalLen);
+    let pos = 0;
+    for (const c of chunks) {
+      merged.set(c, pos);
+      pos += c.length;
     }
     const targetRate = 16000;
-    const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    let samples;
-    let sampleRate;
-    if (OfflineCtx) {
-      const frameCount = Math.max(1, Math.ceil(decoded.duration * targetRate));
-      const offline = new OfflineCtx(1, frameCount, targetRate);
-      const src = offline.createBufferSource();
-      src.buffer = decoded;
-      src.connect(offline.destination);
-      src.start(0);
-      const rendered = await offline.startRendering();
-      samples = rendered.getChannelData(0);
-      sampleRate = targetRate;
-    } else {
-      samples = decoded.getChannelData(0);
-      sampleRate = decoded.sampleRate;
+    let samples = merged;
+    let outRate = inputRate;
+    if (inputRate > targetRate) {
+      const ratio = inputRate / targetRate;
+      const outLen = Math.max(1, Math.floor(merged.length / ratio));
+      samples = new Float32Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        const idx = i * ratio;
+        const i0 = Math.floor(idx);
+        const i1 = Math.min(merged.length - 1, i0 + 1);
+        const frac = idx - i0;
+        samples[i] = merged[i0] + (merged[i1] - merged[i0]) * frac;
+      }
+      outRate = targetRate;
     }
     const numSamples = samples.length;
     const buffer = new ArrayBuffer(44 + numSamples * 2);
@@ -4593,8 +4592,8 @@
     view.setUint32(16, 16, true);
     view.setUint16(20, 1, true);
     view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
+    view.setUint32(24, outRate, true);
+    view.setUint32(28, outRate * 2, true);
     view.setUint16(32, 2, true);
     view.setUint16(34, 16, true);
     writeStr(36, "data");
@@ -4606,15 +4605,6 @@
       offset += 2;
     }
     return new Blob([buffer], { type: "audio/wav" });
-  }
-
-  function canShareAudioFile(blob, name, mime) {
-    try {
-      const f = new File([blob], name, { type: mime });
-      return Boolean(navigator.canShare && navigator.canShare({ files: [f] }));
-    } catch (e) {
-      return false;
-    }
   }
 
   function openAudioDB() {
@@ -4712,85 +4702,45 @@
   }
 
   function closeVoiceModal() {
-    if (mediaRecorder && mediaRecorder.state === "recording") {
+    if (isAudioRecording) {
       stopAudioRecording();
     }
     closeModal("voice-modal");
   }
 
   async function toggleAudioRecording() {
-    if (mediaRecorder && mediaRecorder.state === "recording") {
-      stopAudioRecording();
+    if (isAudioRecording) {
+      await stopAudioRecording();
       return;
     }
     const statusEl = document.getElementById("audio-rec-status");
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AudioCtx) {
       statusEl.textContent = "Audio-Aufnahme wird von diesem Browser nicht unterstützt – nutze die Handy-Recorder-App oder Schnelldiktat.";
       return;
     }
     try {
       audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const chosen = pickAudioMime();
-      audioChunks = [];
-      mediaRecorder = chosen.mime ? new MediaRecorder(audioStream, { mimeType: chosen.mime }) : new MediaRecorder(audioStream);
-      const usedMime = mediaRecorder.mimeType || chosen.mime || "audio/webm";
-      const usedExt = usedMime.includes("mp4") ? "m4a" : (usedMime.includes("ogg") ? "ogg" : "webm");
-
-      mediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) audioChunks.push(ev.data); };
-      mediaRecorder.onstop = async () => {
-        clearInterval(audioRecTimer);
-        if (audioStream) { audioStream.getTracks().forEach(t => t.stop()); audioStream = null; }
-        const durationSec = Math.max(1, Math.round((Date.now() - audioRecStartMs) / 1000));
-        const rawBlob = new Blob(audioChunks, { type: usedMime });
-        audioChunks = [];
-        updateRecButtonUI(false, 0);
-        if (rawBlob.size < 200) {
-          statusEl.textContent = "Aufnahme zu kurz – bitte erneut versuchen.";
-          return;
-        }
-        statusEl.textContent = "Bereite Datei für Google Drive vor...";
-        const now = new Date();
-        const pad = (n) => String(n).padStart(2, "0");
-        const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
-
-        let finalBlob = rawBlob;
-        let finalMime = usedMime.split(";")[0].trim() || "audio/webm";
-        let finalExt = usedExt;
-
-        // Chrome Android erlaubt im Teilen-Menü kein .webm (und keine ";codecs=...").
-        // Wenn das Format nicht direkt teilbar ist, in universelles 16-kHz-WAV umwandeln!
-        const directOk = finalMime === "audio/mp4" && canShareAudioFile(rawBlob, `Bienenstand_${stamp}.m4a`, "audio/mp4");
-        if (directOk) {
-          finalBlob = new Blob([rawBlob], { type: "audio/mp4" });
-          finalMime = "audio/mp4";
-          finalExt = "m4a";
-        } else {
-          try {
-            finalBlob = await blobToMonoWav(rawBlob);
-            finalMime = "audio/wav";
-            finalExt = "wav";
-          } catch (convErr) {
-            finalBlob = new Blob([rawBlob], { type: finalMime });
-          }
-        }
-
-        const item = {
-          id: Date.now(),
-          name: `Bienenstand_${stamp}.${finalExt}`,
-          mime: finalMime,
-          durationSec,
-          createdAt: now.toISOString(),
-          blob: finalBlob
-        };
-        await dbSaveAudio(item);
-        statusEl.textContent = "Fertig! Tippe unten auf „An Drive teilen“ und wähle Google Drive.";
-        await renderAudioQueue();
-        await updateFabAudioBadge();
-        showToast("Aufnahme bereit für Drive");
+      pcmAudioCtx = new AudioCtx();
+      if (pcmAudioCtx.state === "suspended") await pcmAudioCtx.resume();
+      pcmSampleRate = pcmAudioCtx.sampleRate || 48000;
+      pcmChunks = [];
+      pcmSourceNode = pcmAudioCtx.createMediaStreamSource(audioStream);
+      pcmProcessorNode = pcmAudioCtx.createScriptProcessor(4096, 1, 1);
+      pcmProcessorNode.onaudioprocess = (ev) => {
+        if (!isAudioRecording) return;
+        const ch = ev.inputBuffer.getChannelData(0);
+        pcmChunks.push(new Float32Array(ch));
       };
+      // Stummschalten, damit kein Echo aus dem Lautsprecher kommt
+      const silentGain = pcmAudioCtx.createGain();
+      silentGain.gain.value = 0;
+      pcmSourceNode.connect(pcmProcessorNode);
+      pcmProcessorNode.connect(silentGain);
+      silentGain.connect(pcmAudioCtx.destination);
 
+      isAudioRecording = true;
       audioRecStartMs = Date.now();
-      mediaRecorder.start();
       updateRecButtonUI(true, 0);
       statusEl.textContent = "Aufnahme läuft – sprich einfach frei drauflos...";
       audioRecTimer = setInterval(() => {
@@ -4801,10 +4751,45 @@
     }
   }
 
-  function stopAudioRecording() {
-    if (mediaRecorder && mediaRecorder.state === "recording") {
-      mediaRecorder.stop();
+  async function stopAudioRecording() {
+    if (!isAudioRecording) return;
+    isAudioRecording = false;
+    clearInterval(audioRecTimer);
+    updateRecButtonUI(false, 0);
+    const statusEl = document.getElementById("audio-rec-status");
+    const durationSec = Math.max(1, Math.round((Date.now() - audioRecStartMs) / 1000));
+    const chunksCopy = pcmChunks.slice();
+    const rateCopy = pcmSampleRate;
+    pcmChunks = [];
+    try { if (pcmProcessorNode) pcmProcessorNode.disconnect(); } catch (e) {}
+    try { if (pcmSourceNode) pcmSourceNode.disconnect(); } catch (e) {}
+    try { if (pcmAudioCtx && pcmAudioCtx.close) await pcmAudioCtx.close(); } catch (e) {}
+    pcmProcessorNode = null;
+    pcmSourceNode = null;
+    pcmAudioCtx = null;
+    if (audioStream) { audioStream.getTracks().forEach(t => t.stop()); audioStream = null; }
+
+    if (!chunksCopy.length) {
+      statusEl.textContent = "Aufnahme zu kurz – bitte erneut versuchen.";
+      return;
     }
+    const wavBlob = encodeFloat32ToMono16kWav(chunksCopy, rateCopy);
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+    const item = {
+      id: Date.now(),
+      name: `Bienenstand_${stamp}.wav`,
+      mime: "audio/wav",
+      durationSec,
+      createdAt: now.toISOString(),
+      blob: wavBlob
+    };
+    await dbSaveAudio(item);
+    statusEl.textContent = "Fertig (.wav)! Tippe unten auf „An Drive teilen“ und wähle Google Drive.";
+    await renderAudioQueue();
+    await updateFabAudioBadge();
+    showToast("WAV-Aufnahme bereit für Drive");
   }
 
   function updateRecButtonUI(isRecording, elapsedSec) {
@@ -4824,15 +4809,12 @@
     audioObjectUrls.forEach(u => URL.revokeObjectURL(u));
     audioObjectUrls = [];
     const items = await dbListAudio();
-    // Ältere .webm-Aufnahmen automatisch in Android-teilbares .wav umwandeln
+    // Alte .webm-Clips auf Android-teilbares .weba (audio/webm) umstellen
     for (const item of items) {
-      if (item && item.name && item.name.endsWith(".webm") && item.blob) {
-        try {
-          item.blob = await blobToMonoWav(item.blob);
-          item.mime = "audio/wav";
-          item.name = item.name.replace(/\.webm$/i, ".wav");
-          await dbSaveAudio(item);
-        } catch (e) {}
+      if (item && item.name && item.name.endsWith(".webm")) {
+        item.name = item.name.replace(/\.webm$/i, ".weba");
+        item.mime = "audio/webm";
+        await dbSaveAudio(item);
       }
     }
     audioQueueCache = items;
@@ -4867,21 +4849,25 @@
     // Synchron aus dem Cache lesen, damit Android die Nutzer-Geste für navigator.share akzeptiert!
     const item = audioQueueCache.find(x => x.id === id);
     if (!item) { showToast("Aufnahme nicht gefunden"); return; }
+    const statusEl = document.getElementById("audio-rec-status");
     const cleanType = (item.mime || "audio/wav").split(";")[0].trim();
-    const file = new File([item.blob], item.name, { type: cleanType });
+    const shareName = item.name.endsWith(".webm") ? item.name.replace(/\.webm$/i, ".weba") : item.name;
+    const file = new File([item.blob], shareName, { type: cleanType });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      // Nur files + title (kein text!), damit Android Google Drive im Teilen-Menü anzeigt
-      navigator.share({ files: [file], title: item.name })
-        .then(() => showToast("Geteilt! Tippe auf × wenn der Upload fertig ist"))
+      navigator.share({ files: [file], title: shareName })
+        .then(() => {
+          if (statusEl) statusEl.textContent = "Geteilt! Tippe auf × bei der Aufnahme, wenn der Drive-Upload fertig ist.";
+          showToast("Geteilt!");
+        })
         .catch((err) => {
           if (err && err.name === "AbortError") return;
-          downloadAudioItem(id);
-          showToast("Teilen nicht möglich – in Downloads gespeichert");
+          if (statusEl) statusEl.textContent = `Teilen abgelehnt (${err && err.name ? err.name : "Fehler"}) – nutze „Speichern“ oder eine neue .wav-Aufnahme.`;
+          showToast("Teilen fehlgeschlagen");
         });
       return;
     }
+    if (statusEl) statusEl.textContent = `Dieser Browser erlaubt kein direktes Datei-Teilen für ${shareName} (${cleanType}) – nutze „Speichern“.`;
     downloadAudioItem(id);
-    showToast("In Downloads gespeichert – in Google Drive hochladen");
   }
 
   async function downloadAudioItem(id) {
@@ -5135,7 +5121,7 @@
       }
       if ("serviceWorker" in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map(r => r.update().catch(() => {})));
+        await Promise.all(regs.map(r => r.unregister().catch(() => {})));
       }
     } catch (e) {}
     location.reload();
