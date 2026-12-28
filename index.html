@@ -1900,7 +1900,7 @@
           <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event, 'merge')" />
         </label>
         <button class="btn-big secondary" onclick="exportJSON()">imkerapp-data.json sichern</button>
-        <button class="btn-big secondary" onclick="forceAppUpdate()">App-Update laden (aktuell: v20)</button>
+        <button class="btn-big secondary" onclick="forceAppUpdate()">App-Update laden (aktuell: v21)</button>
         <label class="btn-big secondary" style="cursor:pointer; min-height:46px; font-size:0.86rem; opacity:0.85;">
           Backup komplett überschreiben (1:1 ersetzen)
           <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event, 'replace')" />
@@ -2485,7 +2485,10 @@
     if (!Array.isArray(lin.queenHistory)) lin.queenHistory = [];
 
     const updatedAt = typeof h.updatedAt === "string" ? h.updatedAt : "";
-    return { ...h, hiveType, archived, updatedAt, dadant: d, position: pos, breeding: br, lineage: lin, entries: Array.isArray(h.entries) ? h.entries : [] };
+    const syncOps = Array.isArray(h.syncOps) ? h.syncOps : [];
+    const appliedSyncOps = Array.isArray(h.appliedSyncOps) ? h.appliedSyncOps : [];
+    const lastAiFields = Array.isArray(h.lastAiFields) ? h.lastAiFields : null;
+    return { ...h, hiveType, archived, updatedAt, syncOps, appliedSyncOps, lastAiFields, dadant: d, position: pos, breeding: br, lineage: lin, entries: Array.isArray(h.entries) ? h.entries : [] };
   }
 
   function findFreePlanCell(state, standName, preferredRow = 1, preferredCol = 1, excludeHiveId = null) {
@@ -2672,7 +2675,7 @@
   let fileHandle = null;
 
   function hiveSnapshot(h) {
-    return JSON.stringify({ ...h, updatedAt: "" });
+    return JSON.stringify({ ...h, updatedAt: "", syncOps: [], appliedSyncOps: [], lastAiFields: null });
   }
 
   function initHiveSnapshots(hives) {
@@ -5170,7 +5173,52 @@
     });
     base.lineage.queenHistory = Array.from(qMap.values()).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
-    // 4. Datierte Dadant-Felder einzeln nach neuerem Datum abgleichen
+    // 4. Relative Sync-Operationen (z. B. "+2 weitere HR", "+12 kg Ernte") auf den lokalen Stand anwenden (idempotent!)
+    const applied = new Set([...(localH.appliedSyncOps || []), ...(incH.appliedSyncOps || [])]);
+    const unappliedOps = (incH.syncOps || []).filter(op => op && op.id && !applied.has(op.id));
+    const incFields = Array.isArray(incH.lastAiFields) ? incH.lastAiFields : null;
+
+    // Wenn KI-Sync nur bestimmte Felder geändert hat, lokal geänderte andere Felder schützen
+    if (incIsNewer && incFields && !incFields.includes("honeySupers")) {
+      base.dadant.honeySupers = JSON.parse(JSON.stringify(localH.dadant.honeySupers || []));
+      base.dadant.asg = Boolean(localH.dadant.asg);
+    }
+    if (incIsNewer && incFields && !incFields.includes("broodFrames")) {
+      base.dadant.broodFrames = localH.dadant.broodFrames;
+      base.gassen = localH.gassen;
+    }
+
+    const hrOps = unappliedOps.filter(op => op.type === "hr_delta" && typeof op.delta === "number");
+    if (hrOps.length && base.hiveType !== "ableger") {
+      const hrList = JSON.parse(JSON.stringify(localH.dadant.honeySupers || []));
+      hrOps.forEach(op => {
+        if (op.delta > 0) {
+          for (let i = 0; i < op.delta && hrList.length < 6; i++) {
+            hrList.push(makeSuper(hrList.length + 1, 10, "ausbau"));
+          }
+        } else if (op.delta < 0) {
+          for (let i = 0; i < Math.abs(op.delta) && hrList.length > 0; i++) {
+            hrList.pop();
+          }
+        }
+        applied.add(op.id);
+      });
+      base.dadant.honeySupers = hrList;
+      base.dadant.asg = hrList.length > 0;
+    }
+
+    const kgOps = unappliedOps.filter(op => op.type === "honey_kg_delta" && typeof op.delta === "number");
+    if (kgOps.length) {
+      let kg = localH.breeding.honeyKg || 0;
+      kgOps.forEach(op => { kg = Math.max(0, kg + op.delta); applied.add(op.id); });
+      base.breeding.honeyKg = kg;
+    }
+
+    base.appliedSyncOps = Array.from(applied).slice(-60);
+    base.syncOps = [];
+    base.lastAiFields = null;
+
+    // 5. Datierte Dadant-Felder einzeln nach neuerem Datum abgleichen
     const locD = localH.dadant || {};
     const incD = incH.dadant || {};
 
