@@ -1,4 +1,4 @@
-const CACHE_NAME = "imkerapp-pwa-v20";
+const CACHE_NAME = "imkerapp-pwa-v21";
 const ASSETS = [
   "./",
   "./index.html",
