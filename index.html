@@ -1605,6 +1605,21 @@
       padding: 12px;
       margin-top: 10px;
     }
+    .audio-queue-card.is-shared {
+      background: #F1ECE3;
+      border-style: dashed;
+      opacity: 0.72;
+    }
+    .audio-shared-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--sage-green);
+      margin-left: 6px;
+    }
     .audio-queue-head {
       display: flex;
       justify-content: space-between;
@@ -1885,7 +1900,7 @@
           <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
         </label>
         <button class="btn-big secondary" onclick="exportJSON()">imkerapp-data.json sichern</button>
-        <button class="btn-big secondary" onclick="forceAppUpdate()">App-Update laden (aktuell: v18)</button>
+        <button class="btn-big secondary" onclick="forceAppUpdate()">App-Update laden (aktuell: v19)</button>
       </div>
     </div>
 
@@ -4783,6 +4798,7 @@
       mime: "audio/wav",
       durationSec,
       createdAt: now.toISOString(),
+      shared: false,
       blob: wavBlob
     };
     await dbSaveAudio(item);
@@ -4822,23 +4838,29 @@
       container.innerHTML = "";
       return;
     }
-    container.innerHTML = `<div style="font-size:0.84rem; font-weight:900; color:var(--wood-mid); margin-bottom:4px;">Bereit zum Teilen (${items.length}):</div>` +
+    const pendingCount = items.filter(x => !x.shared).length;
+    const sharedCount = items.length - pendingCount;
+    const headerLabel = pendingCount > 0
+      ? `Bereit zum Teilen (${pendingCount})${sharedCount ? ` · ${sharedCount} geteilt` : ""}:`
+      : `Bereits geteilt (${sharedCount}) – kannst du mit × aufräumen:`;
+    container.innerHTML = `<div style="font-size:0.84rem; font-weight:900; color:var(--wood-mid); margin-bottom:4px;">${headerLabel}</div>` +
       items.map(item => {
         const url = URL.createObjectURL(item.blob);
         audioObjectUrls.push(url);
         const kb = Math.max(1, Math.round((item.blob.size || 0) / 1024));
+        const isShared = Boolean(item.shared);
         return `
-          <div class="audio-queue-card">
+          <div class="audio-queue-card ${isShared ? "is-shared" : ""}">
             <div class="audio-queue-head">
               <div>
-                <div style="font-size:0.9rem; font-weight:900;">${escapeHtml(item.name)}</div>
+                <div style="font-size:0.9rem; font-weight:900;">${escapeHtml(item.name)}${isShared ? `<span class="audio-shared-pill">&#10003; Geteilt</span>` : ""}</div>
                 <div style="font-size:0.78rem; color:var(--wood-mid); font-weight:700;">${formatDurationMMSS(item.durationSec)} &middot; ${kb} KB</div>
               </div>
               <button type="button" class="btn-step" style="min-width:42px; min-height:42px; font-size:1.1rem;" onclick="deleteAudioItem(${item.id})" title="Aufnahme löschen">&times;</button>
             </div>
             <audio controls preload="metadata" src="${url}"></audio>
             <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:8px;">
-              <button type="button" class="btn-big" style="min-height:48px; font-size:0.9rem;" onclick="shareAudioItem(${item.id})">An Drive teilen</button>
+              <button type="button" class="btn-big ${isShared ? "secondary" : ""}" style="min-height:48px; font-size:0.9rem;" onclick="shareAudioItem(${item.id})">${isShared ? "Erneut teilen" : "An Drive teilen"}</button>
               <button type="button" class="btn-big secondary" style="min-height:48px; font-size:0.88rem;" onclick="downloadAudioItem(${item.id})">Speichern</button>
             </div>
           </div>`;
@@ -4855,9 +4877,13 @@
     const file = new File([item.blob], shareName, { type: cleanType });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       navigator.share({ files: [file], title: shareName })
-        .then(() => {
-          if (statusEl) statusEl.textContent = "Geteilt! Tippe auf × bei der Aufnahme, wenn der Drive-Upload fertig ist.";
-          showToast("Geteilt!");
+        .then(async () => {
+          item.shared = true;
+          await dbSaveAudio(item);
+          await renderAudioQueue();
+          await updateFabAudioBadge();
+          if (statusEl) statusEl.textContent = "Geteilt! Die Aufnahme ist jetzt grau markiert und kann bei Bedarf mit × entfernt werden.";
+          showToast("Als geteilt markiert");
         })
         .catch((err) => {
           if (err && err.name === "AbortError") return;
@@ -4894,8 +4920,9 @@
     const badge = document.getElementById("fab-mic-badge");
     if (!badge) return;
     const items = await dbListAudio();
-    if (items.length > 0) {
-      badge.textContent = String(items.length);
+    const pending = items.filter(x => !x.shared).length;
+    if (pending > 0) {
+      badge.textContent = String(pending);
       badge.style.display = "inline-flex";
     } else {
       badge.style.display = "none";
