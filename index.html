@@ -1809,7 +1809,7 @@
       <div style="display:grid; grid-template-columns:1fr; gap:9px;">
         <label class="btn-big" style="cursor:pointer;">
           imkerapp-data.json laden
-          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event, 'merge')" />
         </label>
         <button class="btn-big secondary" onclick="loadNeutralDemoStand()">Beispielstand testen</button>
       </div>
@@ -1892,16 +1892,21 @@
     <div class="panel">
       <div class="panel-title"><span>App-Daten (Google Drive)</span></div>
       <p style="font-size:0.9rem; color:var(--wood-mid); margin:0 0 12px;">
-        Lade nach dem Montags-Sync die aktuelle <code>imkerapp-data.json</code> aus deinem Google-Drive-Ordner <strong>Imkerapp</strong> oder sichere deinen Stand.
+        <strong>Abgleichen (Smart Merge)</strong> führt Sprachnotiz-Daten aus Google Drive verlustfrei mit deinen direkten App-Eingaben zusammen – nichts wird überschrieben.
       </p>
       <div style="display:grid; grid-template-columns:1fr; gap:10px;">
         <label class="btn-big" style="cursor:pointer;">
-          imkerapp-data.json einlesen
-          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+          imkerapp-data.json abgleichen (Smart Merge)
+          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event, 'merge')" />
         </label>
         <button class="btn-big secondary" onclick="exportJSON()">imkerapp-data.json sichern</button>
-        <button class="btn-big secondary" onclick="forceAppUpdate()">App-Update laden (aktuell: v19)</button>
+        <button class="btn-big secondary" onclick="forceAppUpdate()">App-Update laden (aktuell: v20)</button>
+        <label class="btn-big secondary" style="cursor:pointer; min-height:46px; font-size:0.86rem; opacity:0.85;">
+          Backup komplett überschreiben (1:1 ersetzen)
+          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event, 'replace')" />
+        </label>
       </div>
+      <p id="sync-merge-status" style="font-size:0.86rem; color:var(--sage-green); font-weight:800; margin:10px 0 0;"></p>
     </div>
 
     <div class="panel">
@@ -2479,7 +2484,8 @@
     if (!lin.sourceType) lin.sourceType = "bestand";
     if (!Array.isArray(lin.queenHistory)) lin.queenHistory = [];
 
-    return { ...h, hiveType, archived, dadant: d, position: pos, breeding: br, lineage: lin, entries: Array.isArray(h.entries) ? h.entries : [] };
+    const updatedAt = typeof h.updatedAt === "string" ? h.updatedAt : "";
+    return { ...h, hiveType, archived, updatedAt, dadant: d, position: pos, breeding: br, lineage: lin, entries: Array.isArray(h.entries) ? h.entries : [] };
   }
 
   function findFreePlanCell(state, standName, preferredRow = 1, preferredCol = 1, excludeHiveId = null) {
@@ -2653,6 +2659,7 @@
   }
 
   let appState = loadInitialState();
+  let lastSavedHiveSnapshots = new Map();
   let standViewMode = "stand";
   let evalSubView = "overview";
   let treeFilterMode = "active";
@@ -2664,8 +2671,30 @@
   let activeDetailTab = "beute";
   let fileHandle = null;
 
+  function hiveSnapshot(h) {
+    return JSON.stringify({ ...h, updatedAt: "" });
+  }
+
+  function initHiveSnapshots(hives) {
+    lastSavedHiveSnapshots = new Map();
+    (hives || []).forEach(h => lastSavedHiveSnapshots.set(h.id, hiveSnapshot(h)));
+  }
+
+  initHiveSnapshots(appState.hives);
+
   function saveState() {
     ensureStands(appState);
+    const nowIso = new Date().toISOString();
+    (appState.hives || []).forEach(h => {
+      const snap = hiveSnapshot(h);
+      const prev = lastSavedHiveSnapshots.get(h.id);
+      if (prev !== undefined && prev !== snap) {
+        h.updatedAt = nowIso;
+      } else if (prev === undefined && !h.updatedAt) {
+        h.updatedAt = nowIso;
+      }
+      lastSavedHiveSnapshots.set(h.id, snap);
+    });
     appState.standName = appState.activeStand;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
     renderAll();
@@ -5084,21 +5113,226 @@
     a.click();
     showToast("JSON gespeichert");
   }
-  function importJSON(event) {
+  function getHiveFreshness(h) {
+    if (h && h.updatedAt) return h.updatedAt;
+    const latestEntry = (h && Array.isArray(h.entries) && h.entries.length)
+      ? h.entries.map(e => e.date || "").sort().pop()
+      : "";
+    return latestEntry ? `${latestEntry}T00:00:00.000Z` : "";
+  }
+
+  function mergeTwoHives(localH, incH) {
+    const locFresh = getHiveFreshness(localH);
+    const incFresh = getHiveFreshness(incH);
+    const incIsNewer = Boolean(incFresh && (!locFresh || incFresh > locFresh));
+    const base = JSON.parse(JSON.stringify(incIsNewer ? incH : localH));
+    const other = incIsNewer ? localH : incH;
+    base.updatedAt = incIsNewer ? (incH.updatedAt || locFresh) : (localH.updatedAt || incFresh);
+
+    // 1. Stockkarten-Einträge verlustfrei vereinigen (ohne Duplikate)
+    const entryMap = new Map();
+    const normKey = (e) => `${e.date || ""}|${String(e.text || "").trim().toLowerCase()}`;
+    (localH.entries || []).forEach(e => {
+      if (!e || !e.text) return;
+      entryMap.set(normKey(e), { ...e });
+    });
+    let newEntries = 0;
+    (incH.entries || []).forEach(e => {
+      if (!e || !e.text) return;
+      const k = normKey(e);
+      if (!entryMap.has(k)) {
+        entryMap.set(k, { ...e });
+        newEntries++;
+      } else if (e.treatment && !entryMap.get(k).treatment) {
+        entryMap.set(k, { ...entryMap.get(k), treatment: e.treatment });
+      }
+    });
+    base.entries = Array.from(entryMap.values()).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+    // 2. Gutmütigkeits-Verlauf pro Datum zusammenführen
+    const gMap = new Map();
+    const firstLog = incIsNewer ? (localH.breeding.gentlenessLog || []) : (incH.breeding.gentlenessLog || []);
+    const secondLog = incIsNewer ? (incH.breeding.gentlenessLog || []) : (localH.breeding.gentlenessLog || []);
+    firstLog.forEach(x => { if (x && x.date) gMap.set(x.date, x.score); });
+    secondLog.forEach(x => { if (x && x.date) gMap.set(x.date, x.score); });
+    base.breeding.gentlenessLog = Array.from(gMap.entries())
+      .map(([date, score]) => ({ date, score }))
+      .sort((a, b) => b.date.localeCompare(a.date));
+    const gStats = getGentlenessStats(base);
+    base.breeding.gentleness = gStats.rounded;
+    base.temperament = gStats.rounded === 5 ? 1 : (gStats.rounded >= 3 ? 2 : (gStats.rounded === 2 ? 3 : 4));
+
+    // 3. Königinnen-Historie vereinigen
+    const qMap = new Map();
+    [...(localH.lineage.queenHistory || []), ...(incH.lineage.queenHistory || [])].forEach(q => {
+      if (!q) return;
+      qMap.set(`${q.date || ""}|${String(q.queen || "").trim().toLowerCase()}`, { ...q });
+    });
+    base.lineage.queenHistory = Array.from(qMap.values()).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+    // 4. Datierte Dadant-Felder einzeln nach neuerem Datum abgleichen
+    const locD = localH.dadant || {};
+    const incD = incH.dadant || {};
+
+    // Gewicht (neueres Wiegedatum gewinnt)
+    if (typeof incD.weightOneSideKg === "number" && (typeof locD.weightOneSideKg !== "number" || (incD.weightDate || "") > (locD.weightDate || ""))) {
+      base.dadant.weightOneSideKg = incD.weightOneSideKg;
+      base.dadant.weightDate = incD.weightDate || "";
+    } else if (typeof locD.weightOneSideKg === "number" && (typeof incD.weightOneSideKg !== "number" || (locD.weightDate || "") > (incD.weightDate || ""))) {
+      base.dadant.weightOneSideKg = locD.weightOneSideKg;
+      base.dadant.weightDate = locD.weightDate || "";
+    }
+
+    // Varroa-Zählung (neueres Zähldatum gewinnt)
+    const locVDate = (locD.varroaLastCount && locD.varroaLastCount.date) || "";
+    const incVDate = (incD.varroaLastCount && incD.varroaLastCount.date) || "";
+    if (incVDate > locVDate) base.dadant.varroaLastCount = { ...incD.varroaLastCount };
+    else if (locVDate > incVDate) base.dadant.varroaLastCount = { ...locD.varroaLastCount };
+
+    // Schwarmkontrolle (neueres Kontrolldatum gewinnt)
+    const locSDate = locD.lastSwarmCheck || "";
+    const incSDate = incD.lastSwarmCheck || "";
+    if (incSDate > locSDate) {
+      base.dadant.lastSwarmCheck = incSDate;
+      base.dadant.swarmCells = incD.swarmCells || "none";
+    } else if (locSDate > incSDate) {
+      base.dadant.lastSwarmCheck = locSDate;
+      base.dadant.swarmCells = locD.swarmCells || "none";
+    }
+
+    // Windel-Timer: wenn eine Seite ein neueres Einlegedatum hat als das letzte Update der anderen Seite
+    if (incD.windel && incD.windelSince && incD.windelSince > (locD.windelSince || "") && (!locFresh || incD.windelSince >= locFresh.slice(0, 10))) {
+      base.dadant.windel = true;
+      base.dadant.windelSince = incD.windelSince;
+    } else if (locD.windel && locD.windelSince && locD.windelSince > (incD.windelSince || "") && (!incFresh || locD.windelSince >= incFresh.slice(0, 10))) {
+      base.dadant.windel = true;
+      base.dadant.windelSince = locD.windelSince;
+    }
+
+    return { hive: normalizeHive(base, 0), incIsNewer, newEntries };
+  }
+
+  function mergeStates(localState, incomingRaw) {
+    const incoming = ensureStands({
+      ...incomingRaw,
+      hives: (incomingRaw.hives || []).map(normalizeHive),
+      tasks: Array.isArray(incomingRaw.tasks) ? incomingRaw.tasks : []
+    });
+
+    // Stände & Böcke vereinigen (lokale Böcke behalten, neue ergänzen)
+    const stands = Array.from(new Set([...(localState.stands || []), ...(incoming.stands || [])]));
+    const standConfigs = JSON.parse(JSON.stringify(localState.standConfigs || {}));
+    stands.forEach(st => {
+      const locBenches = (standConfigs[st] && Array.isArray(standConfigs[st].benches)) ? standConfigs[st].benches : [];
+      const incBenches = (incoming.standConfigs && incoming.standConfigs[st] && Array.isArray(incoming.standConfigs[st].benches)) ? incoming.standConfigs[st].benches : [];
+      const seen = new Set(locBenches.map(b => b.id));
+      const mergedBenches = locBenches.slice();
+      incBenches.forEach(b => { if (!seen.has(b.id)) { mergedBenches.push({ ...b }); seen.add(b.id); } });
+      if (mergedBenches.length) standConfigs[st] = { benches: mergedBenches };
+    });
+
+    // Völker abgleichen
+    const localById = new Map((localState.hives || []).map(h => [h.id, h]));
+    const incById = new Map((incoming.hives || []).map(h => [h.id, h]));
+    const mergedHives = [];
+    const stats = { newHives: 0, updatedHives: 0, newEntries: 0, newTasks: 0 };
+
+    (localState.hives || []).forEach(locH => {
+      if (incById.has(locH.id)) {
+        const res = mergeTwoHives(locH, incById.get(locH.id));
+        mergedHives.push(res.hive);
+        if (res.incIsNewer || res.newEntries > 0) stats.updatedHives++;
+        stats.newEntries += res.newEntries;
+      } else {
+        // Lokal angelegtes Volk bleibt vollständig erhalten!
+        mergedHives.push(JSON.parse(JSON.stringify(locH)));
+      }
+    });
+
+    (incoming.hives || []).forEach(incH => {
+      if (!localById.has(incH.id)) {
+        mergedHives.push(JSON.parse(JSON.stringify(incH)));
+        stats.newHives++;
+      }
+    });
+
+    // Aufgaben vereinigen (erledigt gewinnt, neue von beiden Seiten bleiben erhalten)
+    const taskMap = new Map();
+    const taskKey = (t) => String(t.text || "").trim().toLowerCase();
+    (localState.tasks || []).forEach(t => { if (t && t.text) taskMap.set(taskKey(t), { ...t }); });
+    (incoming.tasks || []).forEach(t => {
+      if (!t || !t.text) return;
+      const k = taskKey(t);
+      if (!taskMap.has(k)) {
+        taskMap.set(k, { ...t });
+        if (!t.done) stats.newTasks++;
+      } else if (t.done) {
+        taskMap.get(k).done = true;
+      }
+    });
+
+    const mergedState = ensureStands({
+      ...localState,
+      stands,
+      standConfigs,
+      activeStand: localState.activeStand || incoming.activeStand || stands[0],
+      hives: mergedHives,
+      tasks: Array.from(taskMap.values())
+    });
+    return { mergedState, stats };
+  }
+
+  function importJSON(event, mode = "merge") {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result));
-        if (parsed && Array.isArray(parsed.hives)) {
+        if (!parsed || !Array.isArray(parsed.hives)) {
+          showToast("Ungültige JSON-Datei");
+          return;
+        }
+        const statusEl = document.getElementById("sync-merge-status");
+        if (mode === "replace" && appState.hives.length > 0) {
+          if (!window.confirm("Achtung: Alle lokalen Änderungen auf diesem Handy werden komplett durch die Datei ersetzt. Fortfahren?")) {
+            return;
+          }
           parsed.hives = parsed.hives.map(normalizeHive);
           if (!Array.isArray(parsed.tasks)) parsed.tasks = [];
           appState = ensureStands(parsed);
+          initHiveSnapshots(appState.hives);
           saveState();
           writeBackIfConnected();
-          showToast(`${parsed.hives.length} Völker geladen`);
-        } else showToast("Ungültige JSON-Datei");
+          if (statusEl) statusEl.textContent = `Backup 1:1 geladen (${appState.hives.length} Völker).`;
+          showToast(`${appState.hives.length} Völker ersetzt`);
+          return;
+        }
+        // Smart Merge (oder Erstimport bei leerer App)
+        if (appState.hives.length === 0) {
+          parsed.hives = parsed.hives.map(normalizeHive);
+          if (!Array.isArray(parsed.tasks)) parsed.tasks = [];
+          appState = ensureStands(parsed);
+          initHiveSnapshots(appState.hives);
+          saveState();
+          writeBackIfConnected();
+          if (statusEl) statusEl.textContent = `Erstimport erfolgreich: ${appState.hives.length} Völker geladen.`;
+          showToast(`${appState.hives.length} Völker geladen`);
+          return;
+        }
+        const { mergedState, stats } = mergeStates(appState, parsed);
+        appState = mergedState;
+        initHiveSnapshots(appState.hives);
+        saveState();
+        writeBackIfConnected();
+        const parts = [];
+        if (stats.newHives) parts.push(`${stats.newHives} neue Völker`);
+        if (stats.newEntries) parts.push(`${stats.newEntries} neue Einträge`);
+        if (stats.newTasks) parts.push(`${stats.newTasks} neue Aufgaben`);
+        if (!parts.length && stats.updatedHives) parts.push(`${stats.updatedHives} Völker aktualisiert`);
+        const summary = parts.length ? `Abgeglichen: ${parts.join(", ")} · Lokale Eingaben erhalten` : "Alles bereits auf aktuellem Stand · Lokale Eingaben erhalten";
+        if (statusEl) statusEl.textContent = summary;
+        showToast(parts.length ? `Abgeglichen (${parts.join(", ")})` : "Alles aktuell (nichts überschrieben)");
       } catch (e) { showToast("Fehler beim Lesen"); }
     };
     reader.readAsText(file);
@@ -5164,6 +5398,7 @@
   function loadNeutralDemoStand() {
     appState.hives = DEMO_HIVES.map(normalizeHive);
     appState.tasks = [{ id: 1, text: "Eigene imkerapp-data.json unter Sync laden", done: false }];
+    initHiveSnapshots(appState.hives);
     saveState();
     showToast("Beispielstand geladen");
   }
