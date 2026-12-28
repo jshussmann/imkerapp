@@ -4551,6 +4551,71 @@
   let audioRecTimer = null;
   let audioMemoryFallback = [];
   let audioObjectUrls = [];
+  let audioQueueCache = [];
+
+  async function blobToMonoWav(blob) {
+    const arrBuf = await blob.arrayBuffer();
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) throw new Error("no-audiocontext");
+    const ctx = new AudioCtx();
+    let decoded;
+    try {
+      decoded = await ctx.decodeAudioData(arrBuf.slice(0));
+    } finally {
+      if (ctx.close) ctx.close().catch(() => {});
+    }
+    const targetRate = 16000;
+    const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    let samples;
+    let sampleRate;
+    if (OfflineCtx) {
+      const frameCount = Math.max(1, Math.ceil(decoded.duration * targetRate));
+      const offline = new OfflineCtx(1, frameCount, targetRate);
+      const src = offline.createBufferSource();
+      src.buffer = decoded;
+      src.connect(offline.destination);
+      src.start(0);
+      const rendered = await offline.startRendering();
+      samples = rendered.getChannelData(0);
+      sampleRate = targetRate;
+    } else {
+      samples = decoded.getChannelData(0);
+      sampleRate = decoded.sampleRate;
+    }
+    const numSamples = samples.length;
+    const buffer = new ArrayBuffer(44 + numSamples * 2);
+    const view = new DataView(buffer);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + numSamples * 2, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, numSamples * 2, true);
+    let offset = 44;
+    for (let i = 0; i < numSamples; i++) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      offset += 2;
+    }
+    return new Blob([buffer], { type: "audio/wav" });
+  }
+
+  function canShareAudioFile(blob, name, mime) {
+    try {
+      const f = new File([blob], name, { type: mime });
+      return Boolean(navigator.canShare && navigator.canShare({ files: [f] }));
+    } catch (e) {
+      return false;
+    }
+  }
 
   function openAudioDB() {
     return new Promise((resolve, reject) => {
@@ -4676,29 +4741,52 @@
         clearInterval(audioRecTimer);
         if (audioStream) { audioStream.getTracks().forEach(t => t.stop()); audioStream = null; }
         const durationSec = Math.max(1, Math.round((Date.now() - audioRecStartMs) / 1000));
-        const blob = new Blob(audioChunks, { type: usedMime });
+        const rawBlob = new Blob(audioChunks, { type: usedMime });
         audioChunks = [];
         updateRecButtonUI(false, 0);
-        if (blob.size < 200) {
+        if (rawBlob.size < 200) {
           statusEl.textContent = "Aufnahme zu kurz – bitte erneut versuchen.";
           return;
         }
+        statusEl.textContent = "Bereite Datei für Google Drive vor...";
         const now = new Date();
         const pad = (n) => String(n).padStart(2, "0");
         const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+
+        let finalBlob = rawBlob;
+        let finalMime = usedMime.split(";")[0].trim() || "audio/webm";
+        let finalExt = usedExt;
+
+        // Chrome Android erlaubt im Teilen-Menü kein .webm (und keine ";codecs=...").
+        // Wenn das Format nicht direkt teilbar ist, in universelles 16-kHz-WAV umwandeln!
+        const directOk = finalMime === "audio/mp4" && canShareAudioFile(rawBlob, `Bienenstand_${stamp}.m4a`, "audio/mp4");
+        if (directOk) {
+          finalBlob = new Blob([rawBlob], { type: "audio/mp4" });
+          finalMime = "audio/mp4";
+          finalExt = "m4a";
+        } else {
+          try {
+            finalBlob = await blobToMonoWav(rawBlob);
+            finalMime = "audio/wav";
+            finalExt = "wav";
+          } catch (convErr) {
+            finalBlob = new Blob([rawBlob], { type: finalMime });
+          }
+        }
+
         const item = {
           id: Date.now(),
-          name: `Bienenstand_${stamp}.${usedExt}`,
-          mime: usedMime,
+          name: `Bienenstand_${stamp}.${finalExt}`,
+          mime: finalMime,
           durationSec,
           createdAt: now.toISOString(),
-          blob
+          blob: finalBlob
         };
         await dbSaveAudio(item);
-        statusEl.textContent = "Gespeichert! Jetzt unten an Google Drive teilen (oder später im WLAN).";
+        statusEl.textContent = "Fertig! Tippe unten auf „An Drive teilen“ und wähle Google Drive.";
         await renderAudioQueue();
         await updateFabAudioBadge();
-        showToast("Aufnahme offline gespeichert");
+        showToast("Aufnahme bereit für Drive");
       };
 
       audioRecStartMs = Date.now();
@@ -4736,6 +4824,18 @@
     audioObjectUrls.forEach(u => URL.revokeObjectURL(u));
     audioObjectUrls = [];
     const items = await dbListAudio();
+    // Ältere .webm-Aufnahmen automatisch in Android-teilbares .wav umwandeln
+    for (const item of items) {
+      if (item && item.name && item.name.endsWith(".webm") && item.blob) {
+        try {
+          item.blob = await blobToMonoWav(item.blob);
+          item.mime = "audio/wav";
+          item.name = item.name.replace(/\.webm$/i, ".wav");
+          await dbSaveAudio(item);
+        } catch (e) {}
+      }
+    }
+    audioQueueCache = items;
     if (!items.length) {
       container.innerHTML = "";
       return;
@@ -4763,26 +4863,25 @@
       }).join("");
   }
 
-  async function shareAudioItem(id) {
-    const items = await dbListAudio();
-    const item = items.find(x => x.id === id);
-    if (!item) return;
-    try {
-      const file = new File([item.blob], item.name, { type: item.mime || "audio/webm" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: item.name,
-          text: "Imkerapp Sprachnotiz (Ordner: Imkerapp/Sprachnotizen)"
+  function shareAudioItem(id) {
+    // Synchron aus dem Cache lesen, damit Android die Nutzer-Geste für navigator.share akzeptiert!
+    const item = audioQueueCache.find(x => x.id === id);
+    if (!item) { showToast("Aufnahme nicht gefunden"); return; }
+    const cleanType = (item.mime || "audio/wav").split(";")[0].trim();
+    const file = new File([item.blob], item.name, { type: cleanType });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      // Nur files + title (kein text!), damit Android Google Drive im Teilen-Menü anzeigt
+      navigator.share({ files: [file], title: item.name })
+        .then(() => showToast("Geteilt! Tippe auf × wenn der Upload fertig ist"))
+        .catch((err) => {
+          if (err && err.name === "AbortError") return;
+          downloadAudioItem(id);
+          showToast("Teilen nicht möglich – in Downloads gespeichert");
         });
-        showToast("Geteilt! Tippe auf × wenn der Upload fertig ist");
-        return;
-      }
-    } catch (err) {
-      if (err && err.name === "AbortError") return;
+      return;
     }
     downloadAudioItem(id);
-    showToast("Als Datei gespeichert – lade sie in Drive hoch");
+    showToast("In Downloads gespeichert – in Google Drive hochladen");
   }
 
   async function downloadAudioItem(id) {
