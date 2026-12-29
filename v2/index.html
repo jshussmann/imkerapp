@@ -1,0 +1,3099 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#241910" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Imkerapp 2" />
+  <title>Imkerapp 2.0 – Dadant US</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #F5F4F0;
+      --surface: #FFFFFF;
+      --surface-soft: #F8F7F4;
+      --surface-tint: #ECEAE3;
+      --ink: #1A1714;
+      --ink-mid: #4A433B;
+      --ink-muted: #70675D;
+      --line: #E2DDD3;
+      --line-strong: #C9C1B3;
+      --honey: #D97706;
+      --honey-dark: #9A5206;
+      --honey-soft: #FEF3C7;
+      --green: #15803D;
+      --green-soft: #DCFCE7;
+      --orange: #C2410C;
+      --orange-soft: #FFEDD5;
+      --red: #DC2626;
+      --red-soft: #FEE2E2;
+      --blue: #1D6FA5;
+      --blue-soft: #E0F2FE;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 2px 12px rgba(26, 23, 20, 0.06);
+      --nav-h: 74px;
+      --zarge-br-1: #E6C896;
+      --zarge-br-2: #D3A96B;
+      --zarge-hr-1: #F7E2BB;
+      --zarge-hr-2: #E5C182;
+      --zarge-edge: #7A542D;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: calc(var(--nav-h) + 116px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==================== TOP BAR ==================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #241910;
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--honey);
+      padding: 10px 14px;
+    }
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 40px; height: 40px;
+      border-radius: 11px;
+      background: #382515;
+      border: 1.5px solid var(--honey);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title { display: flex; align-items: center; gap: 6px; }
+    .brand h1 { margin: 0; font-size: 1.12rem; font-weight: 900; letter-spacing: -0.2px; }
+    .v2-tag {
+      font-size: 0.68rem; font-weight: 900;
+      background: var(--honey); color: #1A1714;
+      padding: 2px 6px; border-radius: 6px;
+    }
+    .season-pill-btn {
+      margin-top: 2px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #F3E8D8;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .header-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .weather-chip {
+      min-height: 42px;
+      padding: 0 11px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-icon-head {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .btn-icon-head.active { background: #FFCC00; color: #000000; border-color: #000000; }
+
+    /* ==================== LAYOUT & CARDS ==================== */
+    main { max-width: 980px; margin: 0 auto; padding: 14px 14px 20px; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 11px;
+    }
+    .card-head h2 {
+      margin: 0; font-size: 1.02rem; font-weight: 900;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+
+    /* ==================== STAND SWITCHER ==================== */
+    .stand-switcher {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .stand-switcher::-webkit-scrollbar { display: none; }
+    .stand-pill {
+      background: var(--surface);
+      border: 1.5px solid var(--line-strong);
+      color: var(--ink-mid);
+      border-radius: 999px;
+      padding: 9px 15px;
+      min-height: 46px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .stand-pill.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .stand-pill-cnt {
+      background: var(--surface-tint); color: var(--ink);
+      padding: 1px 7px; border-radius: 999px; font-size: 0.78rem;
+    }
+    .stand-pill.active .stand-pill-cnt { background: var(--honey); color: #1A1714; }
+    .stand-pill.add { border-style: dashed; background: transparent; }
+
+    /* ==================== HERO: STAND-RUNDGANG CTA ==================== */
+    .rundgang-hero {
+      width: 100%;
+      min-height: 60px;
+      border-radius: var(--radius);
+      border: none;
+      background: linear-gradient(135deg, #241910 0%, #3E2A19 100%);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(36, 25, 16, 0.18);
+      text-align: left;
+    }
+    .rundgang-hero-left { display: flex; align-items: center; gap: 12px; }
+    .rundgang-play {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      background: var(--honey);
+      color: #1A1714;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .rundgang-hero strong { display: block; font-size: 1rem; font-weight: 900; }
+    .rundgang-hero span { display: block; font-size: 0.8rem; color: #E2D5C3; font-weight: 600; margin-top: 2px; }
+
+    /* ==================== ALS NÄCHSTES ==================== */
+    .next-list { display: flex; flex-direction: column; gap: 8px; }
+    .next-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 54px; padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .next-row.sev-high { background: var(--red-soft); border-color: #FCA5A5; border-left: 5px solid var(--red); }
+    .next-row.sev-warn { background: var(--orange-soft); border-color: #FDBA74; border-left: 5px solid var(--orange); }
+    .next-row.sev-ok { background: var(--green-soft); border-color: #86EFAC; cursor: default; }
+    .next-row-main { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .next-row-sub { display: block; font-size: 0.82rem; color: var(--ink-mid); font-weight: 600; margin-top: 2px; }
+    .big-check { width: 25px; height: 25px; accent-color: var(--green); cursor: pointer; flex-shrink: 0; }
+
+    /* ==================== ARCHITECTURAL DADANT BENCH VIEW ==================== */
+    .toolbar-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stage {
+      background: linear-gradient(180deg, #F8F7F3 0%, #EEF1E9 100%);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 13px 10px 16px;
+      margin-bottom: 14px;
+    }
+    .stage-hint {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.78rem; font-weight: 800; color: var(--ink-muted);
+      margin-bottom: 12px; padding: 0 2px;
+    }
+    .benches-wrap { display: flex; flex-direction: column; gap: 18px; }
+    .bench-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-bottom: 7px; padding: 0 2px;
+      font-size: 0.88rem; font-weight: 900; color: var(--ink);
+    }
+    .bench-head-right { display: flex; align-items: center; gap: 5px; }
+    .cap-pill {
+      font-size: 0.74rem; font-weight: 800;
+      background: var(--surface); border: 1px solid var(--line);
+      color: var(--ink-muted); padding: 2px 8px; border-radius: 999px;
+    }
+    .btn-mini {
+      min-width: 34px; min-height: 34px; border-radius: 8px;
+      border: 1.5px solid var(--line-strong); background: var(--surface);
+      color: var(--ink); font-size: 0.85rem; font-weight: 900; cursor: pointer; padding: 0 6px;
+    }
+    .btn-mini.del { color: var(--red); border-color: #FCA5A5; background: var(--red-soft); }
+    .btn-mini:disabled { opacity: 0.3; cursor: default; }
+
+    .bench-slots { display: grid; gap: 8px; align-items: end; }
+    .bench-cols-1 { grid-template-columns: minmax(0, 200px); justify-content: center; }
+    .bench-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .bench-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .bench-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+
+    .bench-beam {
+      height: 11px; border-radius: 4px; margin-top: 2px;
+      background: linear-gradient(180deg, #6F5136 0%, #4E3722 100%);
+      border: 1px solid #352414;
+    }
+    .bench-legs { display: flex; justify-content: space-between; padding: 0 20px; }
+    .bench-leg { width: 10px; height: 12px; background: #4E3722; border-radius: 0 0 3px 3px; }
+    .bench-stones { display: flex; justify-content: center; gap: 56px; margin-top: 2px; }
+    .bench-stone { width: 32px; height: 14px; background: #8B9196; border: 1px solid #4D5358; border-radius: 3px; }
+
+    /* Calm Hive Tile */
+    .hive-tile {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 7px 6px;
+      display: flex; flex-direction: column; align-items: center;
+      cursor: pointer; min-width: 0;
+      transition: transform 0.1s ease;
+    }
+    .hive-tile:active { transform: scale(0.98); }
+    .hive-tile.attn-high { border: 2px solid var(--red); background: #FFF5F5; }
+    .hive-tile.attn-warn { border: 2px solid var(--orange); background: #FFF8F1; }
+    .hive-tile.selected-move { border: 2px solid var(--honey); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.35); }
+
+    .empty-slot {
+      min-height: 134px; border: 1.5px dashed var(--line-strong); border-radius: 14px;
+      background: rgba(255, 255, 255, 0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      color: var(--ink-muted); font-size: 0.78rem; font-weight: 800; cursor: pointer;
+    }
+    .empty-slot.can-drop { border-color: var(--honey); background: var(--honey-soft); color: var(--ink); }
+
+    .tile-meta {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      margin-bottom: 6px;
+    }
+    .seat-badge {
+      font-size: 0.7rem; font-weight: 900; color: var(--ink-muted);
+      background: var(--surface-tint); padding: 1px 5px; border-radius: 5px;
+    }
+    .hr-chip {
+      font-size: 0.74rem; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+      background: var(--honey); color: #1A1714;
+    }
+    .hr-chip.zero { background: var(--surface-tint); color: var(--ink-mid); }
+    .hr-chip.ableger { background: var(--green-soft); color: var(--green); }
+
+    .dadant-stack { width: 100%; max-width: 152px; display: flex; flex-direction: column; align-items: center; }
+    .dadant-stack.is-ableger { width: 56%; min-width: 54px; max-width: 82px; }
+    .dd-lid {
+      width: 100%; height: 27px;
+      background: linear-gradient(180deg, #98A1A8 0%, #656E75 100%);
+      border: 1.5px solid #3D444A; border-radius: 5px 5px 2px 2px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6px; color: #FFFFFF;
+    }
+    .dd-lid-name {
+      font-size: 0.82rem; font-weight: 900;
+      display: flex; align-items: center; gap: 5px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+      min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .q-dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+      border: 1.5px solid rgba(0, 0, 0, 0.5); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
+    }
+    .dot-white { background: #FFFFFF; }
+    .dot-yellow { background: #FACC15; }
+    .dot-red { background: #EF4444; }
+    .dot-green { background: #22C55E; }
+    .dot-blue { background: #3B82F6; }
+    .dot-pink { background: #EC4899; }
+
+    .st-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #FFFFFF; flex-shrink: 0; }
+    .st-dot.stark { background: #22C55E; }
+    .st-dot.beobachten { background: #F97316; }
+    .st-dot.kritisch { background: #EF4444; }
+
+    .dd-feeder {
+      width: 94%; height: 20px; background: var(--blue-soft); border: 1.5px solid #60A5FA; border-top: none;
+      font-size: 0.66rem; font-weight: 800; color: var(--blue);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .dd-hr {
+      width: 94%; height: 32px;
+      background: linear-gradient(180deg, var(--zarge-hr-1), var(--zarge-hr-2));
+      border: 1.5px solid var(--zarge-edge); border-top: none;
+      padding: 3px 6px 4px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .dd-hr-row { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 900; }
+    .dd-hr-bar { width: 100%; height: 6px; background: rgba(26, 23, 20, 0.16); border-radius: 999px; overflow: hidden; }
+    .dd-hr-fill { height: 100%; border-radius: 999px; }
+    .fill-ausbau { background: #EAB308; }
+    .fill-eingetragen { background: #D97706; }
+    .fill-verdeckelt { background: #9A5206; }
+    .dd-asg { width: 96%; height: 5px; background: repeating-linear-gradient(90deg, #525B62 0 3px, #E5E7EB 3px 6px); border: 1px solid #3D444A; border-top: none; }
+    .dd-escape { width: 96%; height: 7px; background: repeating-linear-gradient(90deg, #15803D 0 7px, #BBF7D0 7px 11px); border: 1px solid #14532D; border-top: none; }
+    .dd-br {
+      width: 94%; height: 72px;
+      background: linear-gradient(180deg, var(--zarge-br-1), var(--zarge-br-2));
+      border: 1.5px solid var(--zarge-edge); border-top: none;
+      padding: 5px 7px 6px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .dd-br-head { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 900; }
+    .dd-frames { display: flex; gap: 2px; height: 20px; background: rgba(26, 23, 20, 0.14); padding: 2px; border-radius: 4px; }
+    .dd-frame { flex: 1; border-radius: 1.5px; background: rgba(255, 255, 255, 0.4); }
+    .dd-frame.brood { background: linear-gradient(180deg, #F59E0B, #B45309); }
+    .dd-schied { width: 3.5px; background: #1A1714; border-radius: 2px; flex-shrink: 0; }
+    .dd-floor {
+      width: 97%; height: 20px; background: #6E4F32; border: 1.5px solid #442E1B; border-top: none;
+      border-radius: 0 0 5px 5px; padding: 0 6px; display: flex; align-items: center;
+    }
+    .dd-windel {
+      width: 100%; height: 11px; border-radius: 3px; font-size: 0.6rem; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .dd-windel.in { background: #FFFFFF; color: #1A1714; }
+    .dd-windel.out { background: #362413; color: #E5D7C3; }
+
+    .tile-pill-foot {
+      width: 100%; margin-top: 5px; padding: 2px 5px; border-radius: 7px;
+      font-size: 0.68rem; font-weight: 900; text-align: center;
+    }
+    .tile-pill-foot.ok { background: var(--green-soft); color: var(--green); }
+    .tile-pill-foot.warn { background: var(--orange-soft); color: var(--orange); }
+    .tile-pill-foot.high { background: var(--red-soft); color: var(--red); }
+
+    .bench-cols-4 .hive-tile { padding: 5px 3px; }
+    .bench-cols-4 .dd-lid { height: 22px; padding: 0 3px; }
+    .bench-cols-4 .dd-lid-name { font-size: 0.66rem; }
+    .bench-cols-4 .dd-br { height: 60px; padding: 4px; }
+    .bench-cols-4 .dd-br-head { font-size: 0.66rem; }
+    .bench-cols-4 .hr-chip, .bench-cols-4 .seat-badge { font-size: 0.62rem; padding: 1px 4px; }
+    .bench-cols-4 .dadant-stack.is-ableger { width: 80%; min-width: 46px; }
+
+    /* ==================== BUTTONS, STEPPERS, TOGGLES ==================== */
+    .btn {
+      width: 100%; min-height: 52px; padding: 12px 15px; border-radius: 14px; border: none;
+      font-size: 0.96rem; font-weight: 800; cursor: pointer;
+      background: var(--honey); color: #1A1714;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn.secondary { background: var(--surface-tint); color: var(--ink); border: 1px solid var(--line-strong); }
+    .btn.dark { background: var(--ink); color: #FFFFFF; }
+    .btn.danger { background: var(--red-soft); color: var(--red); border: 1.5px solid #FCA5A5; }
+    .btn:disabled { opacity: 0.35; cursor: default; }
+
+    .btn-tool {
+      min-height: 44px; padding: 0 13px; border-radius: 12px;
+      border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink);
+      font-size: 0.86rem; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-tool.active { background: var(--honey); border-color: var(--honey-dark); color: #1A1714; }
+
+    .segmented {
+      display: inline-flex; background: var(--surface-tint); border: 1px solid var(--line);
+      border-radius: 13px; padding: 4px; gap: 4px; width: 100%;
+    }
+    .seg-btn {
+      flex: 1; min-height: 44px; border: none; background: transparent;
+      border-radius: 9px; font-size: 0.88rem; font-weight: 800; color: var(--ink-mid); cursor: pointer;
+    }
+    .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 5px rgba(0, 0, 0, 0.1); }
+
+    .ctrl-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 12px 13px;
+      margin-bottom: 11px;
+    }
+    .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .ctrl-title { font-size: 0.95rem; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+    .ctrl-sub { font-size: 0.8rem; color: var(--ink-muted); font-weight: 600; margin-top: 2px; }
+    .ic-chip {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--honey-soft); color: var(--honey-dark);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .step-group { display: flex; align-items: center; gap: 7px; }
+    .btn-step {
+      min-width: 50px; min-height: 48px; border-radius: 12px;
+      border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink);
+      font-size: 1.3rem; font-weight: 900; cursor: pointer;
+    }
+    .btn-step.gold { background: var(--honey); border-color: var(--honey-dark); color: #1A1714; }
+    .btn-step:disabled { opacity: 0.3; cursor: default; }
+    .step-val { min-width: 44px; text-align: center; font-size: 1.12rem; font-weight: 900; }
+
+    .toggle-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 11px; }
+    .toggle-tile {
+      min-height: 52px; border-radius: 13px; border: 1.5px solid var(--line-strong);
+      background: var(--surface); color: var(--ink); padding: 9px 11px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.88rem; font-weight: 800; cursor: pointer;
+    }
+    .toggle-tile.on { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+
+    .choice-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .choice-btn {
+      min-height: 48px; border-radius: 12px; border: 1.5px solid var(--line-strong);
+      background: var(--surface); color: var(--ink-mid);
+      font-size: 0.85rem; font-weight: 800; cursor: pointer; padding: 6px;
+    }
+    .choice-btn.ok { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+    .choice-btn.warn { background: var(--orange-soft); border-color: var(--orange); color: var(--orange); }
+    .choice-btn.high { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+
+    .dots-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+    .dot-btn {
+      min-height: 48px; border-radius: 12px; border: 1.5px solid var(--line-strong);
+      background: var(--surface); color: var(--ink-muted);
+      font-size: 0.95rem; font-weight: 900; cursor: pointer;
+    }
+    .dot-btn.on.green { background: var(--green); border-color: var(--green); color: #FFFFFF; }
+    .dot-btn.on.gold { background: var(--honey); border-color: var(--honey-dark); color: #1A1714; }
+    .dot-btn.on.blue { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
+    .dot-btn.on.red { background: var(--red); border-color: var(--red); color: #FFFFFF; }
+
+    .dots-5 { display: inline-flex; gap: 4px; align-items: center; }
+    .dot-pip { width: 10px; height: 10px; border-radius: 50%; background: #DFD8CB; }
+    .dot-pip.on.green { background: var(--green); }
+    .dot-pip.on.gold { background: var(--honey); }
+    .dot-pip.on.blue { background: var(--blue); }
+    .dot-pip.on.red { background: var(--red); }
+
+    /* ==================== SPARKLINES & PROGRESS ==================== */
+    .spark-wrap {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 8px 10px;
+      margin-top: 9px;
+    }
+    .spark-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.76rem; font-weight: 800; color: var(--ink-muted); margin-bottom: 4px;
+    }
+    .feed-bar-track {
+      width: 100%; height: 10px; background: var(--surface-tint);
+      border-radius: 999px; overflow: hidden; margin-top: 7px;
+    }
+    .feed-bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+
+    /* ==================== VARROA BOX ==================== */
+    .varroa-box {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 100%);
+      border: 1.5px solid #7DD3FC;
+      border-radius: 15px;
+      padding: 13px;
+      margin-bottom: 11px;
+    }
+    .varroa-banner {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 12px; border-radius: 11px; margin: 9px 0; font-weight: 900; font-size: 0.94rem;
+    }
+    .varroa-banner.ok { background: var(--green-soft); color: var(--green); }
+    .varroa-banner.warn { background: var(--orange-soft); color: var(--orange); }
+    .varroa-banner.high { background: var(--red-soft); color: var(--red); }
+
+    /* ==================== STAND-RUNDGANG FULLSCREEN OVERLAY ==================== */
+    .rundgang-overlay {
+      position: fixed; inset: 0; z-index: 70;
+      background: var(--bg);
+      display: none; flex-direction: column;
+    }
+    .rundgang-overlay.open { display: flex; }
+    .rg-top {
+      background: #241910; color: #FFFFFF;
+      padding: 11px 14px; border-bottom: 3px solid var(--honey);
+    }
+    .rg-top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .rg-progress-track {
+      width: 100%; height: 5px; background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px; margin-top: 9px; overflow: hidden;
+    }
+    .rg-progress-fill { height: 100%; background: var(--honey); border-radius: 999px; transition: width 0.2s ease; }
+    .rg-body {
+      flex: 1; overflow-y: auto; padding: 14px 14px 20px;
+      max-width: 680px; width: 100%; margin: 0 auto;
+    }
+    .rg-hive-banner {
+      background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .rg-bottom {
+      background: var(--surface);
+      border-top: 1.5px solid var(--line);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      display: grid; grid-template-columns: 60px 1fr 60px; gap: 8px;
+      max-width: 680px; width: 100%; margin: 0 auto;
+    }
+    .rg-nav-btn {
+      min-height: 58px; border-radius: 15px; border: 1.5px solid var(--line-strong);
+      background: var(--surface-soft); color: var(--ink);
+      font-size: 1.7rem; font-weight: 900; cursor: pointer;
+    }
+    .rg-nav-btn:disabled { opacity: 0.28; cursor: default; }
+    .rg-mic-bar {
+      min-height: 58px; border-radius: 15px; border: none;
+      background: linear-gradient(135deg, var(--honey), var(--honey-dark));
+      color: #FFFFFF; font-size: 0.96rem; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .rg-mic-bar.recording { background: linear-gradient(135deg, #DC2626, #991B1B); }
+
+    /* ==================== COLLAPSIBLE & BADGES ==================== */
+    .collapsible {
+      background: var(--surface-soft); border: 1px solid var(--line);
+      border-radius: 14px; margin-bottom: 11px; overflow: hidden;
+    }
+    .collapsible summary {
+      list-style: none; cursor: pointer; padding: 12px 13px; min-height: 50px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.92rem; font-weight: 900;
+    }
+    .collapsible summary::-webkit-details-marker { display: none; }
+    .collapsible-body { padding: 4px 13px 13px; border-top: 1px solid var(--line); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.78rem; font-weight: 900; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    }
+    .badge.top { background: var(--honey); color: #1A1714; }
+    .badge.ok { background: var(--green-soft); color: var(--green); }
+    .badge.warn { background: var(--orange-soft); color: var(--orange); }
+    .badge.no { background: var(--red-soft); color: var(--red); }
+    .badge.blue { background: var(--blue-soft); color: var(--blue); }
+
+    /* ==================== EVALUATION & TREE ==================== */
+    .breed-card {
+      background: var(--surface-soft); border: 1px solid var(--line);
+      border-radius: 15px; padding: 12px 13px; margin-bottom: 10px; cursor: pointer;
+    }
+    .breed-card.is-top { background: linear-gradient(180deg, #FFFFFF, #FEF7E4); border: 2px solid var(--honey); }
+    .breed-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 9px; }
+    .trait-box {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 11px;
+      padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 5px;
+    }
+    .mini-dots { display: inline-flex; align-items: center; gap: 3px; }
+    .mini-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .mini-dot.green { background: var(--green); }
+    .mini-dot.gold { background: var(--honey); }
+    .mini-dot.red { background: var(--red); }
+
+    /* Horizontal Genealogy Tree */
+    .htree-scroll { overflow-x: auto; padding: 6px 2px 12px; }
+    .htree-roots { display: flex; flex-direction: column; gap: 16px; min-width: max-content; }
+    .htree-branch { display: flex; align-items: center; }
+    .htree-node {
+      width: 184px; flex-shrink: 0; background: var(--surface-soft);
+      border: 1.5px solid var(--line-strong); border-radius: 14px;
+      padding: 10px; cursor: pointer; position: relative;
+    }
+    .htree-node.is-root { border-color: var(--honey); background: #FFFBF0; }
+    .htree-node.is-bought { border-color: #60A5FA; background: #F0F9FF; }
+    .htree-node.is-archived { width: 146px; border-style: dashed; opacity: 0.75; }
+    .htree-node.has-kids::after {
+      content: ""; position: absolute; right: -16px; top: 50%; width: 16px; height: 2px; background: var(--line-strong);
+    }
+    .htree-children { display: flex; flex-direction: column; gap: 9px; margin-left: 16px; }
+    .htree-child { position: relative; padding-left: 16px; display: flex; align-items: center; }
+    .htree-child::before { content: ""; position: absolute; left: 0; top: 50%; width: 16px; height: 2px; background: var(--line-strong); }
+    .htree-child::after { content: ""; position: absolute; left: 0; top: -5px; bottom: -5px; width: 2px; background: var(--line-strong); }
+    .htree-child:first-child::after { top: 50%; }
+    .htree-child:last-child::after { bottom: 50%; }
+    .htree-child:only-child::after { display: none; }
+
+    /* ==================== MODALS, NAV, FAB, TOAST ==================== */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-h);
+      background: var(--surface); border-top: 1.5px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 45;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--ink-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--honey-dark); }
+    .nav-btn svg { width: 24px; height: 24px; }
+
+    .fab-mic {
+      position: fixed; right: 16px; bottom: calc(var(--nav-h) + 14px);
+      width: 64px; height: 64px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--honey), var(--honey-dark));
+      color: #FFFFFF; border: 3.5px solid #FFFFFF;
+      box-shadow: 0 6px 18px rgba(154, 82, 6, 0.42);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 46;
+    }
+    .fab-badge {
+      position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px;
+      border-radius: 999px; background: var(--red); color: #FFFFFF; border: 2px solid #FFFFFF;
+      font-size: 0.74rem; font-weight: 900; display: none; align-items: center; justify-content: center;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(20, 14, 8, 0.58);
+      display: none; align-items: flex-end; justify-content: center; z-index: 60;
+    }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface); width: 100%; max-width: 580px; max-height: 92vh;
+      overflow-y: auto; border-radius: 22px 22px 0 0; padding: 16px 15px 22px;
+    }
+    @media (min-width: 640px) { .modal-card { border-radius: 20px; } }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line);
+    }
+    .modal-head h3 { margin: 0; font-size: 1.1rem; font-weight: 900; }
+    .close-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: none;
+      background: var(--surface-tint); color: var(--ink); font-size: 1.45rem; font-weight: 800;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .detail-nav { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; }
+    .detail-nav-btn {
+      width: 42px; height: 42px; border-radius: 11px; border: 1.5px solid var(--line-strong);
+      background: var(--surface-soft); color: var(--ink); font-size: 1.4rem; font-weight: 900; cursor: pointer;
+    }
+    .detail-nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 800; color: var(--ink-mid); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; min-height: 46px; padding: 10px 12px;
+      border: 1.5px solid var(--line-strong); border-radius: 12px;
+      font-size: 0.98rem; font-family: inherit; background: var(--surface); color: var(--ink);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+
+    .timeline-item {
+      border-left: 3.5px solid var(--honey); padding: 9px 11px; margin-bottom: 9px;
+      background: var(--surface-soft); border-radius: 0 11px 11px 0;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    }
+    .weather-pill-mini {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 0.72rem; font-weight: 800;
+      background: var(--blue-soft); color: var(--blue);
+      padding: 1px 7px; border-radius: 999px; margin-left: 6px;
+    }
+    .trend-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 800; border: 1px solid var(--line); background: var(--surface);
+    }
+    .trend-chip.c-green { background: var(--green-soft); color: var(--green); border-color: #86EFAC; }
+    .trend-chip.c-gold { background: var(--honey-soft); color: var(--honey-dark); border-color: #FCD34D; }
+    .trend-chip.c-red { background: var(--red-soft); color: var(--red); border-color: #FCA5A5; }
+
+    .rec-btn {
+      width: 100%; min-height: 62px; border-radius: 15px; border: none;
+      background: linear-gradient(135deg, var(--honey), var(--honey-dark));
+      color: #FFFFFF; font-size: 1.05rem; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .rec-btn.recording { background: linear-gradient(135deg, #DC2626, #991B1B); }
+    .rec-dot { width: 13px; height: 13px; border-radius: 50%; background: #FFFFFF; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .audio-card {
+      background: var(--surface-soft); border: 1px solid var(--line); border-radius: 13px;
+      padding: 11px; margin-top: 9px;
+    }
+    .audio-card.is-shared { opacity: 0.68; border-style: dashed; }
+    .audio-card audio { width: 100%; height: 38px; margin: 7px 0 9px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 7px; border-bottom: 1px solid var(--line); }
+    th { background: var(--surface-soft); font-weight: 800; }
+
+    .toast {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: #FFFFFF;
+      padding: 10px 18px; border-radius: 999px; font-size: 0.9rem; font-weight: 800;
+      z-index: 90; display: none; align-items: center; gap: 11px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); max-width: calc(100vw - 24px);
+    }
+    .toast-undo {
+      background: var(--honey); color: #1A1714; border: none; border-radius: 999px;
+      padding: 5px 12px; min-height: 32px; font-size: 0.84rem; font-weight: 900; cursor: pointer;
+    }
+
+    /* ==================== SUNLIGHT HIGH-CONTRAST MODE ==================== */
+    body.sun-mode {
+      --bg: #FFFFFF; --surface: #FFFFFF; --surface-soft: #FFFFFF; --surface-tint: #EFEFEF;
+      --ink: #000000; --ink-mid: #111111; --ink-muted: #222222;
+      --line: #000000; --line-strong: #000000;
+      --honey: #FFBF00; --honey-dark: #000000; --honey-soft: #FFF0B3;
+      --green: #005C24; --green-soft: #D9F7E4;
+      --orange: #8C3100; --orange-soft: #FFE4CC;
+      --red: #B80000; --red-soft: #FFD6D6;
+      --blue: #00478F; --blue-soft: #D6EBFF;
+      --shadow: none;
+    }
+    body.sun-mode header, body.sun-mode .rg-top { background: #000000; border-bottom: 4px solid #FFCC00; }
+    body.sun-mode .card, body.sun-mode .stage, body.sun-mode .ctrl-box, body.sun-mode .hive-tile,
+    body.sun-mode .collapsible, body.sun-mode .btn-step, body.sun-mode .toggle-tile, body.sun-mode .choice-btn {
+      border-width: 2px; border-color: #000000; background: #FFFFFF;
+    }
+    body.sun-mode .stage { background: #F5F5F5; }
+    body.sun-mode .hive-tile.attn-high { background: #FFD6D6; border-color: #B80000; }
+    body.sun-mode .hive-tile.attn-warn { background: #FFE4CC; border-color: #000000; }
+    body.sun-mode .rundgang-hero { background: #000000; border: 3px solid #FFCC00; box-shadow: none; }
+    body.sun-mode .bottom-nav { border-top: 3px solid #000000; }
+    body.sun-mode .nav-btn.active { background: #FFEA80; color: #000000; }
+    body.sun-mode .fab-mic { background: #000000; color: #FFCC00; border: 4px solid #FFCC00; box-shadow: none; }
+  </style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true">
+          <rect x="106" y="76" width="300" height="48" rx="12" fill="#B2B9BE" stroke="#FFFDF9" stroke-width="10"/>
+          <rect x="124" y="136" width="264" height="64" rx="10" fill="#F2DBB3" stroke="#D97706" stroke-width="10"/>
+          <rect x="124" y="210" width="264" height="64" rx="10" fill="#F0A830" stroke="#D97706" stroke-width="10"/>
+          <rect x="124" y="284" width="264" height="124" rx="12" fill="#D97706" stroke="#FFFDF9" stroke-width="10"/>
+          <rect x="206" y="334" width="100" height="18" rx="9" fill="#241910" opacity="0.55"/>
+          <rect x="116" y="418" width="280" height="28" rx="8" fill="#9A7451"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">
+          <h1>Imkerapp</h1>
+          <span class="v2-tag">2.0</span>
+        </div>
+        <button type="button" class="season-pill-btn" id="season-pill-btn" onclick="cycleSeasonMode()" title="Saison-Ansicht umschalten">
+          <span id="season-pill-label">Winter</span>
+          <span>&#9662;</span>
+        </button>
+      </div>
+    </div>
+    <div class="header-right">
+      <button type="button" class="weather-chip" id="weather-chip" onclick="fetchGpsWeather(true)" title="Lokales Wetter per GPS laden (Open-Meteo)">
+        <span id="weather-chip-text">Wetter</span>
+      </button>
+      <button type="button" class="btn-icon-head" id="btn-sun-mode" onclick="toggleSunMode()" aria-label="Sonnenlicht-Modus" aria-pressed="false" title="Sonnenlicht-Modus">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: BIENENSTAND -->
+  <section id="tab-stand" class="view-section active">
+    <div id="onboarding-banner" class="card" style="display:none; border:2px solid var(--honey); background:linear-gradient(180deg,#FFFFFF,#FEF7E4);">
+      <h2 style="margin:0 0 6px; font-size:1.05rem;">Willkommen in Imkerapp 2.0</h2>
+      <p style="margin:0 0 11px; font-size:0.88rem; color:var(--ink-mid);">
+        Läuft komplett parallel zu v1. Lade deine bestehende <code>imkerapp-data.json</code> oder teste direkt mit einem Beispielstand.
+      </p>
+      <div style="display:grid; gap:8px;">
+        <label class="btn" style="cursor:pointer;">
+          imkerapp-data.json laden
+          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event, 'merge')" />
+        </label>
+        <button type="button" class="btn secondary" onclick="loadDemoStand()">Beispielstand testen</button>
+      </div>
+    </div>
+    <div class="stand-switcher" id="stand-switcher"></div>
+
+    <!-- HERO: STAND-RUNDGANG -->
+    <button type="button" class="rundgang-hero" onclick="openRundgang()">
+      <div class="rundgang-hero-left">
+        <div class="rundgang-play">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </div>
+        <div>
+          <strong>Stand-Rundgang starten</strong>
+          <span id="rundgang-hero-sub">Display bleibt an &middot; Wischen von Volk zu Volk</span>
+        </div>
+      </div>
+      <span style="font-size:1.5rem; font-weight:900; color:var(--honey);">&#8250;</span>
+    </button>
+
+    <!-- ALS NÄCHSTES -->
+    <div class="card" id="next-box"></div>
+
+    <!-- BÖCKE RÜCKANSICHT -->
+    <div class="toolbar-row">
+      <strong style="font-size:0.94rem;" id="stand-title-label">Rückansicht</strong>
+      <div style="display:flex; gap:7px;">
+        <button type="button" class="btn-tool" onclick="openEntryModal()">+ Durchsicht</button>
+        <button type="button" class="btn-tool" id="btn-edit-pos" onclick="togglePositionEdit()">Umstellen</button>
+      </div>
+    </div>
+
+    <div id="stand-benches-view"></div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button type="button" class="btn secondary" onclick="openAddHiveModal()">+ Neues Volk</button>
+      <button type="button" class="btn secondary" onclick="openAddBenchModal()">+ Neuer Bock</button>
+    </div>
+  </section>
+
+  <!-- TAB 2: AUSWERTUNG (ÜBERSICHT | KURVEN | STAMMBAUM) -->
+  <section id="tab-eval" class="view-section">
+    <div class="segmented" style="margin-bottom:14px;">
+      <button type="button" class="seg-btn active" id="eval-tab-overview" onclick="setEvalSub('overview')">Übersicht</button>
+      <button type="button" class="seg-btn" id="eval-tab-curves" onclick="setEvalSub('curves')">Gewichte</button>
+      <button type="button" class="seg-btn" id="eval-tab-tree" onclick="setEvalSub('tree')">Stammbaum</button>
+    </div>
+    <div id="eval-overview-view"></div>
+    <div id="eval-curves-view" style="display:none;"></div>
+    <div id="eval-tree-view" style="display:none;"></div>
+  </section>
+
+  <!-- TAB 3: SYNC & WETTER -->
+  <section id="tab-sync" class="view-section">
+    <div class="card">
+      <div class="card-head"><h2>App-Daten (Google Drive)</h2></div>
+      <p style="font-size:0.88rem; color:var(--ink-mid); margin:0 0 12px;">
+        <strong>Smart Merge</strong> kombiniert deine Sprachnotiz-Daten aus Drive verlustfrei mit direkten App-Eingaben (100 % kompatibel mit v1).
+      </p>
+      <div style="display:grid; gap:9px; margin-bottom:10px;">
+        <label class="btn" style="cursor:pointer;">
+          imkerapp-data.json abgleichen (Smart Merge)
+          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event, 'merge')" />
+        </label>
+        <button type="button" class="btn secondary" onclick="exportJSON()">imkerapp-data.json sichern</button>
+      </div>
+      <p id="sync-status" style="font-size:0.84rem; font-weight:800; color:var(--green); margin:0 0 10px;"></p>
+      <details class="collapsible" style="margin-bottom:0;">
+        <summary><span>Wartung &amp; Backup <span style="color:var(--ink-muted); font-weight:700;">(v2.0)</span></span><span>&#9662;</span></summary>
+        <div class="collapsible-body" style="display:grid; gap:9px; padding-top:10px;">
+          <button type="button" class="btn secondary" style="min-height:46px; font-size:0.88rem;" onclick="forceAppUpdate()">App-Update laden (v2.0)</button>
+          <label class="btn danger" style="cursor:pointer; min-height:46px; font-size:0.86rem;">
+            Backup komplett überschreiben (1:1)
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event, 'replace')" />
+          </label>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Lokales Wetter (Open-Meteo)</h2></div>
+      <p id="weather-detail-status" style="font-size:0.86rem; color:var(--ink-mid); margin:0 0 11px;"></p>
+      <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:8px;">
+        <button type="button" class="btn" style="min-height:46px; font-size:0.9rem;" onclick="fetchGpsWeather(true)">Per GPS abrufen</button>
+        <button type="button" class="btn secondary" style="min-height:46px; font-size:0.88rem;" onclick="clearWeatherCache()">Zurücksetzen</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Obsidian Stockkarten</h2></div>
+      <div style="display:grid; gap:9px;">
+        <button type="button" class="btn" onclick="shareToObsidian()">An Obsidian teilen</button>
+        <button type="button" class="btn secondary" onclick="copyMarkdown()">Markdown kopieren</button>
+        <button type="button" class="btn secondary" onclick="connectObsidianFile()">PC: Stockkarten .md verbinden</button>
+      </div>
+      <p id="file-status" style="font-size:0.84rem; font-weight:800; color:var(--green); margin:9px 0 0;"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Freie Notiz auswerten</h2></div>
+      <div class="form-group">
+        <textarea id="raw-import-text" placeholder="z. B. Volk 4: 2 HR, 8 Waben, sehr ruhig, keine Weiselzellen"></textarea>
+      </div>
+      <button type="button" class="btn" onclick="parseImportedNotes()">Auswerten &amp; eintragen</button>
+    </div>
+  </section>
+
+  <!-- TAB 4: BESTANDSBUCH -->
+  <section id="tab-book" class="view-section">
+    <div class="card">
+      <div class="card-head"><h2>Bestandsbuch</h2></div>
+      <button type="button" class="btn secondary" style="margin-bottom:12px;" onclick="exportBestandsbuchCSV()">CSV exportieren</button>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Datum</th><th>Volk</th><th>Mittel</th><th>Menge</th></tr></thead>
+          <tbody id="book-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- XXL MIKROFON FAB -->
+<button type="button" class="fab-mic" onclick="openVoiceModal()" aria-label="Sprachnotiz aufnehmen">
+  <span class="fab-badge" id="fab-badge">0</span>
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+</button>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn active" onclick="switchTab('stand', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"/></svg>
+    <span>Stand</span>
+  </button>
+  <button type="button" class="nav-btn" onclick="switchTab('eval', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    <span>Auswertung</span>
+  </button>
+  <button type="button" class="nav-btn" onclick="switchTab('sync', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+    <span>Sync</span>
+  </button>
+  <button type="button" class="nav-btn" onclick="switchTab('book', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    <span>Buch</span>
+  </button>
+</nav>
+
+<!-- ==================== FULLSCREEN STAND-RUNDGANG ==================== -->
+<div id="rundgang-overlay" class="rundgang-overlay">
+  <div class="rg-top">
+    <div class="rg-top-row">
+      <div>
+        <div style="font-size:0.76rem; font-weight:800; color:#E8D5BC;" id="rg-top-meta">Rundgang &middot; Display bleibt an</div>
+        <div style="font-size:1.12rem; font-weight:900;" id="rg-top-title">Volk 1</div>
+      </div>
+      <div style="display:flex; gap:7px; align-items:center;">
+        <button type="button" class="season-pill-btn" style="min-height:36px; padding:0 10px;" id="rg-all-btn" onclick="toggleRundgangShowAll()">Alle Regler</button>
+        <button type="button" class="close-btn" style="background:rgba(255,255,255,0.16); color:#FFFFFF;" onclick="closeRundgang()">&times;</button>
+      </div>
+    </div>
+    <div class="rg-progress-track"><div class="rg-progress-fill" id="rg-progress-fill"></div></div>
+  </div>
+  <div class="rg-body" id="rg-body"></div>
+  <div class="rg-bottom">
+    <button type="button" class="rg-nav-btn" id="rg-prev-btn" onclick="stepRundgang(-1)" aria-label="Vorheriges Volk">&#8249;</button>
+    <button type="button" class="rg-mic-bar" id="rg-mic-bar" onclick="toggleQuickRundgangRecord()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+      <span id="rg-mic-label">Sprachnotiz aufnehmen</span>
+    </button>
+    <button type="button" class="rg-nav-btn" id="rg-next-btn" onclick="stepRundgang(1)" aria-label="Nächstes Volk">&#8250;</button>
+  </div>
+</div>
+
+<!-- ==================== DETAIL MODAL ==================== -->
+<div id="detail-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('detail-modal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="detail-nav">
+        <button type="button" class="detail-nav-btn" id="detail-prev-btn" onclick="stepDetailHive(-1)">&#8249;</button>
+        <div style="flex:1; min-width:0; text-align:center;">
+          <h3 id="detail-title">Volk</h3>
+          <div id="detail-sub" style="font-size:0.76rem; color:var(--ink-muted); font-weight:700;"></div>
+        </div>
+        <button type="button" class="detail-nav-btn" id="detail-next-btn" onclick="stepDetailHive(1)">&#8250;</button>
+      </div>
+      <button type="button" class="close-btn" onclick="closeModal('detail-modal')">&times;</button>
+    </div>
+    <div class="segmented" style="margin-bottom:13px;">
+      <button type="button" class="seg-btn active" id="dtab-beute" onclick="setDetailTab('beute')">Beute</button>
+      <button type="button" class="seg-btn" id="dtab-bewertung" onclick="setDetailTab('bewertung')">Bewertung</button>
+      <button type="button" class="seg-btn" id="dtab-karte" onclick="setDetailTab('karte')">Karte</button>
+    </div>
+    <div id="detail-body"></div>
+  </div>
+</div>
+
+<!-- MODAL: DURCHSICHT -->
+<div id="entry-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('entry-modal')">
+  <div class="modal-card">
+    <div class="modal-head"><h3>Durchsicht eintragen</h3><button class="close-btn" onclick="closeModal('entry-modal')">&times;</button></div>
+    <form onsubmit="saveEntry(event)">
+      <div class="form-group"><label>Volk</label><select id="entry-hive" onchange="prefillEntry()"></select></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+        <div class="form-group"><label>Datum</label><input type="date" id="entry-date" required /></div>
+        <div class="form-group"><label>Zustand</label><select id="entry-status"><option value="stark">Stark</option><option value="beobachten">Beobachten</option><option value="kritisch">Kritisch</option></select></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+        <div class="form-group" id="entry-hr-wrap"><label>Honigräume</label><select id="entry-hr"><option value="keep">Unverändert</option><option value="0">0 HR</option><option value="1">1 HR</option><option value="2">2 HR</option><option value="3">3 HR</option><option value="4">4 HR</option><option value="5">5 HR</option></select></div>
+        <div class="form-group"><label>Brutwaben</label><input type="number" id="entry-frames" min="1" max="12" value="6" /></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+        <div class="form-group"><label>Gutmütigkeit heute</label><select id="entry-gentle"><option value="skip">Nicht bewerten</option><option value="5">5 – Lammfromm</option><option value="4">4 – Gutmütig</option><option value="3">3 – Mittel</option><option value="2">2 – Nervös</option><option value="1">1 – Stechlustig</option></select></div>
+        <div class="form-group" id="entry-swarm-wrap"><label>Schwarmkontrolle</label><select id="entry-swarm"><option value="skip">Unverändert</option><option value="none">Keine Zellen</option><option value="spielnaepfchen">Spielnäpfchen</option><option value="bestiftet">Weiselzellen!</option></select></div>
+      </div>
+      <div class="form-group"><label>Notiz / Maßnahme</label><textarea id="entry-note" required placeholder="z. B. ruhig, Brutbild geschlossen"></textarea></div>
+      <button type="submit" class="btn">Speichern</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: NEUES VOLK -->
+<div id="add-hive-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('add-hive-modal')">
+  <div class="modal-card">
+    <div class="modal-head"><h3>Neues Volk aufstellen</h3><button class="close-btn" onclick="closeModal('add-hive-modal')">&times;</button></div>
+    <form onsubmit="createHive(event)">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+        <div class="form-group"><label>Stand</label><select id="nh-stand"></select></div>
+        <div class="form-group"><label>Beutentyp</label><select id="nh-type" onchange="syncNewHiveFields()"><option value="dadant">Dadant US (12er)</option><option value="ableger">Ablegerkasten (6er, ½)</option></select></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+        <div class="form-group"><label>Name</label><input type="text" id="nh-name" required /></div>
+        <div class="form-group"><label>Königin-Jahr</label><input type="number" id="nh-year" min="2020" max="2035" onchange="autoQueenColorFromYear()" /></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+        <div class="form-group"><label>Königin</label><input type="text" id="nh-queen" /></div>
+        <div class="form-group"><label>Farbe (auto nach Jahr)</label><select id="nh-color"><option value="white">Weiß</option><option value="yellow">Gelb</option><option value="red">Rot</option><option value="green">Grün</option><option value="blue">Blau</option><option value="pink">Pink</option></select></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+        <div class="form-group"><label>Abstammung</label><select id="nh-source" onchange="syncNewHiveFields()"><option value="ableger">Ableger</option><option value="zugekauft">Zugekauft</option><option value="bestand">Bestand</option><option value="schwarm">Schwarm</option></select></div>
+        <div class="form-group" id="nh-parent-wrap"><label>Muttervolk</label><select id="nh-parent"></select></div>
+      </div>
+      <div class="form-group"><label>Züchter / Hinweis</label><input type="text" id="nh-origin" placeholder="optional" /></div>
+      <button type="submit" class="btn">Volk aufstellen</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: NEUER BOCK -->
+<div id="add-bench-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('add-bench-modal')">
+  <div class="modal-card">
+    <div class="modal-head"><h3>Neuer Bock / Stellplatz</h3><button class="close-btn" onclick="closeModal('add-bench-modal')">&times;</button></div>
+    <form onsubmit="createBench(event)">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;" id="bench-cap-grid">
+        <button type="button" class="choice-btn" data-cap="1" onclick="pickBenchCap(1)">1er (2 Steine)</button>
+        <button type="button" class="choice-btn" data-cap="2" onclick="pickBenchCap(2)">2er-Bock</button>
+        <button type="button" class="choice-btn ok" data-cap="3" onclick="pickBenchCap(3)">3er-Bock</button>
+        <button type="button" class="choice-btn" data-cap="4" onclick="pickBenchCap(4)">4er-Bock</button>
+      </div>
+      <div class="form-group"><label>Bezeichnung</label><input type="text" id="nb-name" required /></div>
+      <button type="submit" class="btn">Hinzufügen</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: NEUER STAND -->
+<div id="add-stand-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('add-stand-modal')">
+  <div class="modal-card">
+    <div class="modal-head"><h3>Neuer Bienenstand</h3><button class="close-btn" onclick="closeModal('add-stand-modal')">&times;</button></div>
+    <form onsubmit="createStand(event)">
+      <div class="form-group"><label>Name</label><input type="text" id="ns-name" required placeholder="z. B. Obstwiese" /></div>
+      <button type="submit" class="btn">Anlegen</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: HR ABNEHMEN / ERNTEN -->
+<div id="harvest-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('harvest-modal')">
+  <div class="modal-card">
+    <div class="modal-head"><h3 id="harvest-title">HR abnehmen</h3><button class="close-btn" onclick="closeModal('harvest-modal')">&times;</button></div>
+    <p id="harvest-sub" style="font-size:0.88rem; color:var(--ink-mid); margin:0 0 11px; font-weight:700;"></p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:11px;">
+      <button type="button" class="btn" onclick="confirmRemoveSuper(8)">+8 kg</button>
+      <button type="button" class="btn" onclick="confirmRemoveSuper(10)">+10 kg</button>
+      <button type="button" class="btn" onclick="confirmRemoveSuper(12)">+12 kg</button>
+      <button type="button" class="btn" onclick="confirmRemoveSuper(15)">+15 kg</button>
+    </div>
+    <div class="ctrl-box">
+      <div class="ctrl-row">
+        <div><div class="ctrl-title">Eigene Menge</div><div class="ctrl-sub">Wird auf Ertrag addiert</div></div>
+        <div class="step-group">
+          <button type="button" class="btn-step" onclick="stepHarvestKg(-1)">&minus;</button>
+          <span class="step-val" id="harvest-kg-val">11 kg</span>
+          <button type="button" class="btn-step gold" onclick="stepHarvestKg(1)">+</button>
+        </div>
+      </div>
+      <button type="button" class="btn" style="margin-top:9px;" onclick="confirmRemoveSuper(harvestKg)">Mit gewählter Menge ernten</button>
+    </div>
+    <button type="button" class="btn secondary" onclick="confirmRemoveSuper(0)">Nur umsetzen (0 kg)</button>
+  </div>
+</div>
+
+<!-- MODAL: VOLK LÖSCHEN (2-STUFEN) -->
+<div id="delete-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('delete-modal')">
+  <div class="modal-card">
+    <div class="modal-head"><h3 style="color:var(--red);">Volk endgültig löschen?</h3><button class="close-btn" onclick="closeModal('delete-modal')">&times;</button></div>
+    <p id="del-warn" style="font-size:0.9rem; margin:0 0 11px;"></p>
+    <div class="ctrl-box" style="background:var(--red-soft); border-color:#FCA5A5;">
+      <label style="display:flex; align-items:center; gap:10px; font-weight:800; color:var(--red); cursor:pointer;">
+        <input type="checkbox" id="del-check" class="big-check" onchange="checkDelReady()" />
+        <span id="del-check-lbl">Unwiderruflich löschen</span>
+      </label>
+    </div>
+    <div class="form-group"><label>Tippe <strong>LÖSCHEN</strong> ein:</label><input type="text" id="del-input" placeholder="LÖSCHEN" oninput="checkDelReady()" /></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+      <button type="button" class="btn secondary" onclick="closeModal('delete-modal')">Abbrechen</button>
+      <button type="button" class="btn danger" id="del-exec-btn" disabled onclick="executeDeleteHive()">Löschen</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SPRACHNOTIZ (AUDIO WAV -> DRIVE | SCHNELLDIKTAT) -->
+<div id="voice-modal" class="modal-backdrop" onclick="if(event.target===this) closeVoiceModal()">
+  <div class="modal-card">
+    <div class="modal-head"><h3>Sprachnotiz</h3><button class="close-btn" onclick="closeVoiceModal()">&times;</button></div>
+    <div class="segmented" style="margin-bottom:12px;">
+      <button type="button" class="seg-btn active" id="vtab-audio" onclick="setVoiceTab('audio')">Audio &rarr; Drive (KI)</button>
+      <button type="button" class="seg-btn" id="vtab-text" onclick="setVoiceTab('text')">Schnelldiktat</button>
+    </div>
+    <div id="vpanel-audio">
+      <p style="font-size:0.84rem; color:var(--ink-mid); margin:0 0 11px;">Frei sprechen (offline als <code>.wav</code>). Danach an <strong>Google Drive &rarr; Imkerapp / Sprachnotizen</strong> teilen.</p>
+      <button type="button" class="rec-btn" id="btn-audio-rec" onclick="toggleAudioRecording()">Aufnahme starten</button>
+      <div id="audio-status" style="font-size:0.82rem; font-weight:800; color:var(--ink-mid); text-align:center; margin-top:7px;"></div>
+      <div id="audio-queue"></div>
+    </div>
+    <div id="vpanel-text" style="display:none;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;" id="quick-chips"></div>
+      <div class="form-group"><textarea id="voice-text" placeholder="z. B. Volk 1: 2 HR, 7 Waben, ruhig"></textarea></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+        <button type="button" class="btn secondary" id="speech-btn" onclick="toggleSpeechRec()">Diktat starten</button>
+        <button type="button" class="btn" onclick="processVoiceText()">Eintragen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "imkerapp_v2_state";
+  const SUN_KEY = "imkerapp_v2_sun";
+  const WEATHER_KEY = "imkerapp_v2_weather";
+
+  const ICONS = {
+    crown: (s = 18, c = "#D97706") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" stroke="#1A1714" stroke-width="1.6" stroke-linejoin="round"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18z"/></svg>`,
+    gentle: (s = 24, v = 4) => {
+      if (v >= 5) return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5" fill="#DCFCE7"/><path d="M7.8 13.8c1.1 2.2 2.6 3.2 4.2 3.2s3.1-1 4.2-3.2"/><path d="M8.5 9.8c.5-.7 1.3-.7 1.8 0"/><path d="M13.7 9.8c.5-.7 1.3-.7 1.8 0"/></svg>`;
+      if (v === 4) return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5" fill="#E8F9EE"/><path d="M8.5 14.3c1 1.5 2.2 2.2 3.5 2.2s2.5-.7 3.5-2.2"/><circle cx="9.2" cy="10" r="1.1" fill="#15803D"/><circle cx="14.8" cy="10" r="1.1" fill="#15803D"/></svg>`;
+      if (v === 3) return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5" fill="#FEF3C7"/><line x1="8.8" y1="15" x2="15.2" y2="15"/><circle cx="9.2" cy="10" r="1.1" fill="#B45309"/><circle cx="14.8" cy="10" r="1.1" fill="#B45309"/></svg>`;
+      if (v === 2) return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5" fill="#FFEDD5"/><path d="M8.5 16c1-1.3 2.2-1.9 3.5-1.9s2.5.6 3.5 1.9"/><line x1="7.8" y1="8.6" x2="10.4" y2="9.4"/><line x1="16.2" y1="8.6" x2="13.6" y2="9.4"/></svg>`;
+      return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="9.5" fill="#FEE2E2"/><path d="M8.2 16.4c1.1-1.8 2.4-2.6 3.8-2.6s2.7.8 3.8 2.6"/><line x1="7.5" y1="8.2" x2="10.8" y2="10"/><line x1="16.5" y1="8.2" x2="13.2" y2="10"/></svg>`;
+    },
+    honey: (s = 24, v = 3) => {
+      const fh = { 1: 0, 2: 3.2, 3: 6.2, 4: 9.2, 5: 11.8 }[v] ?? 6.2;
+      const fc = { 1: "none", 2: "#FCD34D", 3: "#F59E0B", 4: "#D97706", 5: "#B45309" }[v] || "#F59E0B";
+      const sc = v <= 1 ? "#DC2626" : "#9A5206";
+      return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${sc}" stroke-width="2"><rect x="7" y="3" width="10" height="3" rx="1" fill="${v >= 4 ? "#D97706" : "#E5E0D5"}"/><path d="M6.5 6h11l1 3v9.5A2.5 2.5 0 0 1 16 21H8a2.5 2.5 0 0 1-2.5-2.5V9l1-3z" fill="#FFF"/>${fh > 0 ? `<rect x="6.5" y="${20 - fh}" width="11" height="${fh}" rx="1.2" fill="${fc}" stroke="none"/>` : `<line x1="9" y1="11" x2="15" y2="17" stroke="#DC2626"/><line x1="15" y1="11" x2="9" y2="17" stroke="#DC2626"/>`}<path d="M6.5 6h11l1 3v9.5A2.5 2.5 0 0 1 16 21H8a2.5 2.5 0 0 1-2.5-2.5V9l1-3z"/></svg>`;
+    },
+    varroa: (s = 24, v = 3) => {
+      if (v >= 4) return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="#E0F2FE" stroke="#1D6FA5" stroke-width="2.2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="8.8 12.2 11.2 14.5 15.5 9.8" fill="none"/></svg>`;
+      if (v === 3) return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="8.8" y1="12" x2="15.2" y2="12"/></svg>`;
+      return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.3" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8.2" x2="12" y2="13"/><line x1="12" y1="16.2" x2="12.01" y2="16.2"/></svg>`;
+    },
+    alert: (s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+    eye: (s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.3" stroke-linecap="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>`,
+    check: (s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.8" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+    scale: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13l3-3"/><path d="M9 3h6"/></svg>`,
+    swarm: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+    superBox: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="6" rx="1.5"/><rect x="3" y="13" width="18" height="6" rx="1.5"/></svg>`,
+    frame: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="2" y1="6" x2="22" y2="6"/><rect x="5" y="6" width="14" height="13" rx="1.5"/><line x1="9" y1="6" x2="9" y2="19"/><line x1="15" y1="6" x2="15" y2="19"/></svg>`
+  };
+
+  const SOURCE_LABELS = { bestand: "Bestand", ableger: "Ableger", zugekauft: "Zugekauft", schwarm: "Schwarm" };
+  const HR_LABELS = { ausbau: "Ausbau", eingetragen: "Eingetragen", verdeckelt: "Verdeckelt" };
+  const HONEY_LABELS = { 5: "Sehr stark", 4: "Gut", 3: "Mittel", 2: "Gering", 1: "Kaum" };
+  const VARROA_LABELS = { 5: "Sehr hoch", 4: "Hoch", 3: "Mittel", 2: "Gering", 1: "Anfällig" };
+
+  /* Internationale Königinnen-Jahresfarbe (0/5 Blau, 1/6 Weiß, 2/7 Gelb, 3/8 Rot, 4/9 Grün) */
+  function queenColorForYear(year) {
+    const map = { 0: "blue", 1: "white", 2: "yellow", 3: "red", 4: "green", 5: "blue", 6: "white", 7: "yellow", 8: "red", 9: "green" };
+    return map[Math.abs(parseInt(year, 10) || 2026) % 10] || "white";
+  }
+  const COLOR_DE = { white: "weiß", yellow: "gelb", red: "rot", green: "grün", blue: "blau", pink: "pink" };
+
+  const DEFAULT_STAND_CONFIGS = {
+    "Hauptstand (Garten)": {
+      benches: [
+        { id: "b1", name: "Bock 1 (3er-Bock)", capacity: 3 },
+        { id: "b2", name: "Bock 2 (2er-Bock)", capacity: 2 },
+        { id: "b3", name: "Bock 3 (3er-Bock)", capacity: 3 }
+      ]
+    },
+    "Ablegerstand": { benches: [{ id: "a1", name: "Ablegerbock (3er-Bock)", capacity: 3 }] }
+  };
+
+  function makeSuper(id, fill = 15, status = "ausbau") { return { id, fill, status }; }
+
+  function defaultDadant(frames = 6) {
+    return {
+      broodFrames: frames, maxBroodFrames: 12, schied: true, asg: false, bienenflucht: false,
+      futterzarge: false, windel: false, windelSince: "", varroaLastCount: null,
+      lastSwarmCheck: "", swarmCells: "none", flugloch: "eingeengt",
+      weightOneSideKg: null, weightDate: "", weightTargetOneSideKg: 20, weightLog: [],
+      honeySupers: []
+    };
+  }
+
+  function defaultLineageForId(id, origin = "") {
+    const o = String(origin || "");
+    const m = o.match(/ableger\s+aus\s+(?:volk\s+)?(\d+)/i);
+    if (m) { const pid = parseInt(m[1], 10); return { sourceType: "ableger", parentHiveId: pid, parentLabel: "Volk " + pid, breeder: "", year: new Date().getFullYear(), queenHistory: [] }; }
+    if (/gekauft|zugekauft/i.test(o)) return { sourceType: "zugekauft", parentHiveId: null, parentLabel: "", breeder: "Zugekauft", year: new Date().getFullYear(), queenHistory: [] };
+    return { sourceType: "bestand", parentHiveId: null, parentLabel: "", breeder: "Bestand", year: new Date().getFullYear(), queenHistory: [] };
+  }
+
+  const DEMO_HIVES = [
+    {
+      id: 1, name: "Volk 1", queen: "Kö 2025 blau", queenColor: "blue", hiveType: "dadant", archived: false,
+      origin: "Stammvolk", status: "stark", temperament: 2, strength: 85, gassen: "6 Waben", futter: "Gut versorgt",
+      position: { stand: "Hauptstand (Garten)", benchId: "b1", slot: 1 },
+      dadant: { ...defaultDadant(6), weightOneSideKg: 18.5, weightDate: "2026-12-28", weightLog: [{ date: "2026-10-15", oneSideKg: 20.5 }, { date: "2026-11-15", oneSideKg: 19.5 }, { date: "2026-12-28", oneSideKg: 18.5 }] },
+      breeding: { gentleness: 4, gentlenessLog: [{ date: "2026-05-01", score: 4 }, { date: "2026-05-20", score: 5 }], honeyRating: 4, honeyKg: 28, varroaRating: 4 },
+      lineage: { sourceType: "bestand", parentHiveId: null, parentLabel: "", breeder: "Stammvolk", year: 2025, queenHistory: [] },
+      entries: [{ date: "2026-12-28", text: "Gewichtskontrolle: 18,5 kg eins. (~37 kg gesamt)" }]
+    },
+    {
+      id: 2, name: "Ableger 2", queen: "Kö 2026 weiß", queenColor: "white", hiveType: "ableger", archived: false,
+      origin: "Ableger aus Volk 1", status: "stark", temperament: 2, strength: 80, gassen: "4 Waben", futter: "Gut versorgt",
+      position: { stand: "Hauptstand (Garten)", benchId: "b1", slot: 2 },
+      dadant: { ...defaultDadant(4), maxBroodFrames: 6, weightOneSideKg: 14.5, weightDate: "2026-12-28", weightLog: [{ date: "2026-11-01", oneSideKg: 16.0 }, { date: "2026-12-28", oneSideKg: 14.5 }] },
+      breeding: { gentleness: 4, gentlenessLog: [{ date: "2026-06-15", score: 4 }], honeyRating: 3, honeyKg: 0, varroaRating: 3 },
+      lineage: { sourceType: "ableger", parentHiveId: 1, parentLabel: "Volk 1", breeder: "", year: 2026, queenHistory: [] },
+      entries: [{ date: "2026-12-01", text: "Im 6er Ablegerkasten auf 4 Waben" }]
+    }
+  ];
+
+  const INITIAL_HIVES = [];
+  const INITIAL_TASKS = [];
+
+  function todayISO() { return new Date().toISOString().slice(0, 10); }
+  function formatDateDE(iso) { if (!iso || !iso.includes("-")) return iso || ""; const [y, m, d] = iso.split("-"); return `${d}.${m}.${y}`; }
+  function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function diffDays(a, b = todayISO()) {
+    if (!a || !b) return null;
+    const da = new Date(a + "T12:00:00"), db = new Date(b + "T12:00:00");
+    return Number.isNaN(da.getTime()) || Number.isNaN(db.getTime()) ? null : Math.max(0, Math.round((db - da) / 86400000));
+  }
+  function haptic(p = 14) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  /* ==================== SEASON ENGINE ==================== */
+  const SEASON_LABELS = { auto: "Auto", winter: "Winter", spring: "Schwarmzeit", summer: "Spätsommer", all: "Alle Regler" };
+  function getActiveSeason() {
+    const mode = appState.seasonMode || "auto";
+    if (mode !== "auto") return mode;
+    const m = new Date().getMonth() + 1;
+    if (m >= 11 || m <= 2) return "winter";
+    if (m >= 3 && m <= 6) return "spring";
+    return "summer";
+  }
+  function cycleSeasonMode() {
+    const order = ["auto", "winter", "spring", "summer", "all"];
+    const cur = appState.seasonMode || "auto";
+    appState.seasonMode = order[(order.indexOf(cur) + 1) % order.length];
+    haptic(12);
+    saveState();
+    const eff = getActiveSeason();
+    showToast(`Ansicht: ${appState.seasonMode === "auto" ? `Auto (${SEASON_LABELS[eff]})` : SEASON_LABELS[eff]}`);
+  }
+  function isSwarmSeason() {
+    const s = getActiveSeason();
+    if (appState.seasonMode === "spring") return true;
+    if (appState.seasonMode === "winter" || appState.seasonMode === "summer") return false;
+    const m = new Date().getMonth() + 1;
+    return m >= 4 && m <= 6;
+  }
+
+  /* ==================== OPEN-METEO GPS WEATHER (100% LOCAL & FREE) ==================== */
+  let cachedWeather = (() => {
+    try { return JSON.parse(localStorage.getItem(WEATHER_KEY) || "null"); } catch (e) { return null; }
+  })();
+
+  function weatherCodeLabel(code) {
+    if (code === 0) return "Sonnig";
+    if (code <= 2) return "Heiter";
+    if (code === 3) return "Bewölkt";
+    if (code <= 48) return "Nebel";
+    if (code <= 67) return "Regen";
+    if (code <= 77) return "Schnee";
+    if (code <= 82) return "Schauer";
+    return "Gewitter";
+  }
+
+  function currentWeatherTag() {
+    if (!cachedWeather || !cachedWeather.ts) return null;
+    if (Date.now() - cachedWeather.ts > 6 * 3600 * 1000) return null;
+    return {
+      tempC: cachedWeather.tempC,
+      windKmh: cachedWeather.windKmh,
+      label: cachedWeather.label,
+      text: `${cachedWeather.tempC}°C · ${cachedWeather.label}${cachedWeather.windKmh >= 20 ? " · windig" : ""}`
+    };
+  }
+
+  function renderWeatherUI() {
+    const chip = document.getElementById("weather-chip-text");
+    const det = document.getElementById("weather-detail-status");
+    const w = cachedWeather;
+    if (chip) {
+      chip.textContent = w ? `${w.tempC}°C · ${w.label}` : "Wetter";
+    }
+    if (det) {
+      if (w) {
+        const dt = new Date(w.ts);
+        const hm = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+        det.innerHTML = `Aktuell: <strong>${w.tempC}°C, ${w.label}, Wind ${w.windKmh} km/h</strong> (abgerufen ${hm} Uhr). Wird bei Durchsichten &amp; Gutmütigkeit automatisch vermerkt.`;
+      } else {
+        det.textContent = "Noch kein Wetter geladen. Tippe auf „Per GPS abrufen“ – Koordinaten bleiben ausschließlich lokal auf deinem Handy (kostenlos über Open-Meteo).";
+      }
+    }
+  }
+
+  async function fetchGpsWeather(userInitiated = false) {
+    if (!navigator.geolocation) { if (userInitiated) showToast("GPS nicht verfügbar"); return; }
+    if (userInitiated) showToast("Rufe lokales Wetter ab...");
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      try {
+        const lat = Math.round(pos.coords.latitude * 100) / 100;
+        const lon = Math.round(pos.coords.longitude * 100) / 100;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,weather_code&timezone=auto`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error("http");
+        const j = await resp.json();
+        const cur = j.current || {};
+        cachedWeather = {
+          tempC: Math.round(cur.temperature_2m ?? 0),
+          windKmh: Math.round(cur.wind_speed_10m ?? 0),
+          code: cur.weather_code ?? 0,
+          label: weatherCodeLabel(cur.weather_code ?? 0),
+          ts: Date.now()
+        };
+        localStorage.setItem(WEATHER_KEY, JSON.stringify(cachedWeather));
+        renderWeatherUI();
+        if (userInitiated) { haptic(15); showToast(`Wetter: ${cachedWeather.tempC}°C · ${cachedWeather.label}`); }
+      } catch (e) {
+        if (userInitiated) showToast("Wetter offline nicht erreichbar");
+      }
+    }, () => {
+      if (userInitiated) showToast("GPS-Zugriff nicht erlaubt");
+    }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
+  }
+
+  function clearWeatherCache() {
+    cachedWeather = null;
+    localStorage.removeItem(WEATHER_KEY);
+    renderWeatherUI();
+    showToast("Wetter-Cache gelöscht");
+  }
+
+  /* ==================== NORMALIZATION & STATE ==================== */
+  function normalizeHive(h, idx = 0) {
+    const hiveType = h.hiveType === "ableger" ? "ableger" : "dadant";
+    const archived = Boolean(h.archived);
+    const d = h.dadant ? { ...h.dadant } : defaultDadant(6);
+    if (!Array.isArray(d.honeySupers)) d.honeySupers = [];
+    d.maxBroodFrames = hiveType === "ableger" ? 6 : (d.maxBroodFrames || 12);
+    d.broodFrames = Math.max(1, Math.min(d.maxBroodFrames, typeof d.broodFrames === "number" ? d.broodFrames : 5));
+    if (typeof d.schied !== "boolean") d.schied = true;
+    if (hiveType === "ableger") { d.honeySupers = []; d.asg = false; d.bienenflucht = false; }
+    else { if (typeof d.asg !== "boolean") d.asg = d.honeySupers.length > 0; if (typeof d.bienenflucht !== "boolean") d.bienenflucht = false; }
+    if (typeof d.futterzarge !== "boolean") d.futterzarge = false;
+    if (typeof d.windel !== "boolean") d.windel = false;
+    if (typeof d.windelSince !== "string") d.windelSince = d.windel ? todayISO() : "";
+    if (!d.varroaLastCount || typeof d.varroaLastCount !== "object") d.varroaLastCount = null;
+    if (typeof d.lastSwarmCheck !== "string") d.lastSwarmCheck = "";
+    if (!["none", "spielnaepfchen", "bestiftet", "verdeckelt"].includes(d.swarmCells)) d.swarmCells = "none";
+    if (!d.flugloch) d.flugloch = "eingeengt";
+    if (d.weightOneSideKg === undefined) d.weightOneSideKg = null;
+    if (typeof d.weightDate !== "string") d.weightDate = "";
+    if (typeof d.weightTargetOneSideKg !== "number") d.weightTargetOneSideKg = 20;
+    if (!Array.isArray(d.weightLog)) d.weightLog = [];
+    if (typeof d.weightOneSideKg === "number" && d.weightDate && !d.weightLog.some(x => x.date === d.weightDate)) {
+      d.weightLog.push({ date: d.weightDate, oneSideKg: d.weightOneSideKg });
+    }
+    d.weightLog = d.weightLog.filter(x => x && typeof x.oneSideKg === "number").sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+    const pos = h.position ? { ...h.position } : { stand: "Hauptstand (Garten)", row: 1, col: idx + 1 };
+    if (!pos.stand) pos.stand = "Hauptstand (Garten)";
+
+    const br = h.breeding ? { ...h.breeding } : { gentleness: 4, gentlenessLog: [{ date: todayISO(), score: 4 }], honeyRating: 3, honeyKg: 0, varroaRating: 3 };
+    if (typeof br.gentleness !== "number") br.gentleness = 4;
+    if (!Array.isArray(br.gentlenessLog) || !br.gentlenessLog.length) br.gentlenessLog = [{ date: todayISO(), score: br.gentleness }];
+    if (!br.honeyRating) br.honeyRating = 3;
+    if (typeof br.honeyKg !== "number") br.honeyKg = 0;
+    if (!br.varroaRating) br.varroaRating = 3;
+
+    const lin = h.lineage ? { ...h.lineage } : defaultLineageForId(h.id, h.origin, h.queen);
+    if (!lin.sourceType) lin.sourceType = "bestand";
+    if (!Array.isArray(lin.queenHistory)) lin.queenHistory = [];
+
+    return {
+      ...h, hiveType, archived,
+      updatedAt: typeof h.updatedAt === "string" ? h.updatedAt : "",
+      syncOps: Array.isArray(h.syncOps) ? h.syncOps : [],
+      appliedSyncOps: Array.isArray(h.appliedSyncOps) ? h.appliedSyncOps : [],
+      lastAiFields: Array.isArray(h.lastAiFields) ? h.lastAiFields : null,
+      dadant: d, position: pos, breeding: br, lineage: lin,
+      entries: Array.isArray(h.entries) ? h.entries : []
+    };
+  }
+
+  function ensureStands(st) {
+    const set = new Set(Array.isArray(st.stands) && st.stands.length ? st.stands : ["Hauptstand (Garten)", "Ablegerstand"]);
+    (st.hives || []).forEach(h => { if (!h.archived && h.position && h.position.stand) set.add(h.position.stand); });
+    st.stands = Array.from(set);
+    if (!st.activeStand || !st.stands.includes(st.activeStand)) st.activeStand = st.stands[0];
+    if (!st.standConfigs || typeof st.standConfigs !== "object") st.standConfigs = JSON.parse(JSON.stringify(DEFAULT_STAND_CONFIGS));
+    st.stands.forEach((s, si) => {
+      const isMain = s === "Hauptstand" || s === "Hauptstand (Garten)";
+      const cur = st.standConfigs[s] && Array.isArray(st.standConfigs[s].benches) ? st.standConfigs[s].benches : [];
+      const hCnt = (st.hives || []).filter(h => !h.archived && (h.position.stand || st.stands[0]) === s).length;
+      const cap = cur.reduce((sum, b) => sum + (b.capacity || 3), 0);
+      if (!cur.length || (isMain && cur.length === 1 && cap < hCnt)) {
+        st.standConfigs[s] = isMain
+          ? JSON.parse(JSON.stringify(DEFAULT_STAND_CONFIGS["Hauptstand (Garten)"]))
+          : (DEFAULT_STAND_CONFIGS[s] ? JSON.parse(JSON.stringify(DEFAULT_STAND_CONFIGS[s])) : { benches: [{ id: `s${si + 1}_b1`, name: "Bock 1 (3er-Bock)", capacity: 3 }] });
+      }
+      const benches = st.standConfigs[s].benches;
+      const bMap = new Map(benches.map(b => [b.id, b]));
+      const used = new Set();
+      const need = [];
+      (st.hives || []).filter(h => !h.archived && (h.position.stand || st.stands[0]) === s).forEach(h => {
+        const b = bMap.get(h.position.benchId);
+        const k = `${h.position.benchId}:${h.position.slot}`;
+        if (b && h.position.slot >= 1 && h.position.slot <= b.capacity && !used.has(k)) used.add(k);
+        else need.push(h);
+      });
+      need.forEach(h => {
+        for (const b of benches) {
+          for (let sl = 1; sl <= b.capacity; sl++) {
+            const k = `${b.id}:${sl}`;
+            if (!used.has(k)) { h.position.benchId = b.id; h.position.slot = sl; used.add(k); return; }
+          }
+        }
+        const nb = { id: `s${si + 1}_b${benches.length + 1}`, name: `Bock ${benches.length + 1} (3er-Bock)`, capacity: 3 };
+        benches.push(nb); h.position.benchId = nb.id; h.position.slot = 1; used.add(`${nb.id}:1`);
+      });
+    });
+    return st;
+  }
+
+  function loadInitialState() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        const p = JSON.parse(raw);
+        if (p && Array.isArray(p.hives)) {
+          p.hives = p.hives.map(normalizeHive);
+          if (!Array.isArray(p.tasks)) p.tasks = [];
+          return ensureStands(p);
+        }
+      } catch (e) {}
+    }
+    return ensureStands({
+      standName: "Hauptstand (Garten)", activeStand: "Hauptstand (Garten)",
+      stands: ["Hauptstand (Garten)", "Ablegerstand"],
+      standConfigs: JSON.parse(JSON.stringify(DEFAULT_STAND_CONFIGS)),
+      seasonMode: "auto",
+      hives: INITIAL_HIVES.map(normalizeHive),
+      tasks: INITIAL_TASKS.slice()
+    });
+  }
+
+  let appState = loadInitialState();
+  let lastSnapshots = new Map();
+  let positionEdit = false;
+  let moveHiveId = null;
+  let showAddTask = false;
+  let showAllNext = false;
+  let evalSub = "overview";
+  let treeFilter = "active";
+  let detailHiveId = null;
+  let detailTab = "beute";
+  let detailShowAll = false;
+  let rundgangIdx = 0;
+  let rundgangShowAll = false;
+  let wakeLock = null;
+  let fileHandle = null;
+  let windelHiveId = null, windelMites = 0, windelDays = 3;
+
+  function hiveSnap(h) { return JSON.stringify({ ...h, updatedAt: "", syncOps: [], appliedSyncOps: [], lastAiFields: null }); }
+  function initSnaps(hives) { lastSnapshots = new Map(); (hives || []).forEach(h => lastSnapshots.set(h.id, hiveSnap(h))); }
+  initSnaps(appState.hives);
+
+  function saveState() {
+    ensureStands(appState);
+    const now = new Date().toISOString();
+    appState.hives.forEach(h => {
+      const s = hiveSnap(h);
+      const prev = lastSnapshots.get(h.id);
+      if ((prev !== undefined && prev !== s) || (prev === undefined && !h.updatedAt)) h.updatedAt = now;
+      lastSnapshots.set(h.id, s);
+    });
+    appState.standName = appState.activeStand;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    renderAll();
+  }
+
+  /* Toast with optional Undo */
+  let undoFn = null;
+  function showToast(msg, undoLbl = "", fn = null) {
+    const t = document.getElementById("toast");
+    undoFn = typeof fn === "function" ? fn : null;
+    t.innerHTML = undoLbl && undoFn
+      ? `<span>${escapeHtml(msg)}</span><button type="button" class="toast-undo" onclick="runUndo()">${escapeHtml(undoLbl)}</button>`
+      : escapeHtml(msg);
+    t.style.display = "flex";
+    clearTimeout(window._tTimer);
+    window._tTimer = setTimeout(() => { t.style.display = "none"; undoFn = null; }, undoFn ? 5200 : 2500);
+  }
+  function runUndo() { const fn = undoFn; undoFn = null; document.getElementById("toast").style.display = "none"; if (fn) fn(); }
+
+  /* ==================== ANALYTICS & SPARKLINES ==================== */
+  function getGentlenessStats(h) {
+    const log = (h.breeding && Array.isArray(h.breeding.gentlenessLog) && h.breeding.gentlenessLog.length)
+      ? h.breeding.gentlenessLog.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+      : [{ date: "", score: (h.breeding && h.breeding.gentleness) || 4 }];
+    const avg = Math.round((log.reduce((s, e) => s + e.score, 0) / log.length) * 10) / 10;
+    return { avg, rounded: Math.max(1, Math.min(5, Math.round(avg))), count: log.length, log };
+  }
+
+  function getWindelDays(d) { return (d && d.windel && d.windelSince) ? (diffDays(d.windelSince) || 0) : 0; }
+
+  function getVarroaEval(perDay, dateISO = todayISO()) {
+    const m = dateISO && dateISO.includes("-") ? parseInt(dateISO.split("-")[1], 10) : (new Date().getMonth() + 1);
+    const high = (m >= 7 && m <= 9) ? 10 : ((m >= 11 || m <= 2) ? 3 : 5);
+    const warn = (m >= 7 && m <= 9) ? 5 : ((m >= 11 || m <= 2) ? 1 : 2);
+    if (perDay >= high) return { level: "high", label: "Behandlung nötig!" };
+    if (perDay >= warn) return { level: "warn", label: "Beobachten" };
+    return { level: "ok", label: "Unauffällig" };
+  }
+
+  function getSwarmInfo(h) {
+    const d = h.dadant || {};
+    const cells = d.swarmCells || "none";
+    const isAbl = h.hiveType === "ableger";
+    const active = isSwarmSeason();
+    const days = d.lastSwarmCheck ? diffDays(d.lastSwarmCheck) : null;
+    if (cells === "bestiftet" || cells === "verdeckelt") return { active, isAbl, cells, days, status: "high", label: "Weiselzellen!" };
+    if (cells === "spielnaepfchen") return { active, isAbl, cells, days, status: "warn", label: "Spielnäpfchen" };
+    if (isAbl || !active) return { active: false, isAbl, cells: "none", days, status: "ok", label: "" };
+    if (days === null) return { active: true, isAbl: false, cells: "none", days: null, status: "high", label: "Prüfen fällig" };
+    if (days >= 8) return { active: true, isAbl: false, cells: "none", days, status: "high", label: `Überfällig (${days} T.)` };
+    if (days === 7) return { active: true, isAbl: false, cells: "none", days, status: "warn", label: "Heute (7 T.)" };
+    return { active: true, isAbl: false, cells: "none", days, status: "ok", label: days === 0 ? "Heute OK" : `Vor ${days} T.` };
+  }
+
+  function analyzeAttention(h) {
+    const tags = [];
+    let sev = 0;
+    const d = h.dadant;
+    if (h.status === "kritisch") { tags.push("Kritisch"); sev = 3; }
+    if (/knapp/i.test(h.futter || "")) { tags.push("Futter knapp"); sev = 3; }
+    const g = getGentlenessStats(h);
+    if (g.avg <= 1.6) { tags.push(`Stechlustig (Ø ${g.avg.toFixed(1).replace(".", ",")})`); sev = 3; }
+    else if (g.avg <= 2.4) { tags.push(`Unruhig (Ø ${g.avg.toFixed(1).replace(".", ",")})`); sev = Math.max(sev, 2); }
+    if (h.status === "beobachten") { tags.push(`Beobachten · ${d.broodFrames} W`); sev = Math.max(sev, 2); }
+    if (d.bienenflucht) { tags.push("Bienenflucht drin"); sev = Math.max(sev, 2); }
+    const sw = getSwarmInfo(h);
+    if (sw.cells === "bestiftet" || sw.cells === "verdeckelt") { tags.push("Weiselzellen!"); sev = 3; }
+    else if (sw.cells === "spielnaepfchen") { tags.push("Spielnäpfchen"); sev = Math.max(sev, 2); }
+    else if (sw.active && !sw.isAbl && (sw.days === null || sw.days >= 7)) {
+      tags.push(sw.days === null ? "Schwarmkontrolle fällig" : `Schwarmkontrolle (${sw.days} T.)`);
+      sev = Math.max(sev, sw.days === null || sw.days >= 8 ? 3 : 2);
+    }
+    if (d.windel && getWindelDays(d) >= 3) { tags.push(`Windel seit ${getWindelDays(d)} T. (auszählen)`); sev = Math.max(sev, 2); }
+    if (d.varroaLastCount && d.varroaLastCount.date && diffDays(d.varroaLastCount.date) <= 21) {
+      const ve = getVarroaEval(d.varroaLastCount.perDay, d.varroaLastCount.date);
+      if (ve.level === "high") { tags.push(`Varroa hoch (${d.varroaLastCount.perDay.toFixed(1).replace(".", ",")}/T.)`); sev = 3; }
+      else if (ve.level === "warn") { tags.push(`Varroa prüfen (${d.varroaLastCount.perDay.toFixed(1).replace(".", ",")}/T.)`); sev = Math.max(sev, 2); }
+    }
+    if (typeof d.weightOneSideKg === "number") {
+      const w = d.weightOneSideKg;
+      if (w < 13) { tags.push(`Futter knapp (${w} kg eins.)`); sev = 3; }
+      else if (w < 15) { tags.push(`Gewicht prüfen (${w} kg eins.)`); sev = Math.max(sev, 2); }
+    }
+    const fullHR = d.honeySupers.map((s, i) => ({ nr: i + 1, ...s })).find(s => s.fill >= 85 || (s.status === "verdeckelt" && s.fill >= 80));
+    if (fullHR) { tags.push(`HR ${fullHR.nr} voll (${fullHR.fill}%)`); sev = Math.max(sev, 1); }
+    return { severity: sev, summary: tags.join(" · ") };
+  }
+
+  function computeBreeding(h) {
+    const g = getGentlenessStats(h);
+    const honey = Math.max(1, Math.min(5, h.breeding.honeyRating || 3));
+    const varroa = Math.max(1, Math.min(5, h.breeding.varroaRating || 3));
+    const score = Math.round(((g.avg / 5) * 35) + ((honey / 5) * 35) + ((varroa / 5) * 30));
+    let verdict = "ok", label = "Gut";
+    if (g.avg < 2.5 || varroa <= 2 || score < 60) { verdict = "no"; label = "Nein"; }
+    else if (score >= 82 && g.avg >= 3.8 && varroa >= 4 && honey >= 4) { verdict = "top"; label = "Top"; }
+    return { score, gentleness: g.rounded, gentlenessAvg: g.avg, gentlenessCount: g.count, gentlenessLog: g.log, honey, honeyKg: h.breeding.honeyKg || 0, varroa, verdict, label };
+  }
+
+  /* SVG Sparkline für Gewichtsverlauf */
+  function renderWeightSparkline(d) {
+    const log = (d.weightLog || []).slice(-12);
+    if (log.length < 2) {
+      if (typeof d.weightOneSideKg !== "number") return "";
+      const target = d.weightTargetOneSideKg || 20;
+      const pct = Math.max(5, Math.min(100, Math.round((d.weightOneSideKg / target) * 100)));
+      const col = d.weightOneSideKg < 13 ? "var(--red)" : (d.weightOneSideKg < 15 ? "var(--orange)" : "var(--green)");
+      return `
+        <div class="feed-bar-track"><div class="feed-bar-fill" style="width:${pct}%; background:${col};"></div></div>
+        <div style="font-size:0.74rem; color:var(--ink-muted); font-weight:700; margin-top:4px;">${pct}% vom Zielgewicht (${target} kg eins.) · Ab 2 Messungen erscheint die Verbrauchskurve</div>`;
+    }
+    const vals = log.map(x => x.oneSideKg);
+    const minV = Math.min(...vals, 12);
+    const maxV = Math.max(...vals, d.weightTargetOneSideKg || 20);
+    const span = Math.max(2, maxV - minV);
+    const W = 240, H = 50, pad = 6;
+    const pts = log.map((p, i) => {
+      const x = pad + (i / (log.length - 1)) * (W - 2 * pad);
+      const y = H - pad - ((p.oneSideKg - minV) / span) * (H - 2 * pad);
+      return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, ...p };
+    });
+    const first = log[0], last = log[log.length - 1];
+    const delta = Math.round((last.oneSideKg - first.oneSideKg) * 10) / 10;
+    const days = Math.max(1, diffDays(first.date, last.date) || 7);
+    const perWeek = Math.round(((delta / days) * 7) * 10) / 10;
+    const deltaTxt = `${delta >= 0 ? "+" : ""}${delta.toFixed(1).replace(".", ",")} kg (${perWeek >= 0 ? "+" : ""}${perWeek.toFixed(1).replace(".", ",")} kg/Wo.)`;
+    const strokeCol = last.oneSideKg < 13 ? "#DC2626" : (last.oneSideKg < 15 ? "#C2410C" : "#15803D");
+    const poly = pts.map(p => `${p.x},${p.y}`).join(" ");
+    const targetY = Math.round((H - pad - (((d.weightTargetOneSideKg || 20) - minV) / span) * (H - 2 * pad)) * 10) / 10;
+    return `
+      <div class="spark-wrap">
+        <div class="spark-head">
+          <span>Verlauf (${log.length}×)</span>
+          <span style="color:${delta < -2 ? "var(--orange)" : "var(--ink)"};">${deltaTxt}</span>
+        </div>
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="50" style="display:block;">
+          <line x1="${pad}" y1="${targetY}" x2="${W - pad}" y2="${targetY}" stroke="#D97706" stroke-dasharray="4 3" stroke-width="1.2" opacity="0.7"/>
+          <polyline fill="none" stroke="${strokeCol}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>
+          ${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3.2" fill="${strokeCol}"/>`).join("")}
+        </svg>
+      </div>`;
+  }
+
+  function getActiveHives() { return appState.hives.filter(h => !h.archived); }
+  function getStandHives(standName) {
+    const benches = ((appState.standConfigs && appState.standConfigs[standName]) || {}).benches || [];
+    const order = new Map(benches.map((b, i) => [b.id, i]));
+    return getActiveHives()
+      .filter(h => (h.position.stand || appState.stands[0]) === standName)
+      .sort((a, b) => {
+        const ba = order.has(a.position.benchId) ? order.get(a.position.benchId) : 999;
+        const bb = order.has(b.position.benchId) ? order.get(b.position.benchId) : 999;
+        return (ba - bb) || ((a.position.slot || 0) - (b.position.slot || 0)) || (a.id - b.id);
+      });
+  }
+
+  function dotColor(v, hi) { return v <= 2 ? "red" : (v === 3 ? "gold" : hi); }
+  function renderDots5(v, col) {
+    let s = `<span class="dots-5">`;
+    for (let i = 1; i <= 5; i++) s += `<span class="dot-pip ${i <= v ? "on " + col : ""}"></span>`;
+    return s + `</span>`;
+  }
+
+  /* ==================== RENDER: STAND VIEW ==================== */
+  function renderHeaderAndStand() {
+    const eff = getActiveSeason();
+    const sLabel = appState.seasonMode === "auto" ? `${SEASON_LABELS[eff]} (Auto)` : SEASON_LABELS[eff];
+    document.getElementById("season-pill-label").textContent = sLabel;
+    renderWeatherUI();
+
+    const active = appState.activeStand;
+    const hives = getStandHives(active);
+    const totalHR = hives.reduce((s, h) => s + h.dadant.honeySupers.length, 0);
+    document.getElementById("stand-title-label").textContent = `${active} · ${hives.length} Völker · ${totalHR} HR`;
+    document.getElementById("rundgang-hero-sub").textContent = `${SEASON_LABELS[eff]}-Ansicht · ${hives.length} Völker · Display bleibt an`;
+
+    document.getElementById("stand-switcher").innerHTML = appState.stands.map(st => `
+      <button type="button" class="stand-pill ${st === active ? "active" : ""}" onclick="selectStand('${escapeHtml(st)}')">
+        <span>${escapeHtml(st)}</span>
+        <span class="stand-pill-cnt">${getStandHives(st).length}</span>
+      </button>`).join("") + `<button type="button" class="stand-pill add" onclick="openAddStandModal()">+ Stand</button>`;
+
+    renderNextActions();
+    renderBenches();
+  }
+
+  function renderNextActions() {
+    const box = document.getElementById("next-box");
+    const items = [];
+    getStandHives(appState.activeStand).forEach(h => {
+      const a = analyzeAttention(h);
+      if (a.severity >= 1) items.push({ type: "hive", hiveId: h.id, name: h.name, sev: a.severity, text: a.summary });
+    });
+    items.sort((a, b) => b.sev - a.sev);
+    (appState.tasks || []).filter(t => !t.done).forEach(t => items.push({ type: "task", id: t.id, text: t.text, sev: 0 }));
+
+    const vis = showAllNext ? items : items.slice(0, 3);
+    const more = Math.max(0, items.length - vis.length);
+
+    const rows = !vis.length
+      ? `<div class="next-row sev-ok"><div class="next-row-main">${ICONS.check(20)}<strong>Alles ruhig am Stand</strong></div></div>`
+      : vis.map(it => it.type === "hive"
+        ? `<div class="next-row ${it.sev >= 3 ? "sev-high" : "sev-warn"}" onclick="openDetailModal(${it.hiveId}, 'beute')">
+            <div class="next-row-main">${it.sev >= 3 ? ICONS.alert(20) : (it.sev === 1 ? ICONS.honey(20, 5) : ICONS.eye(20))}<div><strong>${escapeHtml(it.name)}</strong><span class="next-row-sub">${escapeHtml(it.text)}</span></div></div>
+            <span style="font-size:1.3rem; color:var(--ink-muted); font-weight:900;">&#8250;</span>
+          </div>`
+        : `<div class="next-row"><label class="next-row-main" style="cursor:pointer;"><input type="checkbox" class="big-check" onchange="toggleTask(${it.id})" /><strong>${escapeHtml(it.text)}</strong></label></div>`
+      ).join("");
+
+    box.innerHTML = `
+      <div class="card-head">
+        <h2>Als Nächstes</h2>
+        <button type="button" class="btn-tool" style="min-height:38px;" onclick="showAddTask=!showAddTask; renderNextActions();">+ Aufgabe</button>
+      </div>
+      <div class="next-list">${rows}</div>
+      ${more > 0 ? `<button type="button" class="btn secondary" style="margin-top:9px; min-height:44px; font-size:0.88rem;" onclick="showAllNext=true; renderNextActions();">Alle ${items.length} anzeigen</button>` : ""}
+      ${showAllNext && items.length > 3 ? `<button type="button" class="btn secondary" style="margin-top:9px; min-height:44px; font-size:0.88rem;" onclick="showAllNext=false; renderNextActions();">Weniger</button>` : ""}
+      ${showAddTask ? `<form style="display:flex; gap:8px; margin-top:9px;" onsubmit="addTask(event)"><input type="text" id="new-task-inp" placeholder="Neue Aufgabe..." required /><button type="submit" class="btn" style="width:auto; min-width:64px; min-height:46px;">OK</button></form>` : ""}
+    `;
+  }
+
+  function renderStackHTML(h) {
+    const d = h.dadant, isAbl = h.hiveType === "ableger";
+    const hrCount = isAbl ? 0 : d.honeySupers.length;
+    let supers = "";
+    for (let i = hrCount - 1; i >= 0; i--) {
+      const hr = d.honeySupers[i];
+      supers += `<div class="dd-hr"><div class="dd-hr-row"><span>HR ${i + 1}</span><span>${hr.fill}%</span></div><div class="dd-hr-bar"><div class="dd-hr-fill fill-${hr.status}" style="width:${Math.max(5, Math.min(100, hr.fill))}%"></div></div></div>`;
+    }
+    let frames = "";
+    const maxF = isAbl ? 6 : (d.maxBroodFrames || 12);
+    const bf = Math.max(0, Math.min(maxF, d.broodFrames || 0));
+    for (let f = 1; f <= maxF; f++) {
+      frames += `<div class="dd-frame ${f <= bf ? "brood" : ""}"></div>`;
+      if (d.schied && f === bf && bf < maxF) frames += `<div class="dd-schied"></div>`;
+    }
+    const wDays = getWindelDays(d);
+    return `
+      <div class="dadant-stack ${isAbl ? "is-ableger" : ""}">
+        <div class="dd-lid">
+          <span class="dd-lid-name"><span class="q-dot dot-${h.queenColor || "pink"}"></span>${escapeHtml(h.name)}</span>
+          <span class="st-dot ${h.status}"></span>
+        </div>
+        ${d.futterzarge ? `<div class="dd-feeder">Fütterer</div>` : ""}
+        ${supers}
+        ${!isAbl && d.bienenflucht ? `<div class="dd-escape"></div>` : ""}
+        ${!isAbl && d.asg ? `<div class="dd-asg"></div>` : ""}
+        <div class="dd-br">
+          <div class="dd-br-head"><span>${typeof d.weightOneSideKg === "number" ? `~${Math.round(d.weightOneSideKg * 2)} kg` : (isAbl ? "Abl" : "BR")}</span><span>${bf} W</span></div>
+          <div class="dd-frames">${frames}</div>
+        </div>
+        <div class="dd-floor"><div class="dd-windel ${d.windel ? "in" : "out"}">${d.windel ? (wDays >= 1 ? `Windel · ${wDays} T.` : "Windel") : "Offen"}</div></div>
+      </div>`;
+  }
+
+  function renderBenches() {
+    const active = appState.activeStand;
+    const hives = getStandHives(active);
+    const benches = ((appState.standConfigs && appState.standConfigs[active]) || {}).benches || [];
+    const bySlot = new Map(hives.map(h => [`${h.position.benchId}:${h.position.slot}`, h]));
+    let seat = 0;
+
+    const html = benches.map((b, bi) => {
+      const cap = Math.max(1, Math.min(4, b.capacity || 3));
+      let occ = 0, slots = "";
+      for (let sl = 1; sl <= cap; sl++) {
+        seat++;
+        const h = bySlot.get(`${b.id}:${sl}`);
+        if (h) {
+          occ++;
+          const attn = analyzeAttention(h);
+          const br = computeBreeding(h);
+          const sw = getSwarmInfo(h);
+          const sel = positionEdit && moveHiveId === h.id;
+          const cls = [attn.severity >= 3 ? "attn-high" : (attn.severity >= 1 ? "attn-warn" : ""), sel ? "selected-move" : ""].filter(Boolean).join(" ");
+          const showFoot = sw.cells !== "none" || sw.active;
+          slots += `
+            <div class="hive-tile ${cls}" onclick="onHiveTileClick(${h.id})">
+              <div class="tile-meta">
+                <span style="display:inline-flex; align-items:center; gap:3px;">
+                  <span class="seat-badge">#${seat}</span>
+                  ${br.verdict === "top" ? ICONS.crown(14) : ""}
+                  ${attn.severity >= 3 ? ICONS.alert(14) : ""}
+                </span>
+                <span class="hr-chip ${h.hiveType === "ableger" ? "ableger" : (h.dadant.honeySupers.length === 0 ? "zero" : "")}">${h.hiveType === "ableger" ? "Abl" : `${h.dadant.honeySupers.length} HR`}</span>
+              </div>
+              ${renderStackHTML(h)}
+              ${showFoot && sw.label ? `<div class="tile-pill-foot ${sw.status}">${escapeHtml(sw.label)}</div>` : ""}
+            </div>`;
+        } else {
+          const drop = positionEdit && moveHiveId !== null;
+          slots += `<div class="empty-slot ${drop ? "can-drop" : ""}" onclick="onEmptySlotClick('${escapeHtml(b.id)}', ${sl})"><span class="seat-badge">#${seat}</span><span style="font-size:1.25rem;">${drop ? "&#8595;" : "+"}</span><span>${drop ? "Hierher" : "Frei"}</span></div>`;
+        }
+      }
+      const base = cap === 1
+        ? `<div class="bench-stones"><div class="bench-stone"></div><div class="bench-stone"></div></div>`
+        : `<div class="bench-beam"></div><div class="bench-legs"><div class="bench-leg"></div><div class="bench-leg"></div></div>`;
+      return `
+        <div>
+          <div class="bench-head">
+            <span>${escapeHtml(b.name)}</span>
+            <div class="bench-head-right">
+              <span class="cap-pill">${occ}/${cap}</span>
+              ${positionEdit ? `
+                <button type="button" class="btn-mini" onclick="renameBench('${escapeHtml(b.id)}')" title="Umbenennen">&#9998;</button>
+                <button type="button" class="btn-mini" onclick="moveBench('${escapeHtml(b.id)}', -1)" ${bi === 0 ? "disabled" : ""}>&uarr;</button>
+                <button type="button" class="btn-mini" onclick="moveBench('${escapeHtml(b.id)}', 1)" ${bi === benches.length - 1 ? "disabled" : ""}>&darr;</button>
+                ${occ === 0 && benches.length > 1 ? `<button type="button" class="btn-mini del" onclick="deleteEmptyBench('${escapeHtml(b.id)}')">&times;</button>` : ""}
+              ` : ""}
+            </div>
+          </div>
+          <div class="bench-slots bench-cols-${cap}">${slots}</div>
+          ${base}
+        </div>`;
+    }).join("");
+
+    const canDelStand = positionEdit && hives.length === 0 && appState.stands.length > 1;
+    document.getElementById("stand-benches-view").innerHTML = `
+      <div class="stage">
+        <div class="stage-hint">
+          <span>${positionEdit ? (moveHiveId ? "Zielplatz oder Tausch-Volk tippen" : "Volk zum Umstellen tippen") : "Rückansicht · #1 links → rechts"}</span>
+          <span>&#8593; Flugloch vorne</span>
+        </div>
+        <div class="benches-wrap">${html}</div>
+        ${canDelStand ? `<button type="button" class="btn danger" style="margin-top:12px; min-height:46px;" onclick="deleteEmptyStand('${escapeHtml(active)}')">Leeren Stand „${escapeHtml(active)}“ entfernen</button>` : ""}
+      </div>`;
+  }
+
+  /* ==================== SEASONAL CONTROL BUILDER (SHARED BY RUNDGANG & DETAIL MODAL) ==================== */
+  function renderHiveControlsHTML(h, showAll) {
+    const d = h.dadant;
+    const isAbl = h.hiveType === "ableger";
+    const season = showAll ? "all" : getActiveSeason();
+    const g = getGentlenessStats(h);
+    const sw = getSwarmInfo(h);
+
+    const blocks = [];
+
+    // 1. Schwarmkontrolle (Priorität im Frühjahr, oder wenn Zellen aktiv)
+    if (!isAbl && (season === "spring" || season === "all" || d.swarmCells !== "none")) {
+      const sub = d.lastSwarmCheck ? `Letzte Kontrolle: ${formatDateDE(d.lastSwarmCheck)} (${sw.days === 0 ? "heute" : `vor ${sw.days} T.`})` : "Noch keine Kontrolle";
+      blocks.push(`
+        <div class="ctrl-box">
+          <div class="ctrl-title" style="margin-bottom:4px;"><span class="ic-chip">${ICONS.swarm}</span>7-Tage-Schwarmkontrolle</div>
+          <div class="ctrl-sub" style="margin-bottom:9px;">${sub}</div>
+          <div class="choice-3" style="margin-bottom:8px;">
+            <button type="button" class="choice-btn ${d.swarmCells === "none" ? "ok" : ""}" onclick="setSwarmCells(${h.id}, 'none')">Keine</button>
+            <button type="button" class="choice-btn ${d.swarmCells === "spielnaepfchen" ? "warn" : ""}" onclick="setSwarmCells(${h.id}, 'spielnaepfchen')">Spielnäpfchen</button>
+            <button type="button" class="choice-btn ${d.swarmCells === "bestiftet" || d.swarmCells === "verdeckelt" ? "high" : ""}" onclick="setSwarmCells(${h.id}, 'bestiftet')">Weiselzellen!</button>
+          </div>
+          <button type="button" class="btn secondary" style="min-height:44px; font-size:0.88rem;" onclick="markSwarmOk(${h.id})">&#10003; Kontrolle heute OK</button>
+        </div>`);
+    }
+
+    // 2. Honigräume (Frühjahr, Spätsommer, Alle – oder wenn HR > 0)
+    if (isAbl) {
+      blocks.push(`
+        <div class="ctrl-box" style="background:var(--green-soft); border-color:#86EFAC;">
+          <div class="ctrl-row">
+            <div><div class="ctrl-title" style="color:var(--green);">Ablegerkasten (6er, ½ breit)</div><div class="ctrl-sub">Ohne Honigräume</div></div>
+            <button type="button" class="btn-tool" onclick="switchHiveType(${h.id}, 'dadant')">In 12er umlogieren</button>
+          </div>
+        </div>`);
+    } else if (season !== "winter" || d.honeySupers.length > 0) {
+      let hrRows = "";
+      for (let i = d.honeySupers.length - 1; i >= 0; i--) {
+        const hr = d.honeySupers[i];
+        hrRows += `<div style="display:flex; gap:7px; align-items:center; margin-top:8px;"><strong style="min-width:44px; font-size:0.86rem;">HR ${i + 1}</strong><select style="min-height:42px; padding:6px; flex:1;" onchange="setSuperField(${h.id},${i},'status',this.value)"><option value="ausbau" ${hr.status === "ausbau" ? "selected" : ""}>Ausbau</option><option value="eingetragen" ${hr.status === "eingetragen" ? "selected" : ""}>Eingetragen</option><option value="verdeckelt" ${hr.status === "verdeckelt" ? "selected" : ""}>Verdeckelt</option></select><input type="number" min="0" max="100" step="10" value="${hr.fill}" style="width:68px; min-height:42px; padding:6px; text-align:center;" onchange="setSuperField(${h.id},${i},'fill',this.value)"/><strong>%</strong></div>`;
+      }
+      blocks.push(`
+        <div class="ctrl-box">
+          <div class="ctrl-row">
+            <div class="ctrl-title"><span class="ic-chip">${ICONS.superBox}</span><div>Honigräume<div class="ctrl-sub">${d.honeySupers.length} Halbzargen</div></div></div>
+            <div class="step-group">
+              <button type="button" class="btn-step" onclick="openHarvestModal(${h.id})" ${d.honeySupers.length === 0 ? "disabled" : ""}>&minus;</button>
+              <span class="step-val">${d.honeySupers.length}</span>
+              <button type="button" class="btn-step gold" onclick="adjustSuper(${h.id}, 1)">+</button>
+            </div>
+          </div>
+          ${hrRows}
+        </div>`);
+    }
+
+    // 3. Wiegen + Gewichtskurve (Priorität im Winter & Spätsommer, oder Alle)
+    if (season === "winter" || season === "summer" || season === "all") {
+      blocks.push(`
+        <div class="ctrl-box">
+          <div class="ctrl-row">
+            <div class="ctrl-title"><span class="ic-chip">${ICONS.scale}</span><div>Wiegen (einseitig)<div class="ctrl-sub">${typeof d.weightOneSideKg === "number" ? `≈ ${(d.weightOneSideKg * 2).toFixed(1).replace(".", ",")} kg gesamt${d.weightDate ? ` · ${formatDateDE(d.weightDate)}` : ""}` : `Ziel: ${d.weightTargetOneSideKg || 20} kg eins.`}</div></div></div>
+            <div class="step-group">
+              <button type="button" class="btn-step" onclick="stepWeight(${h.id}, -0.5)">&minus;</button>
+              <span class="step-val" style="min-width:54px;">${typeof d.weightOneSideKg === "number" ? d.weightOneSideKg.toFixed(1).replace(".", ",") : "–"}</span>
+              <button type="button" class="btn-step gold" onclick="stepWeight(${h.id}, 0.5)">+</button>
+            </div>
+          </div>
+          ${renderWeightSparkline(d)}
+          ${typeof d.weightOneSideKg === "number" ? `<div style="display:flex; justify-content:space-between; align-items:center; margin-top:9px;"><span class="badge ${d.weightOneSideKg < 13 ? "no" : (d.weightOneSideKg < 15 ? "warn" : "ok")}">${d.weightOneSideKg < 13 ? "Futter knapp!" : (d.weightOneSideKg < 15 ? "Prüfen" : "Gut versorgt")}</span><button type="button" class="btn-tool" style="min-height:38px;" onclick="logWeight(${h.id})">In Stockkarte</button></div>` : ""}
+        </div>`);
+    }
+
+    // 4. Brutwaben vor Schied (immer nützlich)
+    blocks.push(`
+      <div class="ctrl-box">
+        <div class="ctrl-row">
+          <div class="ctrl-title"><span class="ic-chip">${ICONS.frame}</span><div>Brutwaben<div class="ctrl-sub">Vor Schied (max. ${d.maxBroodFrames})</div></div></div>
+          <div class="step-group">
+            <button type="button" class="btn-step" onclick="stepFrames(${h.id}, -1)" ${d.broodFrames <= 1 ? "disabled" : ""}>&minus;</button>
+            <span class="step-val">${d.broodFrames}</span>
+            <button type="button" class="btn-step gold" onclick="stepFrames(${h.id}, 1)" ${d.broodFrames >= d.maxBroodFrames ? "disabled" : ""}>+</button>
+          </div>
+        </div>
+      </div>`);
+
+    // 5. Schnelle Toggles (saisonal gefiltert, wenn nicht Alle)
+    const toggles = [
+      `<button type="button" class="toggle-tile ${d.windel ? "on" : ""}" onclick="toggleFlag(${h.id}, 'windel')"><span>Windel</span><span>${d.windel ? `${getWindelDays(d)} T.` : "AUS"}</span></button>`,
+      `<button type="button" class="toggle-tile ${d.schied ? "on" : ""}" onclick="toggleFlag(${h.id}, 'schied')"><span>Schied</span><span>${d.schied ? "AN" : "AUS"}</span></button>`
+    ];
+    if (season === "summer" || season === "all" || d.futterzarge) toggles.push(`<button type="button" class="toggle-tile ${d.futterzarge ? "on" : ""}" onclick="toggleFlag(${h.id}, 'futterzarge')"><span>Fütterer</span><span>${d.futterzarge ? "AN" : "AUS"}</span></button>`);
+    if (!isAbl && (season !== "winter" || d.asg)) toggles.push(`<button type="button" class="toggle-tile ${d.asg ? "on" : ""}" onclick="toggleFlag(${h.id}, 'asg')"><span>ASG</span><span>${d.asg ? "AN" : "AUS"}</span></button>`);
+    if (!isAbl && (season === "summer" || season === "all" || d.bienenflucht)) toggles.push(`<button type="button" class="toggle-tile ${d.bienenflucht ? "on" : ""}" onclick="toggleFlag(${h.id}, 'bienenflucht')"><span>Flucht</span><span>${d.bienenflucht ? "AN" : "AUS"}</span></button>`);
+    blocks.push(`<div class="toggle-grid">${toggles.join("")}</div>`);
+
+    // 6. Varroa-Windel-Rechner (sobald Windel drin)
+    if (d.windel) {
+      if (windelHiveId !== h.id) { windelHiveId = h.id; windelMites = 0; windelDays = Math.max(1, getWindelDays(d) || 3); }
+      const rate = Math.round((windelMites / Math.max(1, windelDays)) * 10) / 10;
+      const ve = getVarroaEval(rate);
+      blocks.push(`
+        <div class="varroa-box">
+          <div class="ctrl-title" style="margin-bottom:6px;">Varroa-Milbenrechner</div>
+          <div class="ctrl-row" style="margin-bottom:8px;">
+            <span style="font-size:0.86rem; font-weight:800;">Liegedauer (Tage)</span>
+            <div class="step-group">
+              <button type="button" class="btn-step" style="min-width:44px; min-height:42px;" onclick="stepWindelDays(-1)">&minus;</button>
+              <span class="step-val" style="min-width:34px;">${windelDays}</span>
+              <button type="button" class="btn-step gold" style="min-width:44px; min-height:42px;" onclick="stepWindelDays(1)">+</button>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1.2fr 1fr 1fr; gap:6px; align-items:center;">
+            <button type="button" class="btn-step" style="min-width:0; min-height:44px; font-size:0.9rem; padding:0;" onclick="stepWindelMites(-5)">&minus;5</button>
+            <button type="button" class="btn-step" style="min-width:0; min-height:44px; padding:0;" onclick="stepWindelMites(-1)">&minus;</button>
+            <input type="number" min="0" max="999" value="${windelMites}" style="min-height:44px; text-align:center; font-weight:900; padding:4px;" onchange="windelMites=Math.max(0,parseInt(this.value,10)||0); renderActivePanels();" />
+            <button type="button" class="btn-step gold" style="min-width:0; min-height:44px; padding:0;" onclick="stepWindelMites(1)">+</button>
+            <button type="button" class="btn-step gold" style="min-width:0; min-height:44px; font-size:0.9rem; padding:0;" onclick="stepWindelMites(5)">+5</button>
+          </div>
+          <div class="varroa-banner ${ve.level}"><span>${rate.toFixed(1).replace(".", ",")} Milben/Tag</span><span>${ve.label}</span></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="btn secondary" style="min-height:44px; font-size:0.86rem;" onclick="saveWindel(${h.id}, false)">Speichern</button>
+            <button type="button" class="btn" style="min-height:44px; font-size:0.86rem;" onclick="saveWindel(${h.id}, true)">Speichern &amp; raus</button>
+          </div>
+        </div>`);
+    } else if (d.varroaLastCount && d.varroaLastCount.date) {
+      const ve = getVarroaEval(d.varroaLastCount.perDay, d.varroaLastCount.date);
+      blocks.push(`<div class="ctrl-box" style="display:flex; justify-content:space-between; align-items:center;"><div><strong style="font-size:0.88rem;">Letzte Windel</strong><div class="ctrl-sub">${formatDateDE(d.varroaLastCount.date)} · ${d.varroaLastCount.mites} M / ${d.varroaLastCount.days} T.</div></div><span class="badge ${ve.level === "high" ? "no" : (ve.level === "warn" ? "warn" : "ok")}">${d.varroaLastCount.perDay.toFixed(1).replace(".", ",")} M/Tag</span></div>`);
+    }
+
+    // 7. Gutmütigkeit heute (Schnell-Leiste im Frühjahr/Spätsommer/Alle)
+    if (season !== "winter") {
+      const curG = g.log[0] ? g.log[0].score : g.rounded;
+      blocks.push(`
+        <div class="ctrl-box">
+          <div class="ctrl-row" style="margin-bottom:8px;">
+            <span class="ctrl-title">${ICONS.gentle(22, g.rounded)} Gutmütigkeit heute</span>
+            <span class="ctrl-sub" style="margin:0;">Ø ${g.avg.toFixed(1).replace(".", ",")}/5${currentWeatherTag() ? ` · ${currentWeatherTag().tempC}°C` : ""}</span>
+          </div>
+          <div class="dots-bar">${[1, 2, 3, 4, 5].map(i => `<button type="button" class="dot-btn ${i <= curG ? "on " + dotColor(curG, "green") : ""}" onclick="setGentleness(${h.id}, ${i})">${i}</button>`).join("")}</div>
+        </div>`);
+    }
+
+    return blocks.join("");
+  }
+
+  /* ==================== STAND-RUNDGANG (SWIPE + WAKELOCK) ==================== */
+  async function requestWakeLock() {
+    try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {}
+  }
+  function releaseWakeLock() {
+    try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
+  }
+
+  function openRundgang(startHiveId = null) {
+    const list = getStandHives(appState.activeStand);
+    if (!list.length) { showToast("Keine Völker an diesem Stand"); return; }
+    rundgangIdx = startHiveId ? Math.max(0, list.findIndex(h => h.id === startHiveId)) : 0;
+    rundgangShowAll = false;
+    document.getElementById("rundgang-overlay").classList.add("open");
+    requestWakeLock();
+    haptic(18);
+    renderRundgang();
+  }
+
+  function closeRundgang() {
+    if (isRecording) stopAudioRecording();
+    releaseWakeLock();
+    document.getElementById("rundgang-overlay").classList.remove("open");
+  }
+
+  function stepRundgang(dir) {
+    const list = getStandHives(appState.activeStand);
+    const next = rundgangIdx + dir;
+    if (next < 0 || next >= list.length) return;
+    rundgangIdx = next;
+    haptic(12);
+    renderRundgang();
+  }
+
+  function toggleRundgangShowAll() {
+    rundgangShowAll = !rundgangShowAll;
+    haptic(10);
+    renderRundgang();
+  }
+
+  function renderRundgang() {
+    const list = getStandHives(appState.activeStand);
+    if (!list.length) { closeRundgang(); return; }
+    rundgangIdx = Math.max(0, Math.min(list.length - 1, rundgangIdx));
+    const h = list[rundgangIdx];
+    const attn = analyzeAttention(h);
+    const eff = getActiveSeason();
+    const w = currentWeatherTag();
+
+    document.getElementById("rg-top-title").textContent = `${h.name} · #${rundgangIdx + 1} von ${list.length}`;
+    document.getElementById("rg-top-meta").textContent = `${SEASON_LABELS[eff]} · ${w ? w.text : "Wetter offline"} · Display aktiv`;
+    document.getElementById("rg-progress-fill").style.width = `${Math.round(((rundgangIdx + 1) / list.length) * 100)}%`;
+    document.getElementById("rg-prev-btn").disabled = rundgangIdx === 0;
+    document.getElementById("rg-next-btn").disabled = rundgangIdx === list.length - 1;
+    const allBtn = document.getElementById("rg-all-btn");
+    allBtn.textContent = rundgangShowAll ? "Saison-Fokus" : "Alle Regler";
+
+    document.getElementById("rg-body").innerHTML = `
+      <div class="rg-hive-banner">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <span class="q-dot dot-${h.queenColor || "pink"}" style="width:16px; height:16px;"></span>
+          <div style="min-width:0;">
+            <strong style="font-size:1.05rem;">${escapeHtml(h.name)}</strong>
+            <div style="font-size:0.8rem; color:var(--ink-muted); font-weight:700;">${escapeHtml(h.queen)}${attn.summary ? ` · ${escapeHtml(attn.summary)}` : ""}</div>
+          </div>
+        </div>
+        <button type="button" class="btn-tool" style="min-height:38px;" onclick="openDetailModal(${h.id}, 'karte')">Karte</button>
+      </div>
+      ${renderHiveControlsHTML(h, rundgangShowAll)}
+      <div style="text-align:center; font-size:0.76rem; color:var(--ink-muted); font-weight:700; margin-top:6px;">&larr; Links / Rechts wischen für nächstes Volk &rarr;</div>
+    `;
+  }
+
+  /* Touch Swipe im Stand-Rundgang */
+  let touchX0 = null, touchY0 = null;
+  document.getElementById("rg-body").addEventListener("touchstart", (e) => {
+    if (e.touches.length === 1) { touchX0 = e.touches[0].clientX; touchY0 = e.touches[0].clientY; }
+  }, { passive: true });
+  document.getElementById("rg-body").addEventListener("touchend", (e) => {
+    if (touchX0 === null) return;
+    const dx = e.changedTouches[0].clientX - touchX0;
+    const dy = e.changedTouches[0].clientY - touchY0;
+    touchX0 = null; touchY0 = null;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      stepRundgang(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+
+  /* ==================== DETAIL MODAL ==================== */
+  function openDetailModal(id, tab = "beute") {
+    detailHiveId = id;
+    detailTab = tab;
+    detailShowAll = false;
+    renderDetailModal();
+    document.getElementById("detail-modal").classList.add("open");
+  }
+  function setDetailTab(tab) { detailTab = tab; renderDetailModal(); }
+  function stepDetailHive(dir) {
+    const cur = appState.hives.find(x => x.id === detailHiveId);
+    if (!cur) return;
+    const list = getStandHives(cur.position.stand || appState.activeStand);
+    const idx = list.findIndex(x => x.id === cur.id) + dir;
+    if (idx < 0 || idx >= list.length) return;
+    detailHiveId = list[idx].id;
+    haptic(12);
+    renderDetailModal();
+  }
+
+  function renderDetailModal() {
+    const h = appState.hives.find(x => x.id === detailHiveId);
+    if (!h) return;
+    const d = h.dadant, b = computeBreeding(h);
+    const list = h.archived ? [h] : getStandHives(h.position.stand || appState.activeStand);
+    const idx = list.findIndex(x => x.id === h.id);
+    document.getElementById("detail-title").textContent = h.name;
+    document.getElementById("detail-sub").textContent = `${!h.archived && list.length > 1 ? `#${idx + 1}/${list.length} · ` : ""}${h.queen}`;
+    document.getElementById("detail-prev-btn").disabled = idx <= 0;
+    document.getElementById("detail-next-btn").disabled = idx < 0 || idx >= list.length - 1;
+    ["beute", "bewertung", "karte"].forEach(t => document.getElementById("dtab-" + t).classList.toggle("active", detailTab === t));
+    const el = document.getElementById("detail-body");
+
+    if (detailTab === "beute") {
+      const eff = getActiveSeason();
+      el.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="badge blue">Fokus: ${detailShowAll ? "Alle Regler" : SEASON_LABELS[eff]}</span>
+          <button type="button" class="btn-tool" style="min-height:36px; font-size:0.8rem;" onclick="detailShowAll=!detailShowAll; renderDetailModal();">${detailShowAll ? "Saison-Fokus" : "Alle Regler zeigen"}</button>
+        </div>
+        ${renderHiveControlsHTML(h, detailShowAll)}
+        <details class="collapsible">
+          <summary><span>Beuten-Details, Flugloch &amp; Standort<span style="display:block; font-size:0.76rem; color:var(--ink-muted); font-weight:700;">Flugloch: ${d.flugloch === "eingeengt" ? "Klein" : (d.flugloch === "maeusegitter" ? "Mäusegitter" : "Offen")} · ${escapeHtml(h.position.stand)}</span></span><span>&#9662;</span></summary>
+          <div class="collapsible-body">
+            <div style="margin:9px 0 11px;">
+              <div style="font-size:0.84rem; font-weight:800; margin-bottom:6px;">Flugloch</div>
+              <div class="choice-3">
+                <button type="button" class="choice-btn ${d.flugloch === "eingeengt" ? "warn" : ""}" onclick="setFlugloch(${h.id}, 'eingeengt')">Klein</button>
+                <button type="button" class="choice-btn ${d.flugloch === "maeusegitter" ? "ok" : ""}" onclick="setFlugloch(${h.id}, 'maeusegitter')">Mäusegitter</button>
+                <button type="button" class="choice-btn ${d.flugloch === "offen" ? "ok" : ""}" onclick="setFlugloch(${h.id}, 'offen')">Offen</button>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+              <input type="text" value="${escapeHtml(h.name)}" onchange="updateMeta(${h.id}, 'name', this.value)" />
+              <input type="text" value="${escapeHtml(h.queen)}" onchange="updateMeta(${h.id}, 'queen', this.value)" />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <select onchange="updateMeta(${h.id}, 'queenColor', this.value)">${["white","yellow","red","green","blue","pink"].map(c => `<option value="${c}" ${h.queenColor === c ? "selected" : ""}>${COLOR_DE[c]}</option>`).join("")}</select>
+              <select onchange="moveToStand(${h.id}, this.value)">${appState.stands.map(st => `<option value="${escapeHtml(st)}" ${st === h.position.stand ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}</select>
+            </div>
+          </div>
+        </details>`;
+      return;
+    }
+
+    if (detailTab === "bewertung") {
+      const tapDots = (cur, col, fn) => `<div class="dots-bar">${[1, 2, 3, 4, 5].map(i => `<button type="button" class="dot-btn ${i <= cur ? "on " + col : ""}" onclick="${fn}(${h.id}, ${i})">${i}</button>`).join("")}</div>`;
+      const lastG = b.gentlenessLog[0] ? b.gentlenessLog[0].score : b.gentleness;
+      el.innerHTML = `
+        <div class="choice-3" style="margin-bottom:11px;">
+          <button type="button" class="choice-btn ${h.status === "stark" ? "ok" : ""}" onclick="setStatus(${h.id}, 'stark')">Stark</button>
+          <button type="button" class="choice-btn ${h.status === "beobachten" ? "warn" : ""}" onclick="setStatus(${h.id}, 'beobachten')">Beobachten</button>
+          <button type="button" class="choice-btn ${h.status === "kritisch" ? "high" : ""}" onclick="setStatus(${h.id}, 'kritisch')">Kritisch</button>
+        </div>
+        <div class="ctrl-box">
+          <div class="ctrl-row" style="margin-bottom:8px;"><span class="ctrl-title">${ICONS.gentle(26, b.gentleness)} Gutmütigkeit</span><strong style="font-size:0.9rem;">Ø ${b.gentlenessAvg.toFixed(1).replace(".", ",")}/5 (${b.gentlenessCount}×)</strong></div>
+          ${tapDots(lastG, dotColor(lastG, "green"), "setGentleness")}
+          <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:9px;">
+            ${b.gentlenessLog.slice(0, 8).map((e, i) => `<span class="trend-chip ${e.score >= 4 ? "c-green" : (e.score === 3 ? "c-gold" : "c-red")}">${e.date ? formatDateDE(e.date).slice(0, 5) : "Start"}: <strong>${e.score}</strong>${e.weather ? ` · ${escapeHtml(e.weather)}` : ""}${b.gentlenessLog.length > 1 ? `<button type="button" style="border:none;background:none;color:inherit;font-weight:900;cursor:pointer;" onclick="delGentleness(${h.id},${i})">&times;</button>` : ""}</span>`).join("")}
+          </div>
+        </div>
+        <div class="ctrl-box">
+          <div class="ctrl-row" style="margin-bottom:8px;"><span class="ctrl-title">${ICONS.honey(26, b.honey)} Honigertrag</span><span>${HONEY_LABELS[b.honey]}${b.honeyKg ? ` · ${b.honeyKg} kg` : ""}</span></div>
+          ${tapDots(b.honey, dotColor(b.honey, "gold"), "setHoneyRating")}
+        </div>
+        <div class="ctrl-box">
+          <div class="ctrl-row" style="margin-bottom:8px;"><span class="ctrl-title">${ICONS.varroa(26, b.varroa)} Varroatoleranz</span><span>${VARROA_LABELS[b.varroa]} (${b.varroa}/5)</span></div>
+          ${tapDots(b.varroa, dotColor(b.varroa, "blue"), "setVarroaRating")}
+        </div>
+        <div class="ctrl-box" style="display:flex; justify-content:space-between; align-items:center;">
+          <div><strong>Weiterzucht</strong><div class="ctrl-sub">${b.score} / 100 Punkte</div></div>
+          <span class="badge ${b.verdict}" style="font-size:0.9rem; padding:6px 12px;">${b.verdict === "top" ? ICONS.crown(15, "#1A1714") : ""} ${b.verdict === "top" ? "Top-Zuchtvolk" : (b.verdict === "ok" ? "Geeignet" : "Nicht nachziehen")}</span>
+        </div>
+        <div class="ctrl-box"><div class="ctrl-row"><strong>Ertrag (kg)</strong><div class="step-group"><button type="button" class="btn-step" onclick="stepHoneyKg(${h.id}, -2)">&minus;</button><span class="step-val">${b.honeyKg}</span><button type="button" class="btn-step gold" onclick="stepHoneyKg(${h.id}, 2)">+</button></div></div></div>`;
+      return;
+    }
+
+    // Tab: Karte & Stammbaum
+    const lin = h.lineage || { sourceType: "bestand", parentHiveId: null, breeder: "", year: 2026, queenHistory: [] };
+    const others = appState.hives.filter(x => x.id !== h.id);
+    el.innerHTML = `
+      <div class="ctrl-box">
+        <div class="ctrl-row" style="margin-bottom:8px;"><strong>Abstammung</strong><span class="badge ok">${SOURCE_LABELS[lin.sourceType] || "Bestand"}</span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <select onchange="updateLineage(${h.id}, 'sourceType', this.value)">${Object.entries(SOURCE_LABELS).map(([k, v]) => `<option value="${k}" ${lin.sourceType === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+          <select onchange="updateLineage(${h.id}, 'parentHiveId', this.value)" ${lin.sourceType !== "ableger" ? "disabled" : ""}><option value="">Kein Muttervolk</option>${others.map(p => `<option value="${p.id}" ${lin.parentHiveId === p.id ? "selected" : ""}>Aus ${escapeHtml(p.name)}</option>`).join("")}</select>
+        </div>
+        <div style="display:grid; grid-template-columns:2fr 1fr; gap:8px; margin-bottom:8px;">
+          <input type="text" value="${escapeHtml(lin.breeder || "")}" placeholder="Züchter / Linie" onchange="updateLineage(${h.id}, 'breeder', this.value)" />
+          <input type="number" value="${lin.year || 2026}" onchange="updateLineage(${h.id}, 'year', parseInt(this.value, 10) || 2026)" />
+        </div>
+        <button type="button" class="btn secondary" style="min-height:44px; font-size:0.86rem; margin-bottom:8px;" onclick="promptRequeen(${h.id})">&#8635; Königin umweiseln</button>
+        <button type="button" class="btn ${h.archived ? "" : "danger"}" style="min-height:44px; font-size:0.86rem;" onclick="toggleArchive(${h.id})">${h.archived ? "Wieder aktivieren" : "Auflösen / archivieren (bleibt im Stammbaum)"}</button>
+      </div>
+      <button type="button" class="btn" style="margin-bottom:12px;" onclick="closeModal('detail-modal'); openEntryModal(${h.id})">+ Durchsicht</button>
+      ${h.entries.map((e, i) => `
+        <div class="timeline-item">
+          <div>
+            <strong style="font-size:0.82rem; color:var(--honey-dark);">${formatDateDE(e.date)}</strong>
+            ${e.weather ? `<span class="weather-pill-mini">${escapeHtml(e.weather)}</span>` : ""}
+            <div style="font-size:0.92rem; margin-top:3px;">${escapeHtml(e.text)}</div>
+          </div>
+          <button type="button" class="btn-mini" onclick="delEntry(${h.id}, ${i})">&times;</button>
+        </div>`).join("") || `<p style="color:var(--ink-muted);">Noch keine Einträge.</p>`}
+      <div class="ctrl-box" style="background:#FFF6F6; border-color:#FCA5A5; margin-top:14px;">
+        <button type="button" class="btn danger" style="min-height:46px;" onclick="openDeleteModal(${h.id})">Volk endgültig löschen...</button>
+      </div>`;
+  }
+
+  /* ==================== EVALUATION: OVERVIEW | CURVES | TREE ==================== */
+  function setEvalSub(sub) {
+    evalSub = sub;
+    ["overview", "curves", "tree"].forEach(s => {
+      document.getElementById("eval-tab-" + s).classList.toggle("active", s === sub);
+      document.getElementById(`eval-${s}-view`).style.display = s === sub ? "block" : "none";
+    });
+  }
+
+  function renderEvaluation() {
+    const active = getActiveHives();
+    const needs = [], ok = [];
+    active.forEach(h => { const a = analyzeAttention(h); if (a.severity >= 1) needs.push({ h, ...a }); else ok.push(h); });
+    needs.sort((a, b) => b.severity - a.severity);
+
+    const ranked = active.map(h => ({ h, b: computeBreeding(h) })).sort((a, b) => b.b.score - a.b.score);
+    const tops = ranked.filter(x => x.b.verdict === "top").length;
+
+    document.getElementById("eval-overview-view").innerHTML = `
+      <div class="card">
+        <div class="card-head"><h2>Aufmerksamkeit</h2><span class="badge ${needs.length ? "no" : "ok"}">${needs.length ? `${needs.length} offen` : "Alles OK"}</span></div>
+        <div class="next-list">
+          ${needs.map(({ h, severity, summary }) => `
+            <div class="next-row ${severity >= 3 ? "sev-high" : "sev-warn"}" onclick="openDetailModal(${h.id}, 'beute')">
+              <div class="next-row-main">${severity >= 3 ? ICONS.alert(22) : ICONS.eye(22)}<div><strong>${escapeHtml(h.name)}</strong> <span style="font-size:0.76rem; color:var(--ink-muted);">${escapeHtml(h.position.stand)}</span><span class="next-row-sub">${escapeHtml(summary)}</span></div></div>
+              <span style="font-size:1.3rem; color:var(--ink-muted);">&#8250;</span>
+            </div>`).join("")}
+        </div>
+        ${ok.length ? `<div style="display:flex; flex-wrap:wrap; gap:7px; margin-top:${needs.length ? 10 : 0}px;">${ok.map(h => `<button type="button" class="btn-tool" style="background:var(--green-soft); border-color:#86EFAC; color:var(--green); min-height:40px;" onclick="openDetailModal(${h.id}, 'beute')">${ICONS.check(15)} ${escapeHtml(h.name)}</button>`).join("")}</div>` : ""}
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Weiterzucht (Saison-Verlauf)</h2><span class="badge top">${ICONS.crown(14, "#1A1714")} ${tops} Top</span></div>
+        ${ranked.map(({ h, b }) => `
+          <div class="breed-card ${b.verdict === "top" ? "is-top" : ""}" onclick="openDetailModal(${h.id}, 'bewertung')">
+            <div class="ctrl-row">
+              <strong style="display:flex; align-items:center; gap:7px;">${b.verdict === "top" ? ICONS.crown(18) : `<span class="q-dot dot-${h.queenColor || "pink"}"></span>`}${escapeHtml(h.name)}</strong>
+              <span class="badge ${b.verdict}">${b.label}</span>
+            </div>
+            <div class="breed-grid">
+              <div class="trait-box">${ICONS.gentle(24, b.gentleness)}${renderDots5(b.gentleness, dotColor(b.gentleness, "green"))}<div class="mini-dots">${b.gentlenessLog.slice(0, 5).reverse().map(x => `<span class="mini-dot ${dotColor(x.score, "green")}"></span>`).join("")}<span style="font-size:0.68rem; font-weight:800; color:var(--ink-muted);">Ø${b.gentlenessAvg.toFixed(1).replace(".", ",")}</span></div></div>
+              <div class="trait-box">${ICONS.honey(24, b.honey)}${renderDots5(b.honey, dotColor(b.honey, "gold"))}${b.honeyKg ? `<span style="font-size:0.7rem; font-weight:800; color:var(--ink-mid);">${b.honeyKg} kg</span>` : ""}</div>
+              <div class="trait-box">${ICONS.varroa(24, b.varroa)}${renderDots5(b.varroa, dotColor(b.varroa, "blue"))}</div>
+            </div>
+          </div>`).join("")}
+      </div>`;
+
+    /* Tab 2b: Gewichtskurven aller Völker */
+    document.getElementById("eval-curves-view").innerHTML = `
+      <div class="card">
+        <div class="card-head"><h2>Gewicht &amp; Futtervorrat</h2><span class="badge blue">Ziel: 20 kg eins.</span></div>
+        ${active.map(h => {
+          const d = h.dadant;
+          const w = d.weightOneSideKg;
+          return `
+            <div class="ctrl-box" style="cursor:pointer;" onclick="openDetailModal(${h.id}, 'beute')">
+              <div class="ctrl-row">
+                <strong style="display:flex; align-items:center; gap:7px;"><span class="q-dot dot-${h.queenColor || "pink"}"></span>${escapeHtml(h.name)}</strong>
+                <span class="badge ${typeof w !== "number" ? "blue" : (w < 13 ? "no" : (w < 15 ? "warn" : "ok"))}">${typeof w === "number" ? `${w.toFixed(1).replace(".", ",")} kg (~${(w * 2).toFixed(0)} kg)` : "Noch nicht gewogen"}</span>
+              </div>
+              ${renderWeightSparkline(d)}
+            </div>`;
+        }).join("")}
+      </div>`;
+
+    /* Tab 2c: Horizontaler Stammbaum */
+    const hives = appState.hives;
+    const byId = new Map(hives.map(h => [h.id, h]));
+    const kidsMap = new Map();
+    const roots = [];
+    hives.forEach(h => {
+      const pid = h.lineage && h.lineage.parentHiveId;
+      if (pid && pid !== h.id && byId.has(pid)) { if (!kidsMap.has(pid)) kidsMap.set(pid, []); kidsMap.get(pid).push(h); }
+      else roots.push(h);
+    });
+    const hasActive = (h, seen = new Set()) => { if (seen.has(h.id)) return false; seen.add(h.id); return !h.archived || (kidsMap.get(h.id) || []).some(k => hasActive(k, new Set(seen))); };
+    const visRoots = roots.filter(r => treeFilter === "all" || hasActive(r)).sort((a, b) => (kidsMap.get(b.id) || []).length - (kidsMap.get(a.id) || []).length || a.id - b.id);
+    const seen = new Set();
+    const renderNode = (h, depth) => {
+      if (seen.has(h.id) || depth > 8) return "";
+      seen.add(h.id);
+      const lin = h.lineage || { sourceType: "bestand" };
+      const b = computeBreeding(h);
+      const kids = (kidsMap.get(h.id) || []).filter(k => treeFilter === "all" || hasActive(k));
+      const cls = [h.archived ? "is-archived" : (lin.sourceType === "zugekauft" ? "is-bought" : (depth === 0 && kids.length ? "is-root" : "")), kids.length ? "has-kids" : ""].filter(Boolean).join(" ");
+      return `
+        <div class="htree-branch">
+          <div class="htree-node ${cls}" onclick="openDetailModal(${h.id}, 'karte')">
+            <div class="ctrl-row" style="margin-bottom:4px;">
+              <strong style="font-size:0.9rem; display:flex; align-items:center; gap:5px;">${h.archived ? "&#10013; " : `<span class="q-dot dot-${h.queenColor || "pink"}"></span>`}${escapeHtml(h.name)}</strong>
+              ${!h.archived ? ICONS.gentle(19, b.gentleness) : ""}
+            </div>
+            <div style="font-size:0.74rem; color:var(--ink-mid); font-weight:700;">${SOURCE_LABELS[lin.sourceType] || "Bestand"} ${lin.year || ""} · ${escapeHtml(h.queen)}</div>
+          </div>
+          ${kids.length ? `<div class="htree-children">${kids.map(k => `<div class="htree-child">${renderNode(k, depth + 1)}</div>`).join("")}</div>` : ""}
+        </div>`;
+    };
+    document.getElementById("eval-tree-view").innerHTML = `
+      <div class="card">
+        <div class="card-head"><h2>Stammbaum</h2><span style="font-size:0.76rem; color:var(--ink-muted); font-weight:700;">&harr; seitlich wischen</span></div>
+        <div class="segmented" style="max-width:290px; margin-bottom:12px;">
+          <button type="button" class="seg-btn ${treeFilter === "active" ? "active" : ""}" onclick="treeFilter='active'; renderEvaluation();">Aktive Linien</button>
+          <button type="button" class="seg-btn ${treeFilter === "all" ? "active" : ""}" onclick="treeFilter='all'; renderEvaluation();">Alle (+ Archiv)</button>
+        </div>
+        <div class="htree-scroll"><div class="htree-roots">${visRoots.map(r => renderNode(r, 0)).join("") || "<p>Keine Linien.</p>"}</div></div>
+      </div>`;
+  }
+
+  function renderBook() {
+    const rows = [];
+    appState.hives.forEach(h => h.entries.forEach(e => {
+      if (e.treatment || /oxalsäure|formicpro|ameisensäure|varromed|milchsäure/i.test(e.text)) {
+        rows.push({ date: e.date, hive: h.name, mittel: e.treatment ? e.treatment.mittel : (/formicpro/i.test(e.text) ? "Formicpro" : "Oxalsäure"), menge: e.treatment ? e.treatment.menge : ((e.text.match(/\d+\s*(ml|streifen)/i) || ["lt. Packung"])[0]) });
+      }
+    }));
+    rows.sort((a, b) => b.date.localeCompare(a.date));
+    document.getElementById("book-body").innerHTML = rows.map(r => `<tr><td>${formatDateDE(r.date)}</td><td><strong>${escapeHtml(r.hive)}</strong></td><td>${escapeHtml(r.mittel)}</td><td>${escapeHtml(r.menge)}</td></tr>`).join("");
+  }
+
+  function renderActivePanels() {
+    if (document.getElementById("rundgang-overlay").classList.contains("open")) renderRundgang();
+    if (detailHiveId !== null && document.getElementById("detail-modal").classList.contains("open")) renderDetailModal();
+  }
+
+  function renderAll() {
+    renderHeaderAndStand();
+    renderEvaluation();
+    renderBook();
+    renderActivePanels();
+  }
+
+  /* ==================== ACTIONS ==================== */
+  function switchTab(t, btn) {
+    document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+    document.getElementById("tab-" + t).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+  function selectStand(s) { appState.activeStand = s; moveHiveId = null; saveState(); }
+  function togglePositionEdit() {
+    positionEdit = !positionEdit; moveHiveId = null;
+    const b = document.getElementById("btn-edit-pos");
+    b.classList.toggle("active", positionEdit); b.textContent = positionEdit ? "Fertig" : "Umstellen";
+    renderBenches();
+  }
+
+  function onHiveTileClick(id) {
+    if (!positionEdit) { openDetailModal(id, "beute"); return; }
+    if (moveHiveId === null) { moveHiveId = id; renderBenches(); return; }
+    if (moveHiveId === id) { moveHiveId = null; renderBenches(); return; }
+    const a = appState.hives.find(x => x.id === moveHiveId), b = appState.hives.find(x => x.id === id);
+    if (a && b) {
+      [a.position.benchId, b.position.benchId] = [b.position.benchId, a.position.benchId];
+      [a.position.slot, b.position.slot] = [b.position.slot, a.position.slot];
+      moveHiveId = null; haptic(18); saveState(); writeBackIfConnected(); showToast("Plätze getauscht");
+    }
+  }
+  function onEmptySlotClick(benchId, slot) {
+    if (positionEdit && moveHiveId !== null) {
+      const h = appState.hives.find(x => x.id === moveHiveId);
+      if (h) { h.position.stand = appState.activeStand; h.position.benchId = benchId; h.position.slot = slot; moveHiveId = null; haptic(18); saveState(); writeBackIfConnected(); showToast(`${h.name} umgestellt`); }
+      return;
+    }
+    openAddHiveModal(benchId, slot);
+  }
+
+  function addTask(e) {
+    e.preventDefault();
+    const txt = document.getElementById("new-task-inp").value.trim();
+    if (!txt) return;
+    appState.tasks.unshift({ id: Date.now(), text: txt, done: false });
+    showAddTask = false; haptic(14); saveState(); writeBackIfConnected(); showToast("Aufgabe gespeichert");
+  }
+  function toggleTask(id) {
+    const t = appState.tasks.find(x => x.id === id);
+    if (!t) return;
+    const was = Boolean(t.done);
+    t.done = !was; haptic(16); saveState(); writeBackIfConnected();
+    if (!was) showToast("Erledigt", "Rückgängig", () => { const r = appState.tasks.find(x => x.id === id); if (r) { r.done = false; saveState(); showToast("Wiederhergestellt"); } });
+  }
+
+  function adjustSuper(id, delta) {
+    const h = appState.hives.find(x => x.id === id);
+    if (!h || h.dadant.honeySupers.length >= 6) return;
+    haptic(15);
+    h.dadant.honeySupers.push(makeSuper(h.dadant.honeySupers.length + 1, 10, "ausbau"));
+    h.dadant.asg = true;
+    const w = currentWeatherTag();
+    h.entries.unshift({ date: todayISO(), text: `HR ${h.dadant.honeySupers.length} aufgesetzt`, ...(w ? { weather: w.text } : {}) });
+    saveState(); writeBackIfConnected(); showToast(`${h.dadant.honeySupers.length}. HR aufgesetzt`);
+  }
+
+  let harvestHiveId = null, harvestKg = 11;
+  function openHarvestModal(id) {
+    const h = appState.hives.find(x => x.id === id);
+    if (!h || !h.dadant.honeySupers.length) return;
+    harvestHiveId = id;
+    const top = h.dadant.honeySupers[h.dadant.honeySupers.length - 1];
+    harvestKg = Math.max(1, Math.min(20, Math.round(((top.fill || 60) / 100) * 13)));
+    document.getElementById("harvest-title").textContent = `${h.name} · HR ${h.dadant.honeySupers.length} abnehmen`;
+    document.getElementById("harvest-sub").textContent = `${top.fill}% (${HR_LABELS[top.status] || top.status}) · Bisher: ${h.breeding.honeyKg || 0} kg`;
+    document.getElementById("harvest-kg-val").textContent = `${harvestKg} kg`;
+    document.getElementById("harvest-modal").classList.add("open");
+  }
+  function stepHarvestKg(d) { harvestKg = Math.max(1, Math.min(30, harvestKg + d)); document.getElementById("harvest-kg-val").textContent = `${harvestKg} kg`; }
+  function confirmRemoveSuper(kg) {
+    const h = appState.hives.find(x => x.id === harvestHiveId);
+    if (!h || !h.dadant.honeySupers.length) { closeModal("harvest-modal"); return; }
+    haptic(20);
+    const nr = h.dadant.honeySupers.length;
+    h.dadant.honeySupers.pop();
+    if (!h.dadant.honeySupers.length) h.dadant.asg = false;
+    const w = currentWeatherTag();
+    if (kg > 0) {
+      h.breeding.honeyKg = (h.breeding.honeyKg || 0) + kg;
+      h.entries.unshift({ date: todayISO(), text: `HR ${nr} abgenommen & geerntet: +${kg} kg (gesamt: ${h.breeding.honeyKg} kg)`, ...(w ? { weather: w.text } : {}) });
+      showToast(`HR abgenommen · +${kg} kg`);
+    } else {
+      h.entries.unshift({ date: todayISO(), text: `HR ${nr} abgenommen (${h.dadant.honeySupers.length} HR)`, ...(w ? { weather: w.text } : {}) });
+      showToast("HR abgenommen");
+    }
+    closeModal("harvest-modal"); saveState(); writeBackIfConnected();
+  }
+
+  function stepFrames(id, d) { const h = appState.hives.find(x => x.id === id); if (!h) return; haptic(12); h.dadant.broodFrames = Math.max(1, Math.min(h.dadant.maxBroodFrames, h.dadant.broodFrames + d)); h.gassen = `${h.dadant.broodFrames} Waben`; saveState(); writeBackIfConnected(); }
+  function setSuperField(id, idx, f, v) { const h = appState.hives.find(x => x.id === id); if (!h || !h.dadant.honeySupers[idx]) return; h.dadant.honeySupers[idx][f] = f === "fill" ? Math.max(0, Math.min(100, parseInt(v, 10) || 0)) : v; saveState(); writeBackIfConnected(); }
+  function toggleFlag(id, f) {
+    const h = appState.hives.find(x => x.id === id); if (!h) return;
+    haptic(14);
+    h.dadant[f] = !h.dadant[f];
+    if (f === "windel") {
+      h.dadant.windelSince = h.dadant.windel ? todayISO() : "";
+      if (h.dadant.windel) { windelHiveId = id; windelMites = 0; windelDays = 1; showToast("Windel-Timer gestartet"); }
+    }
+    saveState(); writeBackIfConnected();
+  }
+  function stepWeight(id, d) {
+    const h = appState.hives.find(x => x.id === id); if (!h) return;
+    haptic(10);
+    const base = typeof h.dadant.weightOneSideKg === "number" ? h.dadant.weightOneSideKg : (d > 0 ? 18 : 17.5);
+    const next = Math.max(5, Math.min(40, Math.round((base + d) * 2) / 2));
+    const today = todayISO();
+    h.dadant.weightOneSideKg = next;
+    h.dadant.weightDate = today;
+    if (!Array.isArray(h.dadant.weightLog)) h.dadant.weightLog = [];
+    const ex = h.dadant.weightLog.find(x => x.date === today);
+    if (ex) ex.oneSideKg = next; else h.dadant.weightLog.push({ date: today, oneSideKg: next });
+    h.futter = next < 13 ? "Knapp (füttern)" : (next < 15 ? "Ausreichend" : "Gut versorgt");
+    saveState(); writeBackIfConnected();
+  }
+  function logWeight(id) {
+    const h = appState.hives.find(x => x.id === id); if (!h || typeof h.dadant.weightOneSideKg !== "number") return;
+    const w = h.dadant.weightOneSideKg, wt = currentWeatherTag();
+    h.entries.unshift({ date: todayISO(), text: `Gewicht: ${w.toFixed(1).replace(".", ",")} kg eins. (~${(w * 2).toFixed(1).replace(".", ",")} kg gesamt)`, ...(wt ? { weather: wt.text } : {}) });
+    haptic(16); saveState(); writeBackIfConnected(); showToast("Gewicht eingetragen");
+  }
+  function stepWindelDays(d) { haptic(10); windelDays = Math.max(1, Math.min(21, windelDays + d)); renderActivePanels(); }
+  function stepWindelMites(d) { haptic(10); windelMites = Math.max(0, Math.min(999, windelMites + d)); renderActivePanels(); }
+  function saveWindel(id, remove) {
+    const h = appState.hives.find(x => x.id === id); if (!h) return;
+    haptic(20);
+    const perDay = Math.round((windelMites / Math.max(1, windelDays)) * 10) / 10;
+    const ve = getVarroaEval(perDay);
+    h.dadant.varroaLastCount = { date: todayISO(), mites: windelMites, days: windelDays, perDay };
+    if (remove) { h.dadant.windel = false; h.dadant.windelSince = ""; }
+    h.entries.unshift({ date: todayISO(), text: `Varroa-Windel: ${windelMites} Milben / ${windelDays} T. = ${perDay.toFixed(1).replace(".", ",")} M/Tag (${ve.label})${remove ? " – Windel raus" : ""}` });
+    windelMites = 0; saveState(); writeBackIfConnected(); showToast(`${perDay.toFixed(1).replace(".", ",")} M/Tag gespeichert`);
+  }
+  function setSwarmCells(id, st) {
+    const h = appState.hives.find(x => x.id === id); if (!h) return;
+    haptic(15);
+    h.dadant.swarmCells = st; h.dadant.lastSwarmCheck = todayISO();
+    const map = { none: "Keine Weiselzellen", spielnaepfchen: "Spielnäpfchen", bestiftet: "Weiselzellen! (Schwarmgefahr)" };
+    if (st !== "none") { const wt = currentWeatherTag(); h.entries.unshift({ date: todayISO(), text: `Schwarmkontrolle: ${map[st]}`, ...(wt ? { weather: wt.text } : {}) }); }
+    saveState(); writeBackIfConnected(); showToast(map[st]);
+  }
+  function markSwarmOk(id) {
+    const h = appState.hives.find(x => x.id === id); if (!h) return;
+    haptic(18);
+    h.dadant.swarmCells = "none"; h.dadant.lastSwarmCheck = todayISO();
+    const wt = currentWeatherTag();
+    h.entries.unshift({ date: todayISO(), text: "Schwarmkontrolle OK (keine Weiselzellen)", ...(wt ? { weather: wt.text } : {}) });
+    saveState(); writeBackIfConnected(); showToast("Schwarmkontrolle OK");
+  }
+  function setFlugloch(id, v) { const h = appState.hives.find(x => x.id === id); if (!h) return; h.dadant.flugloch = v; saveState(); writeBackIfConnected(); }
+  function setStatus(id, v) { const h = appState.hives.find(x => x.id === id); if (!h) return; h.status = v; saveState(); writeBackIfConnected(); }
+  function recordGentleness(h, val, dt) {
+    const v = Math.max(1, Math.min(5, parseInt(val, 10) || 3));
+    const wt = currentWeatherTag();
+    if (!Array.isArray(h.breeding.gentlenessLog)) h.breeding.gentlenessLog = [];
+    const idx = h.breeding.gentlenessLog.findIndex(x => x.date === dt);
+    const entry = { date: dt, score: v, ...(wt ? { weather: `${wt.tempC}°C ${wt.label}` } : {}) };
+    if (idx >= 0) h.breeding.gentlenessLog[idx] = entry; else h.breeding.gentlenessLog.unshift(entry);
+    const st = getGentlenessStats(h);
+    h.breeding.gentleness = st.rounded;
+    h.temperament = st.rounded === 5 ? 1 : (st.rounded >= 3 ? 2 : (st.rounded === 2 ? 3 : 4));
+  }
+  function setGentleness(id, v) { const h = appState.hives.find(x => x.id === id); if (!h) return; haptic(14); recordGentleness(h, v, todayISO()); saveState(); writeBackIfConnected(); showToast(`Heute ${v}/5 gespeichert`); }
+  function delGentleness(id, i) { const h = appState.hives.find(x => x.id === id); if (!h || h.breeding.gentlenessLog.length <= 1) return; const s = getGentlenessStats(h).log; s.splice(i, 1); h.breeding.gentlenessLog = s; h.breeding.gentleness = getGentlenessStats(h).rounded; saveState(); writeBackIfConnected(); }
+  function setHoneyRating(id, v) { const h = appState.hives.find(x => x.id === id); if (!h) return; haptic(14); h.breeding.honeyRating = v; saveState(); writeBackIfConnected(); }
+  function setVarroaRating(id, v) { const h = appState.hives.find(x => x.id === id); if (!h) return; haptic(14); h.breeding.varroaRating = v; saveState(); writeBackIfConnected(); }
+  function stepHoneyKg(id, d) { const h = appState.hives.find(x => x.id === id); if (!h) return; h.breeding.honeyKg = Math.max(0, (h.breeding.honeyKg || 0) + d); saveState(); writeBackIfConnected(); }
+  function updateMeta(id, f, v) { const h = appState.hives.find(x => x.id === id); if (!h) return; const s = String(v || "").trim(); if (!s && f === "name") return; h[f] = s; saveState(); writeBackIfConnected(); }
+  function moveToStand(id, st) { const h = appState.hives.find(x => x.id === id); if (!h) return; h.position.stand = st; h.position.benchId = ""; h.position.slot = 0; appState.activeStand = st; saveState(); writeBackIfConnected(); showToast(`${h.name} → ${st}`); }
+  function switchHiveType(id, t) { const h = appState.hives.find(x => x.id === id); if (!h) return; h.hiveType = t; h.dadant.maxBroodFrames = t === "ableger" ? 6 : 12; if (t === "dadant") h.entries.unshift({ date: todayISO(), text: "In 12er Dadant US umlogiert" }); saveState(); writeBackIfConnected(); showToast("Umlogiert"); }
+  function updateLineage(id, f, v) {
+    const h = appState.hives.find(x => x.id === id); if (!h) return;
+    if (f === "parentHiveId") { const pid = v ? parseInt(v, 10) : null; h.lineage.parentHiveId = pid; const p = appState.hives.find(x => x.id === pid); h.lineage.parentLabel = p ? p.name : ""; }
+    else if (f === "sourceType") { h.lineage.sourceType = v; if (v !== "ableger") { h.lineage.parentHiveId = null; h.lineage.parentLabel = ""; } }
+    else h.lineage[f] = v;
+    saveState(); writeBackIfConnected();
+  }
+  function promptRequeen(id) {
+    const h = appState.hives.find(x => x.id === id); if (!h) return;
+    const yr = new Date().getFullYear();
+    const defCol = queenColorForYear(yr);
+    const nq = window.prompt(`Neue Königin für ${h.name}:`, `Kö ${yr} ${COLOR_DE[defCol]}`);
+    if (!nq || !nq.trim()) return;
+    h.queen = nq.trim(); h.queenColor = defCol; h.lineage.year = yr;
+    h.lineage.queenHistory.unshift({ date: todayISO(), queen: h.queen, sourceType: h.lineage.sourceType, breeder: h.lineage.breeder || "" });
+    h.entries.unshift({ date: todayISO(), text: `Umgeweiselt auf ${h.queen}` });
+    if (window.confirm("Gutmütigkeits-Verlauf für die neue Königin frisch starten?")) { h.breeding.gentlenessLog = [{ date: todayISO(), score: 4 }]; h.breeding.gentleness = 4; }
+    saveState(); writeBackIfConnected(); showToast("Umweiselung gespeichert");
+  }
+  function toggleArchive(id) {
+    const h = appState.hives.find(x => x.id === id); if (!h) return;
+    if (!h.archived && !window.confirm(`${h.name} auflösen / archivieren?`)) return;
+    h.archived = !h.archived;
+    if (h.archived) h.entries.unshift({ date: todayISO(), text: "Volk aufgelöst / archiviert" });
+    saveState(); writeBackIfConnected(); showToast(h.archived ? "Archiviert" : "Aktiviert");
+  }
+  function delEntry(id, i) { const h = appState.hives.find(x => x.id === id); if (!h) return; h.entries.splice(i, 1); saveState(); writeBackIfConnected(); }
+
+  /* Safe 2-Step Delete */
+  let delHiveId = null;
+  function openDeleteModal(id) {
+    const h = appState.hives.find(x => x.id === id); if (!h) return;
+    delHiveId = id;
+    document.getElementById("del-warn").innerHTML = `<strong>${escapeHtml(h.name)}</strong> wird unwiderruflich entfernt.`;
+    document.getElementById("del-check-lbl").textContent = `Ja, ${h.name} unwiderruflich löschen`;
+    document.getElementById("del-check").checked = false;
+    document.getElementById("del-input").value = "";
+    document.getElementById("del-exec-btn").disabled = true;
+    document.getElementById("delete-modal").classList.add("open");
+  }
+  function checkDelReady() {
+    const h = appState.hives.find(x => x.id === delHiveId);
+    const t = document.getElementById("del-input").value.trim().toLowerCase();
+    document.getElementById("del-exec-btn").disabled = !(document.getElementById("del-check").checked && (t === "löschen" || t === "loeschen" || (h && t === h.name.toLowerCase())));
+  }
+  function executeDeleteHive() {
+    const h = appState.hives.find(x => x.id === delHiveId); if (!h) return;
+    appState.hives.forEach(c => { if (c.lineage && c.lineage.parentHiveId === h.id) { c.lineage.parentHiveId = null; c.lineage.parentLabel = h.name; } });
+    appState.hives = appState.hives.filter(x => x.id !== h.id);
+    delHiveId = null; detailHiveId = null;
+    closeModal("delete-modal"); closeModal("detail-modal");
+    saveState(); writeBackIfConnected(); showToast(`${h.name} gelöscht`);
+  }
+
+  /* Benches & Stands */
+  let newBenchCap = 3;
+  function openAddStandModal() { document.getElementById("ns-name").value = ""; document.getElementById("add-stand-modal").classList.add("open"); }
+  function createStand(e) { e.preventDefault(); const n = document.getElementById("ns-name").value.trim(); if (!n) return; if (!appState.stands.includes(n)) appState.stands.push(n); appState.activeStand = n; closeModal("add-stand-modal"); saveState(); showToast(`Stand „${n}“ angelegt`); }
+  function openAddBenchModal() { pickBenchCap(/ableger/i.test(appState.activeStand) ? 4 : 3); document.getElementById("add-bench-modal").classList.add("open"); }
+  function pickBenchCap(c) {
+    newBenchCap = c;
+    document.querySelectorAll("#bench-cap-grid button").forEach(b => b.classList.toggle("ok", parseInt(b.dataset.cap, 10) === c));
+    const nr = (((appState.standConfigs[appState.activeStand] || {}).benches) || []).length + 1;
+    document.getElementById("nb-name").value = { 1: `Einzelplatz ${nr} (2 Steine)`, 2: `Bock ${nr} (2er-Bock)`, 3: `Bock ${nr} (3er-Bock)`, 4: `Bock ${nr} (4er-Bock)` }[c];
+  }
+  function createBench(e) { e.preventDefault(); const benches = appState.standConfigs[appState.activeStand].benches; const n = document.getElementById("nb-name").value.trim(); benches.push({ id: "b_" + Date.now().toString(36), name: n, capacity: newBenchCap }); closeModal("add-bench-modal"); saveState(); writeBackIfConnected(); showToast(`${n} hinzugefügt`); }
+  function renameBench(bid) { const b = appState.standConfigs[appState.activeStand].benches.find(x => x.id === bid); if (!b) return; const n = window.prompt("Bock umbenennen:", b.name); if (n && n.trim()) { b.name = n.trim(); saveState(); writeBackIfConnected(); } }
+  function moveBench(bid, dir) { const bs = appState.standConfigs[appState.activeStand].benches; const i = bs.findIndex(x => x.id === bid), j = i + dir; if (i < 0 || j < 0 || j >= bs.length) return; [bs[i], bs[j]] = [bs[j], bs[i]]; saveState(); writeBackIfConnected(); }
+  function deleteEmptyBench(bid) { const bs = appState.standConfigs[appState.activeStand].benches; if (bs.length <= 1) return; if (getStandHives(appState.activeStand).some(h => h.position.benchId === bid)) return; appState.standConfigs[appState.activeStand].benches = bs.filter(x => x.id !== bid); saveState(); writeBackIfConnected(); showToast("Bock entfernt"); }
+  function deleteEmptyStand(st) { if (appState.stands.length <= 1 || getStandHives(st).length > 0) return; if (!window.confirm(`Stand „${st}“ entfernen?`)) return; appState.stands = appState.stands.filter(s => s !== st); delete appState.standConfigs[st]; appState.activeStand = appState.stands[0]; togglePositionEdit(); saveState(); writeBackIfConnected(); showToast("Stand entfernt"); }
+
+  /* Add Hive & Entry */
+  let pendingSlot = null;
+  function autoQueenColorFromYear() {
+    const yr = parseInt(document.getElementById("nh-year").value, 10) || new Date().getFullYear();
+    const col = queenColorForYear(yr);
+    document.getElementById("nh-color").value = col;
+    document.getElementById("nh-queen").value = `Kö ${yr} ${COLOR_DE[col]}`;
+  }
+  function syncNewHiveFields() {
+    const isAbl = document.getElementById("nh-type").value === "ableger";
+    if (isAbl) document.getElementById("nh-source").value = "ableger";
+    document.getElementById("nh-parent-wrap").style.display = document.getElementById("nh-source").value === "ableger" ? "block" : "none";
+  }
+  function openAddHiveModal(bid = null, sl = null) {
+    pendingSlot = bid && sl ? { bid, sl } : null;
+    const nextId = Math.max(0, ...appState.hives.map(h => h.id)) + 1;
+    document.getElementById("nh-stand").innerHTML = appState.stands.map(s => `<option value="${escapeHtml(s)}" ${s === appState.activeStand ? "selected" : ""}>${escapeHtml(s)}</option>`).join("");
+    document.getElementById("nh-parent").innerHTML = `<option value="">Keines</option>` + appState.hives.map(h => `<option value="${h.id}">${escapeHtml(h.name)}</option>`).join("");
+    const defT = /ableger/i.test(appState.activeStand) ? "ableger" : "dadant";
+    document.getElementById("nh-type").value = defT;
+    document.getElementById("nh-name").value = defT === "ableger" ? `Ableger ${nextId}` : `Volk ${nextId}`;
+    document.getElementById("nh-year").value = new Date().getFullYear();
+    autoQueenColorFromYear();
+    document.getElementById("nh-source").value = "ableger";
+    document.getElementById("nh-origin").value = "";
+    syncNewHiveFields();
+    document.getElementById("add-hive-modal").classList.add("open");
+  }
+  function createHive(e) {
+    e.preventDefault();
+    const nextId = Math.max(0, ...appState.hives.map(h => h.id)) + 1;
+    const stand = document.getElementById("nh-stand").value;
+    const hiveType = document.getElementById("nh-type").value === "ableger" ? "ableger" : "dadant";
+    const name = document.getElementById("nh-name").value.trim();
+    const queen = document.getElementById("nh-queen").value.trim() || "Kö";
+    const queenColor = document.getElementById("nh-color").value;
+    const sourceType = document.getElementById("nh-source").value;
+    const pid = sourceType === "ableger" && document.getElementById("nh-parent").value ? parseInt(document.getElementById("nh-parent").value, 10) : null;
+    const pHive = appState.hives.find(x => x.id === pid);
+    const br = document.getElementById("nh-origin").value.trim();
+    const yr = parseInt(document.getElementById("nh-year").value, 10) || new Date().getFullYear();
+    const d = defaultDadant(hiveType === "ableger" ? 4 : 5);
+    d.maxBroodFrames = hiveType === "ableger" ? 6 : 12;
+    appState.hives.push(normalizeHive({
+      id: nextId, name, queen, queenColor, hiveType, archived: false,
+      origin: br || (pHive ? `Ableger aus ${pHive.name}` : SOURCE_LABELS[sourceType]),
+      status: "stark", temperament: 2, strength: 75, gassen: `${d.broodFrames} Waben`, futter: "Gut versorgt",
+      position: { stand, benchId: pendingSlot && stand === appState.activeStand ? pendingSlot.bid : "", slot: pendingSlot && stand === appState.activeStand ? pendingSlot.sl : 0 },
+      dadant: d,
+      breeding: { gentleness: 4, gentlenessLog: [{ date: todayISO(), score: 4 }], honeyRating: 3, honeyKg: 0, varroaRating: 3 },
+      lineage: { sourceType, parentHiveId: pid, parentLabel: pHive ? pHive.name : "", breeder: br, year: yr, queenHistory: [{ date: todayISO(), queen, sourceType, breeder: br }] },
+      entries: [{ date: todayISO(), text: `Neu aufgestellt (${hiveType === "ableger" ? "Ablegerkasten 6er" : "Dadant US 12er"})` }]
+    }));
+    pendingSlot = null; appState.activeStand = stand;
+    closeModal("add-hive-modal"); saveState(); writeBackIfConnected(); showToast(`${name} aufgestellt`);
+  }
+
+  function openEntryModal(preId) {
+    const sel = document.getElementById("entry-hive");
+    sel.innerHTML = `<option value="all">Alle Völker (${escapeHtml(appState.activeStand)})</option>` + getActiveHives().map(h => `<option value="${h.id}">${escapeHtml(h.name)}</option>`).join("");
+    if (preId) sel.value = String(preId);
+    document.getElementById("entry-date").value = todayISO();
+    document.getElementById("entry-note").value = "";
+    prefillEntry();
+    document.getElementById("entry-modal").classList.add("open");
+  }
+  function prefillEntry() {
+    const h = appState.hives.find(x => String(x.id) === document.getElementById("entry-hive").value);
+    const isAbl = h && h.hiveType === "ableger";
+    document.getElementById("entry-hr-wrap").style.display = isAbl ? "none" : "block";
+    document.getElementById("entry-swarm-wrap").style.display = isAbl ? "none" : "block";
+    if (h) {
+      document.getElementById("entry-status").value = h.status;
+      document.getElementById("entry-frames").value = h.dadant.broodFrames;
+      document.getElementById("entry-hr").value = isAbl ? "0" : String(h.dadant.honeySupers.length);
+    }
+  }
+  function saveEntry(e) {
+    e.preventDefault();
+    const target = document.getElementById("entry-hive").value;
+    const date = document.getElementById("entry-date").value;
+    const status = document.getElementById("entry-status").value;
+    const frames = parseInt(document.getElementById("entry-frames").value, 10);
+    const hrVal = document.getElementById("entry-hr").value;
+    const gVal = document.getElementById("entry-gentle").value;
+    const swVal = document.getElementById("entry-swarm").value;
+    const note = document.getElementById("entry-note").value.trim();
+    const wt = currentWeatherTag();
+    const list = target === "all" ? getStandHives(appState.activeStand) : appState.hives.filter(x => x.id === parseInt(target, 10));
+    list.forEach(h => {
+      h.status = status;
+      if (!Number.isNaN(frames) && target !== "all") { h.dadant.broodFrames = Math.max(1, Math.min(h.dadant.maxBroodFrames, frames)); h.gassen = `${h.dadant.broodFrames} Waben`; }
+      if (hrVal !== "keep" && h.hiveType !== "ableger") {
+        const tc = parseInt(hrVal, 10);
+        while (h.dadant.honeySupers.length < tc) h.dadant.honeySupers.push(makeSuper(h.dadant.honeySupers.length + 1));
+        while (h.dadant.honeySupers.length > tc) h.dadant.honeySupers.pop();
+        h.dadant.asg = tc > 0;
+      }
+      if (gVal !== "skip") recordGentleness(h, parseInt(gVal, 10), date);
+      if (swVal !== "skip" && h.hiveType !== "ableger") { h.dadant.swarmCells = swVal; h.dadant.lastSwarmCheck = date; }
+      h.entries.unshift({ date, text: note, ...(wt ? { weather: wt.text } : {}) });
+    });
+    closeModal("entry-modal"); haptic(18); saveState(); writeBackIfConnected(); showToast("Durchsicht gespeichert");
+  }
+
+  /* ==================== DIRECT WAV RECORDER + INDEXEDDB + SHARE ==================== */
+  let isRecording = false, pcmCtx = null, pcmSrc = null, pcmProc = null, pcmChunks = [], pcmRate = 48000, micStream = null, recStart = 0, recTimer = null;
+  let audioCache = [], audioUrls = [], memFallback = [], voiceTab = "audio";
+
+  function openAudioDB() {
+    return new Promise((res, rej) => {
+      if (!window.indexedDB) { rej(); return; }
+      const r = indexedDB.open("imkerapp_v2_audio", 1);
+      r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains("clips")) r.result.createObjectStore("clips", { keyPath: "id" }); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  }
+  async function dbSave(item) { try { const db = await openAudioDB(); await new Promise((res, rej) => { const tx = db.transaction("clips", "readwrite"); tx.objectStore("clips").put(item); tx.oncomplete = res; tx.onerror = rej; }); } catch (e) { memFallback.unshift(item); } }
+  async function dbList() { try { const db = await openAudioDB(); const arr = await new Promise((res, rej) => { const req = db.transaction("clips", "readonly").objectStore("clips").getAll(); req.onsuccess = () => res(req.result || []); req.onerror = rej; }); return arr.sort((a, b) => b.id - a.id); } catch (e) { return memFallback.slice(); } }
+  async function dbDel(id) { try { const db = await openAudioDB(); await new Promise((res, rej) => { const tx = db.transaction("clips", "readwrite"); tx.objectStore("clips").delete(id); tx.oncomplete = res; tx.onerror = rej; }); } catch (e) { memFallback = memFallback.filter(x => x.id !== id); } }
+
+  function encodeWav(chunks, rate) {
+    const len = chunks.reduce((s, c) => s + c.length, 0);
+    const merged = new Float32Array(len);
+    let p = 0; chunks.forEach(c => { merged.set(c, p); p += c.length; });
+    const target = 16000;
+    let out = merged, outRate = rate;
+    if (rate > target) {
+      const r = rate / target, n = Math.max(1, Math.floor(len / r));
+      out = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const idx = i * r, i0 = Math.floor(idx), i1 = Math.min(len - 1, i0 + 1); out[i] = merged[i0] + (merged[i1] - merged[i0]) * (idx - i0); }
+      outRate = target;
+    }
+    const buf = new ArrayBuffer(44 + out.length * 2), v = new DataView(buf);
+    const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0, "RIFF"); v.setUint32(4, 36 + out.length * 2, true); ws(8, "WAVE"); ws(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, outRate, true); v.setUint32(28, outRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    ws(36, "data"); v.setUint32(40, out.length * 2, true);
+    let off = 44;
+    for (let i = 0; i < out.length; i++) { const s = Math.max(-1, Math.min(1, out[i])); v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true); off += 2; }
+    return new Blob([buf], { type: "audio/wav" });
+  }
+  function fmtMMSS(s) { const n = Math.max(0, Math.round(s || 0)); return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`; }
+
+  function setVoiceTab(t) { voiceTab = t; document.getElementById("vtab-audio").classList.toggle("active", t === "audio"); document.getElementById("vtab-text").classList.toggle("active", t === "text"); document.getElementById("vpanel-audio").style.display = t === "audio" ? "block" : "none"; document.getElementById("vpanel-text").style.display = t === "text" ? "block" : "none"; }
+  function openVoiceModal() {
+    document.getElementById("voice-text").value = "";
+    const list = getStandHives(appState.activeStand);
+    document.getElementById("quick-chips").innerHTML = (list.length ? list : appState.hives).map(h => `<button type="button" class="btn-tool" style="min-height:38px;" onclick="document.getElementById('voice-text').value='${escapeHtml(h.name)}: '+document.getElementById('voice-text').value">${escapeHtml(h.name)}</button>`).join("");
+    setVoiceTab(voiceTab); renderAudioQueue();
+    document.getElementById("voice-modal").classList.add("open");
+  }
+  function closeVoiceModal() { if (isRecording) stopAudioRecording(); closeModal("voice-modal"); }
+
+  async function toggleQuickRundgangRecord() {
+    if (isRecording) {
+      await stopAudioRecording();
+      openVoiceModal();
+      return;
+    }
+    await toggleAudioRecording();
+  }
+
+  async function toggleAudioRecording() {
+    if (isRecording) { await stopAudioRecording(); return; }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!navigator.mediaDevices || !AudioCtx) { showToast("Mikrofon nicht verfügbar"); return; }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      pcmCtx = new AudioCtx();
+      if (pcmCtx.state === "suspended") await pcmCtx.resume();
+      pcmRate = pcmCtx.sampleRate || 48000; pcmChunks = [];
+      pcmSrc = pcmCtx.createMediaStreamSource(micStream);
+      pcmProc = pcmCtx.createScriptProcessor(4096, 1, 1);
+      pcmProc.onaudioprocess = (ev) => { if (isRecording) pcmChunks.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
+      const g = pcmCtx.createGain(); g.gain.value = 0;
+      pcmSrc.connect(pcmProc); pcmProc.connect(g); g.connect(pcmCtx.destination);
+      isRecording = true; recStart = Date.now(); haptic([20, 40, 20]);
+      updateRecUI(true, 0);
+      recTimer = setInterval(() => updateRecUI(true, Math.floor((Date.now() - recStart) / 1000)), 500);
+    } catch (e) { showToast("Mikrofon-Zugriff abgelehnt"); }
+  }
+
+  async function stopAudioRecording() {
+    if (!isRecording) return;
+    isRecording = false; clearInterval(recTimer); haptic(35);
+    const dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+    const chunks = pcmChunks.slice(), rate = pcmRate; pcmChunks = [];
+    try { pcmProc.disconnect(); pcmSrc.disconnect(); if (pcmCtx.close) await pcmCtx.close(); } catch (e) {}
+    if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+    updateRecUI(false, 0);
+    if (!chunks.length) return;
+    const now = new Date(), pad = n => String(n).padStart(2, "0");
+    const name = `Bienenstand_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}.wav`;
+    await dbSave({ id: Date.now(), name, mime: "audio/wav", durationSec: dur, shared: false, blob: encodeWav(chunks, rate) });
+    await renderAudioQueue(); await updateFabBadge();
+    showToast("WAV-Aufnahme gespeichert");
+  }
+
+  function updateRecUI(rec, sec) {
+    const b1 = document.getElementById("btn-audio-rec");
+    if (b1) { b1.classList.toggle("recording", rec); b1.innerHTML = rec ? `<span class="rec-dot"></span>Stopp · ${fmtMMSS(sec)}` : "Aufnahme starten"; }
+    const b2 = document.getElementById("rg-mic-bar");
+    const l2 = document.getElementById("rg-mic-label");
+    if (b2 && l2) { b2.classList.toggle("recording", rec); l2.textContent = rec ? `Stopp · ${fmtMMSS(sec)}` : "Sprachnotiz aufnehmen"; }
+  }
+
+  async function renderAudioQueue() {
+    const c = document.getElementById("audio-queue"); if (!c) return;
+    audioUrls.forEach(u => URL.revokeObjectURL(u)); audioUrls = [];
+    const items = await dbList(); audioCache = items;
+    if (!items.length) { c.innerHTML = ""; return; }
+    c.innerHTML = items.map(it => {
+      const u = URL.createObjectURL(it.blob); audioUrls.push(u);
+      return `
+        <div class="audio-card ${it.shared ? "is-shared" : ""}">
+          <div class="ctrl-row">
+            <div><strong style="font-size:0.86rem;">${escapeHtml(it.name)}</strong>${it.shared ? ` <span class="badge ok">&#10003; Geteilt</span>` : ""}<div class="ctrl-sub">${fmtMMSS(it.durationSec)} · ${Math.max(1, Math.round(it.blob.size / 1024))} KB</div></div>
+            <button type="button" class="btn-mini" onclick="delAudio(${it.id})">&times;</button>
+          </div>
+          <audio controls preload="metadata" src="${u}"></audio>
+          <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:7px;">
+            <button type="button" class="btn ${it.shared ? "secondary" : ""}" style="min-height:44px; font-size:0.88rem;" onclick="shareAudio(${it.id})">${it.shared ? "Erneut teilen" : "An Drive teilen"}</button>
+            <button type="button" class="btn secondary" style="min-height:44px; font-size:0.86rem;" onclick="dlAudio(${it.id})">Speichern</button>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function shareAudio(id) {
+    const it = audioCache.find(x => x.id === id); if (!it) return;
+    const f = new File([it.blob], it.name, { type: "audio/wav" });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: it.name }).then(async () => {
+        it.shared = true; await dbSave(it); await renderAudioQueue(); await updateFabBadge(); showToast("Als geteilt markiert");
+      }).catch(err => { if (err && err.name !== "AbortError") dlAudio(id); });
+      return;
+    }
+    dlAudio(id);
+  }
+  function dlAudio(id) {
+    const it = audioCache.find(x => x.id === id); if (!it) return;
+    const u = URL.createObjectURL(it.blob), a = document.createElement("a");
+    a.href = u; a.download = it.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+    showToast(`${it.name} gespeichert`);
+  }
+  async function delAudio(id) { await dbDel(id); await renderAudioQueue(); await updateFabBadge(); }
+  async function updateFabBadge() {
+    const b = document.getElementById("fab-badge"); if (!b) return;
+    const n = (await dbList()).filter(x => !x.shared).length;
+    b.textContent = String(n); b.style.display = n > 0 ? "inline-flex" : "none";
+  }
+
+  /* Speech-to-Text & Rule Parser */
+  let recObj = null;
+  function toggleSpeechRec() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { showToast("Nutze das Tastatur-Mikrofon"); return; }
+    const btn = document.getElementById("speech-btn");
+    if (recObj) { recObj.stop(); recObj = null; btn.textContent = "Diktat starten"; return; }
+    recObj = new SR(); recObj.lang = "de-DE"; recObj.continuous = true;
+    recObj.onresult = (ev) => { document.getElementById("voice-text").value = Array.from(ev.results).map(r => r[0].transcript).join(" "); };
+    recObj.onend = () => { recObj = null; btn.textContent = "Diktat starten"; };
+    recObj.start(); btn.textContent = "Stopp...";
+  }
+  function applyParser(raw) {
+    const today = todayISO(), wt = currentWeatherTag();
+    const lines = raw.split(/\r?\n+|(?=\bVolk\s*\d)/i).map(l => l.trim()).filter(Boolean);
+    let cnt = 0;
+    lines.forEach(line => {
+      const m = line.match(/Volk\s*(\d+)/i); if (!m) return;
+      const h = appState.hives.find(x => x.id === parseInt(m[1], 10)); if (!h) return;
+      const txt = line.replace(/^Volk\s*\d+\s*[:\-–]?\s*/i, "").trim() || line;
+      if (/lammfromm|sehr ruhig/i.test(txt)) recordGentleness(h, 5, today);
+      else if (/ruhig|sanft/i.test(txt)) recordGentleness(h, 4, today);
+      else if (/nervös|aufflieg/i.test(txt)) recordGentleness(h, 2, today);
+      else if (/stechlustig|aggressiv/i.test(txt)) recordGentleness(h, 1, today);
+      const hrM = txt.match(/(\d+)\.?\s*(?:honigr|hr\b)/i);
+      if (hrM && h.hiveType !== "ableger") { const tc = Math.min(6, parseInt(hrM[1], 10)); while (h.dadant.honeySupers.length < tc) h.dadant.honeySupers.push(makeSuper(h.dadant.honeySupers.length + 1)); while (h.dadant.honeySupers.length > tc) h.dadant.honeySupers.pop(); h.dadant.asg = tc > 0; }
+      const fM = txt.match(/(\d+)\s*(?:brutwaben|waben)/i);
+      if (fM) { h.dadant.broodFrames = Math.max(1, Math.min(h.dadant.maxBroodFrames, parseInt(fM[1], 10))); h.gassen = `${h.dadant.broodFrames} Waben`; }
+      if (/windel\s+(?:rein|drin|eingelegt)/i.test(txt)) { h.dadant.windel = true; h.dadant.windelSince = today; }
+      if (/windel\s+(?:raus|entfernt)/i.test(txt)) { h.dadant.windel = false; h.dadant.windelSince = ""; }
+      if (/keine\s+(?:schwarm|weisel)zellen/i.test(txt)) { h.dadant.swarmCells = "none"; h.dadant.lastSwarmCheck = today; }
+      else if (/weiselzellen|schwarmzellen/i.test(txt)) { h.dadant.swarmCells = "bestiftet"; h.dadant.lastSwarmCheck = today; }
+      h.entries.unshift({ date: today, text: txt, ...(wt ? { weather: wt.text } : {}) });
+      cnt++;
+    });
+    saveState(); writeBackIfConnected(); return cnt;
+  }
+  function processVoiceText() { const t = document.getElementById("voice-text").value.trim(); if (!t) return; const n = applyParser(t); closeVoiceModal(); showToast(`${n} eingetragen`); }
+  function parseImportedNotes() { const t = document.getElementById("raw-import-text").value.trim(); if (!t) return; const n = applyParser(t); document.getElementById("raw-import-text").value = ""; showToast(`${n} ausgewertet`); }
+
+  /* ==================== SMART MERGE (100% COMPATIBLE WITH v1 & syncOps) ==================== */
+  function hiveFreshness(h) {
+    if (h && h.updatedAt) return h.updatedAt;
+    const d = (h && h.entries && h.entries.length) ? h.entries.map(e => e.date || "").sort().pop() : "";
+    return d ? `${d}T00:00:00.000Z` : "";
+  }
+  function mergeTwoHives(loc, inc) {
+    const lf = hiveFreshness(loc), inf = hiveFreshness(inc);
+    const incNewer = Boolean(inf && (!lf || inf > lf));
+    const base = JSON.parse(JSON.stringify(incNewer ? inc : loc));
+    base.updatedAt = incNewer ? (inc.updatedAt || lf) : (loc.updatedAt || inf);
+
+    // Entries union
+    const eMap = new Map();
+    const ek = e => `${e.date || ""}|${String(e.text || "").trim().toLowerCase()}`;
+    (loc.entries || []).forEach(e => { if (e && e.text) eMap.set(ek(e), { ...e }); });
+    let newEntries = 0;
+    (inc.entries || []).forEach(e => { if (!e || !e.text) return; const k = ek(e); if (!eMap.has(k)) { eMap.set(k, { ...e }); newEntries++; } else if (e.treatment && !eMap.get(k).treatment) eMap.set(k, { ...eMap.get(k), treatment: e.treatment }); });
+    base.entries = Array.from(eMap.values()).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+    // Gentleness union
+    const gMap = new Map();
+    (incNewer ? loc.breeding.gentlenessLog : inc.breeding.gentlenessLog || []).forEach(x => { if (x && x.date) gMap.set(x.date, x); });
+    (incNewer ? inc.breeding.gentlenessLog : loc.breeding.gentlenessLog || []).forEach(x => { if (x && x.date) gMap.set(x.date, x); });
+    base.breeding.gentlenessLog = Array.from(gMap.values()).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    base.breeding.gentleness = getGentlenessStats(base).rounded;
+
+    // WeightLog union
+    const wMap = new Map();
+    [...(loc.dadant.weightLog || []), ...(inc.dadant.weightLog || [])].forEach(x => { if (x && x.date) wMap.set(x.date, { ...x }); });
+    base.dadant.weightLog = Array.from(wMap.values()).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+    // syncOps & lastAiFields
+    const applied = new Set([...(loc.appliedSyncOps || []), ...(inc.appliedSyncOps || [])]);
+    const unapplied = (inc.syncOps || []).filter(op => op && op.id && !applied.has(op.id));
+    const fields = Array.isArray(inc.lastAiFields) ? inc.lastAiFields : null;
+    if (incNewer && fields && !fields.includes("honeySupers")) { base.dadant.honeySupers = JSON.parse(JSON.stringify(loc.dadant.honeySupers || [])); base.dadant.asg = Boolean(loc.dadant.asg); }
+    if (incNewer && fields && !fields.includes("broodFrames")) { base.dadant.broodFrames = loc.dadant.broodFrames; base.gassen = loc.gassen; }
+
+    const hrOps = unapplied.filter(op => op.type === "hr_delta");
+    if (hrOps.length && base.hiveType !== "ableger") {
+      const list = JSON.parse(JSON.stringify(loc.dadant.honeySupers || []));
+      hrOps.forEach(op => {
+        if (op.delta > 0) for (let i = 0; i < op.delta && list.length < 6; i++) list.push(makeSuper(list.length + 1, 10, "ausbau"));
+        else for (let i = 0; i < Math.abs(op.delta) && list.length > 0; i++) list.pop();
+        applied.add(op.id);
+      });
+      base.dadant.honeySupers = list; base.dadant.asg = list.length > 0;
+    }
+    const kgOps = unapplied.filter(op => op.type === "honey_kg_delta");
+    if (kgOps.length) { let kg = loc.breeding.honeyKg || 0; kgOps.forEach(op => { kg = Math.max(0, kg + op.delta); applied.add(op.id); }); base.breeding.honeyKg = kg; }
+    const brOps = unapplied.filter(op => op.type === "brood_delta");
+    if (brOps.length) { let bf = loc.dadant.broodFrames || 5; const mx = base.hiveType === "ableger" ? 6 : 12; brOps.forEach(op => { bf = Math.max(1, Math.min(mx, bf + op.delta)); applied.add(op.id); }); base.dadant.broodFrames = bf; base.gassen = `${bf} Waben`; }
+
+    base.appliedSyncOps = Array.from(applied).slice(-60); base.syncOps = []; base.lastAiFields = null;
+
+    // Dated fields
+    if (typeof inc.dadant.weightOneSideKg === "number" && (typeof loc.dadant.weightOneSideKg !== "number" || (inc.dadant.weightDate || "") > (loc.dadant.weightDate || ""))) {
+      base.dadant.weightOneSideKg = inc.dadant.weightOneSideKg; base.dadant.weightDate = inc.dadant.weightDate || "";
+    }
+    const lv = (loc.dadant.varroaLastCount && loc.dadant.varroaLastCount.date) || "";
+    const iv = (inc.dadant.varroaLastCount && inc.dadant.varroaLastCount.date) || "";
+    if (iv > lv) base.dadant.varroaLastCount = { ...inc.dadant.varroaLastCount };
+    else if (lv > iv) base.dadant.varroaLastCount = { ...loc.dadant.varroaLastCount };
+    if ((inc.dadant.lastSwarmCheck || "") > (loc.dadant.lastSwarmCheck || "")) { base.dadant.lastSwarmCheck = inc.dadant.lastSwarmCheck; base.dadant.swarmCells = inc.dadant.swarmCells || "none"; }
+    else if ((loc.dadant.lastSwarmCheck || "") > (inc.dadant.lastSwarmCheck || "")) { base.dadant.lastSwarmCheck = loc.dadant.lastSwarmCheck; base.dadant.swarmCells = loc.dadant.swarmCells || "none"; }
+
+    return { hive: normalizeHive(base), newEntries };
+  }
+
+  function importJSON(ev, mode = "merge") {
+    const f = ev.target.files && ev.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const parsed = JSON.parse(String(rd.result));
+        if (!parsed || !Array.isArray(parsed.hives)) { showToast("Ungültige JSON-Datei"); return; }
+        const stEl = document.getElementById("sync-status");
+        if (mode === "replace" && appState.hives.length > 0) {
+          if (!window.confirm("Alle lokalen Daten auf diesem Gerät komplett überschreiben?")) return;
+          appState = ensureStands({ ...parsed, seasonMode: appState.seasonMode || "auto", hives: parsed.hives.map(normalizeHive), tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [] });
+          initSnaps(appState.hives); saveState(); writeBackIfConnected();
+          if (stEl) stEl.textContent = `1:1 geladen (${appState.hives.length} Völker).`;
+          showToast(`${appState.hives.length} Völker ersetzt`); return;
+        }
+        if (appState.hives.length === 0) {
+          appState = ensureStands({ ...parsed, seasonMode: appState.seasonMode || "auto", hives: parsed.hives.map(normalizeHive), tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [] });
+          initSnaps(appState.hives); saveState(); writeBackIfConnected();
+          if (stEl) stEl.textContent = `${appState.hives.length} Völker geladen.`;
+          showToast(`${appState.hives.length} Völker geladen`); return;
+        }
+        const inc = ensureStands({ ...parsed, hives: parsed.hives.map(normalizeHive), tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [] });
+        const stands = Array.from(new Set([...appState.stands, ...inc.stands]));
+        const cfgs = JSON.parse(JSON.stringify(appState.standConfigs || {}));
+        stands.forEach(s => {
+          const lb = (cfgs[s] && cfgs[s].benches) || [], ib = (inc.standConfigs[s] && inc.standConfigs[s].benches) || [];
+          const seen = new Set(lb.map(b => b.id)), merged = lb.slice();
+          ib.forEach(b => { if (!seen.has(b.id)) { merged.push({ ...b }); seen.add(b.id); } });
+          if (merged.length) cfgs[s] = { benches: merged };
+        });
+        const lMap = new Map(appState.hives.map(h => [h.id, h])), iMap = new Map(inc.hives.map(h => [h.id, h]));
+        const mergedHives = []; let newEntries = 0, newHives = 0;
+        appState.hives.forEach(lh => { if (iMap.has(lh.id)) { const r = mergeTwoHives(lh, iMap.get(lh.id)); mergedHives.push(r.hive); newEntries += r.newEntries; } else mergedHives.push(JSON.parse(JSON.stringify(lh))); });
+        inc.hives.forEach(ih => { if (!lMap.has(ih.id)) { mergedHives.push(JSON.parse(JSON.stringify(ih))); newHives++; } });
+        const tMap = new Map();
+        const tk = t => String(t.text || "").trim().toLowerCase();
+        (appState.tasks || []).forEach(t => { if (t && t.text) tMap.set(tk(t), { ...t }); });
+        let newTasks = 0;
+        (inc.tasks || []).forEach(t => { if (!t || !t.text) return; const k = tk(t); if (!tMap.has(k)) { tMap.set(k, { ...t }); if (!t.done) newTasks++; } else if (t.done) tMap.get(k).done = true; });
+        appState = ensureStands({ ...appState, stands, standConfigs: cfgs, hives: mergedHives, tasks: Array.from(tMap.values()) });
+        initSnaps(appState.hives); saveState(); writeBackIfConnected();
+        const msg = `Abgeglichen: ${newEntries} neue Einträge, ${newHives} neue Völker, ${newTasks} neue Aufgaben`;
+        if (stEl) stEl.textContent = msg;
+        showToast("Smart Merge abgeschlossen");
+      } catch (e) { showToast("Fehler beim Lesen"); }
+    };
+    rd.readAsText(f); ev.target.value = "";
+  }
+
+  function exportJSON() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" }));
+    a.download = "imkerapp-data.json"; a.click(); showToast("JSON gespeichert");
+  }
+
+  /* Obsidian Markdown & CSV */
+  function buildMarkdown() {
+    const today = formatDateDE(todayISO());
+    let md = `---\nbeutensystem: "Dadant US"\naktualisiert: "${todayISO()}"\nvoelker: ${appState.hives.length}\n---\n\n# Stockkarten (Stand ${today})\n\n`;
+    const openT = (appState.tasks || []).filter(t => !t.done);
+    if (openT.length) { md += `## Nächste Aufgaben\n` + openT.map(t => `- [ ] ${t.text}\n`).join("") + `\n`; }
+    const swMap = { none: "OK", spielnaepfchen: "Spielnäpfchen", bestiftet: "Weiselzellen!", verdeckelt: "Weiselzellen!" };
+    appState.hives.forEach(h => {
+      const d = h.dadant, b = computeBreeding(h);
+      md += `## ${h.name} (${h.queen})\n`;
+      md += `- **Stand:** ${h.position.stand} | **Aufbau:** ${d.honeySupers.length} HR, ${d.broodFrames} Waben${d.schied ? " + Schied" : ""}${d.windel ? `, Windel (seit ${formatDateDE(d.windelSince) || today})` : ", Gitter offen"}${typeof d.weightOneSideKg === "number" ? ` | **Gewicht:** ${d.weightOneSideKg.toFixed(1).replace(".", ",")} kg eins. (~${(d.weightOneSideKg * 2).toFixed(1).replace(".", ",")} kg)` : ""}${d.varroaLastCount ? ` | **Varroa:** ${d.varroaLastCount.perDay.toFixed(1).replace(".", ",")} M/Tag` : ""}${d.lastSwarmCheck ? ` | **Schwarmkontrolle:** ${formatDateDE(d.lastSwarmCheck)} (${swMap[d.swarmCells] || "OK"})` : ""}\n`;
+      md += `- **Zucht:** ${b.label} (${b.score}/100) | Gutmütigkeit Ø ${b.gentlenessAvg.toFixed(1)}/5 | Honig ${b.honey}/5 (${b.honeyKg} kg) | Varroa ${b.varroa}/5\n`;
+      h.entries.forEach(e => { md += `- **${formatDateDE(e.date)}:** ${e.text}${e.weather ? ` _(${e.weather})_` : ""}\n`; });
+      md += `\n`;
+    });
+    return md;
+  }
+  async function shareToObsidian() { const md = buildMarkdown(); if (navigator.share) { try { await navigator.share({ title: "Stockkarten – Imkerapp", text: md }); showToast("An Obsidian geteilt"); return; } catch (e) {} } copyMarkdown(); }
+  function copyMarkdown() { navigator.clipboard.writeText(buildMarkdown()); showToast("Markdown kopiert"); }
+  async function connectObsidianFile() {
+    if (!window.showOpenFilePicker) { showToast("Nur am PC verfügbar"); return; }
+    try { [fileHandle] = await window.showOpenFilePicker({ types: [{ description: "Markdown", accept: { "text/markdown": [".md"] } }] }); const f = await fileHandle.getFile(); document.getElementById("file-status").textContent = `Verbunden: ${f.name}`; await writeBackIfConnected(); } catch (e) {}
+  }
+  async function writeBackIfConnected() { if (!fileHandle) return; try { const w = await fileHandle.createWritable(); await w.write(buildMarkdown()); await w.close(); } catch (e) {} }
+  function exportBestandsbuchCSV() {
+    let csv = "Datum;Volk;Tierarzneimittel;Menge\n";
+    appState.hives.forEach(h => h.entries.forEach(e => { if (e.treatment || /oxalsäure|formicpro|ameisensäure/i.test(e.text)) csv += `${formatDateDE(e.date)};${h.name};${e.treatment ? e.treatment.mittel : "Behandlung"};${e.treatment ? e.treatment.menge : "lt. Packung"}\n`; }));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "Bestandsbuch_Varroa.csv"; a.click();
+  }
+
+  /* Sun Mode & Update */
+  function applySunMode(on) {
+    document.body.classList.toggle("sun-mode", on);
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", on ? "#000000" : "#241910");
+    const b = document.getElementById("btn-sun-mode"); if (b) { b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }
+  }
+  function toggleSunMode() { const n = !document.body.classList.contains("sun-mode"); haptic(14); localStorage.setItem(SUN_KEY, n ? "1" : "0"); applySunMode(n); showToast(n ? "Sonnenlicht-Modus AN" : "Sonnenlicht-Modus AUS"); }
+  async function forceAppUpdate() {
+    try {
+      if ("caches" in window) await Promise.all((await caches.keys()).map(k => caches.delete(k)));
+      if ("serviceWorker" in navigator) await Promise.all((await navigator.serviceWorker.getRegistrations()).map(r => r.unregister().catch(() => {})));
+    } catch (e) {}
+    location.reload();
+  }
+
+  function updateOnboarding() {
+    const el = document.getElementById("onboarding-banner");
+    if (!el) return;
+    el.style.display = (!localStorage.getItem(STORAGE_KEY) && appState.hives.length === 0) ? "block" : "none";
+  }
+  function loadDemoStand() {
+    appState.hives = DEMO_HIVES.map(normalizeHive);
+    appState.tasks = [{ id: 1, text: "Eigene imkerapp-data.json unter Sync laden", done: false }];
+    initSnaps(appState.hives); saveState(); showToast("Beispielstand geladen");
+  }
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    let reloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloading) { reloading = true; location.reload(); } });
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").then(r => r.update().catch(() => {})).catch(() => {}));
+  }
+  const _origRenderAll = renderAll;
+  renderAll = function() { _origRenderAll(); updateOnboarding(); };
+  applySunMode(localStorage.getItem(SUN_KEY) === "1");
+  renderAll();
+  updateFabBadge();
+</script>
+</body>
+</html>
