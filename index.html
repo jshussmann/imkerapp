@@ -43,10 +43,6 @@
       --lid-top: #9EA7AE;
       --lid-bot: #667077;
       --lid-edge: #3D454B;
-      --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60' viewBox='0 0 240 60'%3E%3Cg fill='none' stroke='%23593513' stroke-opacity='0.14' stroke-width='1.15'%3E%3Cpath d='M0 8 Q60 5 120 9 T240 8'/%3E%3Cpath d='M0 17 Q80 21 150 15 T240 18'/%3E%3Cpath d='M0 28 Q50 25 110 30 T240 27'/%3E%3Cpath d='M0 39 Q90 43 165 37 T240 40'/%3E%3Cpath d='M0 51 Q70 48 135 53 T240 50'/%3E%3C/g%3E%3C/svg%3E");
-      --wood-grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60' viewBox='0 0 240 60'%3E%3Cg fill='none' stroke='%23FFF5E1' stroke-opacity='0.08' stroke-width='1.1'%3E%3Cpath d='M0 10 Q70 6 140 11 T240 9'/%3E%3Cpath d='M0 24 Q60 28 130 22 T240 25'/%3E%3Cpath d='M0 40 Q85 36 160 42 T240 39'/%3E%3Cpath d='M0 53 Q65 56 145 50 T240 54'/%3E%3C/g%3E%3C/svg%3E");
-      --wood-grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 320 80'%3E%3Cg fill='none' stroke='%237A5532' stroke-opacity='0.06' stroke-width='1.2'%3E%3Cpath d='M0 12 Q80 8 160 14 T320 11'/%3E%3Cpath d='M0 31 Q100 36 200 28 T320 33'/%3E%3Cpath d='M0 52 Q70 48 150 55 T320 50'/%3E%3Cpath d='M0 70 Q110 74 220 67 T320 71'/%3E%3C/g%3E%3C/svg%3E");
-      --honeycomb-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='42' viewBox='0 0 48 42'%3E%3Cpath d='M12 1 L24 8 L24 22 L12 29 L0 22 L0 8 Z M36 1 L48 8 L48 22 L36 29 L24 22 L24 8 Z M24 22 L36 29 L36 42 M12 29 L12 42' fill='none' stroke='%239A6728' stroke-opacity='0.07' stroke-width='1'/%3E%3C/svg%3E");
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -56,21 +52,20 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 16px;
       background-color: var(--bg-wax);
-      background-image: var(--wood-grain-soft);
       color: var(--wood-bark);
       padding-bottom: calc(var(--nav-height) + 124px);
     }
 
-    /* Header – geölte Holzplanke im Imkerkisten-Stil */
+    /* Header – klar, kontrastreich, aufgeräumt */
     header {
-      background-image: var(--wood-grain-dark), linear-gradient(135deg, #352110 0%, #54351B 100%);
+      background: linear-gradient(135deg, #352110 0%, #52341A 100%);
       color: #FFFDF9;
       padding: 12px 16px;
       position: sticky;
       top: 0;
       z-index: 40;
-      box-shadow: inset 0 1px 0 rgba(255, 232, 194, 0.2), 0 4px 14px rgba(35, 20, 8, 0.28);
-      border-bottom: 3.5px solid var(--honey-gold);
+      box-shadow: 0 3px 12px rgba(35, 20, 8, 0.25);
+      border-bottom: 3px solid var(--honey-gold);
     }
     .header-inner {
       max-width: 1120px;
@@ -308,12 +303,12 @@
        DADANT US RÜCKANSICHT – BEUTENBÖCKE (3er / 2er / 3er)
        ======================================================= */
     .stand-stage {
-      background-image: var(--honeycomb-bg), linear-gradient(180deg, #F7F4EC 0%, #EAEFE2 100%);
-      border: 2px solid #C8B598;
+      background: linear-gradient(180deg, #F7F5EF 0%, #E9EEE2 100%);
+      border: 1.5px solid var(--border-wood);
       border-radius: var(--radius-lg);
       padding: 14px 10px 18px;
       margin-bottom: 16px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), var(--shadow-card);
+      box-shadow: var(--shadow-card);
     }
     .rear-hint {
       display: flex;
@@ -408,11 +403,11 @@
       box-shadow: 0 3px 6px rgba(35, 20, 8, 0.22);
     }
     .bench-beam {
-      height: 15px;
-      background-image: var(--wood-grain-dark), linear-gradient(180deg, #835B37 0%, #59391F 100%);
+      height: 14px;
+      background: linear-gradient(180deg, #7A5434 0%, #5B3C22 100%);
       border-radius: 5px;
       border: 1.5px solid #3B2614;
-      box-shadow: inset 0 1px 0 rgba(255, 224, 178, 0.28), 0 4px 8px rgba(35, 20, 8, 0.26);
+      box-shadow: 0 4px 8px rgba(35, 20, 8, 0.24);
       margin-top: 2px;
     }
     .bench-legs {
@@ -589,27 +584,16 @@
 
     .dd-hr {
       width: 94%;
-      height: 37px;
-      position: relative;
-      background-image: var(--wood-grain), linear-gradient(180deg, var(--zarge-hr-top) 0%, var(--zarge-hr-bot) 100%);
+      height: 36px;
+      background: linear-gradient(180deg, var(--zarge-hr-top) 0%, var(--zarge-hr-bot) 100%);
       border: 1.5px solid var(--zarge-stroke);
       border-top: none;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 4px 8px 5px;
-      box-shadow: inset 6px 0 0 rgba(112, 72, 34, 0.16), inset -6px 0 0 rgba(112, 72, 34, 0.16), inset 0 1px 0 rgba(255, 250, 238, 0.55);
+      padding: 4px 7px 5px;
+      box-shadow: inset 6px 0 0 rgba(133, 93, 52, 0.12), inset -6px 0 0 rgba(133, 93, 52, 0.12);
     }
-    .dd-hr::before, .dd-hr::after {
-      content: "";
-      position: absolute;
-      top: 0; bottom: 0;
-      width: 5px;
-      background: repeating-linear-gradient(180deg, rgba(84, 52, 22, 0.26) 0 6px, transparent 6px 12px);
-      pointer-events: none;
-    }
-    .dd-hr::before { left: 0; }
-    .dd-hr::after { right: 0; }
     .dd-hr-row {
       display: flex;
       justify-content: space-between;
@@ -639,37 +623,18 @@
       border-top: none;
     }
 
-    /* Brutraum Rückseite mit Holzmaserung, Zinken & Griffmulde */
+    /* Brutraum Rückseite */
     .dd-br {
       width: 94%;
-      height: 84px;
-      position: relative;
-      background-image: var(--wood-grain), linear-gradient(180deg, var(--zarge-br-top) 0%, var(--zarge-br-bot) 100%);
+      height: 82px;
+      background: linear-gradient(180deg, var(--zarge-br-top) 0%, var(--zarge-br-bot) 100%);
       border: 1.5px solid var(--zarge-stroke);
       border-top: none;
-      padding: 6px 9px 7px;
+      padding: 6px 8px 7px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: inset 7px 0 0 rgba(112, 72, 34, 0.18), inset -7px 0 0 rgba(112, 72, 34, 0.18), inset 0 1px 0 rgba(255, 246, 224, 0.45);
-    }
-    .dd-br::before, .dd-br::after {
-      content: "";
-      position: absolute;
-      top: 0; bottom: 0;
-      width: 6px;
-      background: repeating-linear-gradient(180deg, rgba(78, 46, 18, 0.28) 0 8px, transparent 8px 16px);
-      pointer-events: none;
-    }
-    .dd-br::before { left: 0; }
-    .dd-br::after { right: 0; }
-    .dd-grip-notch {
-      width: 44%;
-      height: 5px;
-      margin: 0 auto 2px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, rgba(66, 38, 14, 0.34), rgba(255, 240, 212, 0.25));
-      border-top: 1px solid rgba(58, 33, 12, 0.35);
+      box-shadow: inset 7px 0 0 rgba(133, 93, 52, 0.14), inset -7px 0 0 rgba(133, 93, 52, 0.14);
     }
     .dd-br-head {
       display: flex;
@@ -2084,11 +2049,11 @@
       <p id="sync-merge-status" style="font-size:0.86rem; color:var(--sage-green); font-weight:800; margin:0 0 10px;"></p>
       <details class="collapsible-card" style="margin-bottom:0;">
         <summary>
-          <span>Wartung &amp; Backup <span style="font-weight:700; color:var(--wood-light); font-size:0.82rem;">(v24)</span></span>
+          <span>Wartung &amp; Backup <span style="font-weight:700; color:var(--wood-light); font-size:0.82rem;">(v25)</span></span>
           <span class="collapsible-chevron">&#9662;</span>
         </summary>
         <div class="collapsible-body" style="display:grid; grid-template-columns:1fr; gap:10px; padding-top:10px;">
-          <button class="btn-big secondary" style="min-height:48px; font-size:0.9rem;" onclick="forceAppUpdate()">App-Update laden (aktuell: v24)</button>
+          <button class="btn-big secondary" style="min-height:48px; font-size:0.9rem;" onclick="forceAppUpdate()">App-Update laden (aktuell: v25)</button>
           <label class="btn-big danger" style="cursor:pointer; min-height:48px; font-size:0.88rem;">
             Backup komplett überschreiben (1:1)
             <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event, 'replace')" />
@@ -3446,7 +3411,6 @@
         ${!isAbl && d.bienenflucht ? `<div class="dd-escape"></div>` : ""}
         ${!isAbl && d.asg ? `<div class="dd-asg"></div>` : ""}
         <div class="dd-br">
-          <div class="dd-grip-notch" aria-hidden="true"></div>
           <div class="dd-br-head"><span>${typeof d.weightOneSideKg === "number" ? `~${Math.round(d.weightOneSideKg * 2)} kg` : (isAbl ? "Abl" : "BR")}</span><span>${broodF} W</span></div>
           <div class="dd-frames-strip">${framesHTML}</div>
         </div>
