@@ -13,36 +13,36 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
-      --bg-wax: #F8F3E8;
-      --bg-card: #FFFDF9;
-      --bg-wood: #EDE0CB;
-      --wood-bark: #2E1C0E;
-      --wood-mid: #5F4024;
-      --wood-light: #8A6646;
-      --honey-gold: #D98218;
-      --honey-bright: #F2AD32;
-      --honey-amber: #A85808;
-      --sage-green: #2F6B3E;
-      --sage-soft: #E1F1E4;
-      --alert-red: #BC3123;
-      --alert-soft: #FCE5E3;
-      --warn-amber: #B36906;
-      --warn-soft: #FEF1D6;
-      --blue-info: #22668D;
-      --blue-soft: #E0EFF7;
-      --border-wood: #D9C8AF;
-      --shadow-card: 0 4px 14px rgba(46, 28, 14, 0.09);
+      --bg-wax: #F2EFE8;
+      --bg-card: #FFFFFF;
+      --bg-wood: #E9E2D4;
+      --wood-bark: #25170B;
+      --wood-mid: #4B3521;
+      --wood-light: #664D36;
+      --honey-gold: #E08A14;
+      --honey-bright: #F4B333;
+      --honey-amber: #9A5206;
+      --sage-green: #1F6E3D;
+      --sage-soft: #DCF5E5;
+      --alert-red: #C81E1E;
+      --alert-soft: #FEE2E2;
+      --warn-amber: #C2410C;
+      --warn-soft: #FFEDD5;
+      --blue-info: #1D5F8A;
+      --blue-soft: #E0EFFA;
+      --border-wood: #D5C8B4;
+      --shadow-card: 0 4px 16px rgba(37, 23, 11, 0.08);
       --radius-lg: 18px;
       --radius-md: 14px;
       --nav-height: 76px;
-      --zarge-br-top: #E6C899;
-      --zarge-br-bot: #D4AC73;
-      --zarge-hr-top: #F4DFB8;
-      --zarge-hr-bot: #E3C188;
-      --zarge-stroke: #855D34;
-      --lid-top: #B2B9BE;
-      --lid-bot: #7B838A;
-      --lid-edge: #4D555B;
+      --zarge-br-top: #E8CA98;
+      --zarge-br-bot: #D5AB6D;
+      --zarge-hr-top: #F7E2BC;
+      --zarge-hr-bot: #E5C184;
+      --zarge-stroke: #7D562E;
+      --lid-top: #9EA7AE;
+      --lid-bot: #667077;
+      --lid-edge: #3D454B;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -53,7 +53,7 @@
       font-size: 16px;
       background-color: var(--bg-wax);
       color: var(--wood-bark);
-      padding-bottom: calc(var(--nav-height) + 104px);
+      padding-bottom: calc(var(--nav-height) + 124px);
     }
 
     /* Header – groß, kontrastreich, aufgeräumt */
@@ -303,7 +303,7 @@
        DADANT US RÜCKANSICHT – BEUTENBÖCKE (3er / 2er / 3er)
        ======================================================= */
     .stand-stage {
-      background: linear-gradient(180deg, #EBF3F7 0%, #F7F2E7 52%, #E5EBD6 52%, #D7E2C1 100%);
+      background: linear-gradient(180deg, #F7F5EF 0%, #E9EEE2 100%);
       border: 1.5px solid var(--border-wood);
       border-radius: var(--radius-lg);
       padding: 14px 10px 18px;
@@ -424,8 +424,8 @@
 
     /* Einzelne Dadant-US-Beutenkachel (komplett antippbar!) */
     .hive-tile {
-      background: rgba(255, 253, 249, 0.78);
-      border: 2px solid rgba(133, 93, 52, 0.28);
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid rgba(125, 86, 46, 0.24);
       border-radius: 14px;
       padding: 8px 6px 8px;
       display: flex;
@@ -437,9 +437,9 @@
       min-width: 0;
     }
     .hive-tile:active { transform: scale(0.98); }
-    .hive-tile.attn-high { border-color: var(--alert-red); background: rgba(252, 229, 227, 0.72); }
-    .hive-tile.attn-warn { border-color: var(--honey-gold); background: rgba(254, 241, 214, 0.72); }
-    .hive-tile.selected-move { border-color: var(--honey-gold); box-shadow: 0 0 0 3px rgba(217, 130, 24, 0.5); }
+    .hive-tile.attn-high { border-color: var(--alert-red); background: rgba(254, 226, 226, 0.88); }
+    .hive-tile.attn-warn { border-color: var(--warn-amber); background: rgba(255, 237, 213, 0.88); }
+    .hive-tile.selected-move { border-color: var(--honey-gold); box-shadow: 0 0 0 3px rgba(224, 138, 20, 0.5); }
 
     .empty-slot-tile {
       min-height: 142px;
@@ -545,12 +545,17 @@
     .dd-lid-name {
       font-size: 0.95rem;
       font-weight: 900;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.1px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
       display: flex;
       align-items: center;
       gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .opalith-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1.5px solid rgba(0, 0, 0, 0.35); flex-shrink: 0; }
+    .opalith-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1.8px solid rgba(0, 0, 0, 0.55); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45); flex-shrink: 0; }
     .dot-pink { background: #E84A8A; }
     .dot-white { background: #FFFFFF; }
     .dot-yellow { background: #F2C94C; }
@@ -895,8 +900,8 @@
       padding: 12px 14px;
       border-radius: 14px;
       background: var(--warn-soft);
-      border: 1.5px solid #E8CA90;
-      border-left: 6px solid var(--honey-gold);
+      border: 1.5px solid #F3B387;
+      border-left: 6px solid var(--warn-amber);
       cursor: pointer;
     }
     .attn-row.sev-high { background: var(--alert-soft); border-color: #E7B4AE; border-left-color: var(--alert-red); }
@@ -1088,10 +1093,88 @@
     }
     @media (min-width: 640px) { .modal-card { border-radius: 20px; } }
     .modal-head {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1.5px solid var(--border-wood);
     }
-    .modal-head h3 { margin: 0; font-size: 1.18rem; font-weight: 900; }
+    .modal-head h3 { margin: 0; font-size: 1.12rem; font-weight: 900; line-height: 1.15; }
+    .detail-nav-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+    .detail-nav-btn {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-wood);
+      background: var(--bg-wax);
+      color: var(--wood-bark);
+      font-size: 1.45rem;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .detail-nav-btn:disabled { opacity: 0.3; cursor: default; }
+    .detail-head-text {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+    }
+    .detail-head-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--wood-light);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .collapsible-card {
+      background: var(--bg-wax);
+      border: 1.5px solid var(--border-wood);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .collapsible-card summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: var(--wood-bark);
+      min-height: 52px;
+    }
+    .collapsible-card summary::-webkit-details-marker { display: none; }
+    .collapsible-chevron {
+      font-size: 1.05rem;
+      color: var(--wood-light);
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+    .collapsible-card[open] .collapsible-chevron { transform: rotate(180deg); }
+    .collapsible-body {
+      padding: 2px 14px 14px;
+      border-top: 1px solid var(--border-wood);
+    }
+    body.sun-mode .collapsible-card {
+      background: #FFFFFF;
+      border: 2px solid #000000;
+    }
+    body.sun-mode .detail-nav-btn {
+      background: #FFFFFF;
+      border: 2px solid #000000;
+      color: #000000;
+    }
     .close-btn {
       background: var(--bg-wood); border: none;
       width: 46px; height: 46px; border-radius: 50%;
@@ -1230,7 +1313,7 @@
       color: var(--wood-mid);
     }
     .status-choice-btn.active-stark { background: var(--sage-soft); border-color: var(--sage-green); color: var(--sage-green); }
-    .status-choice-btn.active-beobachten { background: var(--warn-soft); border-color: var(--honey-gold); color: var(--warn-amber); }
+    .status-choice-btn.active-beobachten { background: var(--warn-soft); border-color: var(--warn-amber); color: var(--warn-amber); }
     .status-choice-btn.active-kritisch { background: var(--alert-soft); border-color: var(--alert-red); color: var(--alert-red); }
 
     /* HR Zeilen im Detail */
@@ -1276,11 +1359,24 @@
     .toast {
       position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
       background: var(--wood-bark); color: #FFFDF9;
-      padding: 12px 20px; border-radius: 999px;
-      font-size: 0.95rem; font-weight: 700;
+      padding: 10px 18px; border-radius: 999px;
+      font-size: 0.94rem; font-weight: 700;
       z-index: 80; display: none;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
-      white-space: nowrap;
+      align-items: center; gap: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      max-width: calc(100vw - 24px);
+    }
+    .toast-undo-btn {
+      background: var(--honey-gold);
+      color: #241508;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 13px;
+      min-height: 34px;
+      font-size: 0.86rem;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
     }
     .chip-voice {
       background: var(--bg-wood);
@@ -1801,7 +1897,7 @@
   <!-- TAB 1: BIENENSTAND (STARTSEITE) -->
   <section id="tab-voelker" class="view-section active">
     <!-- ERSTSTART-BANNER -->
-    <div id="onboarding-banner" style="display:none; background:linear-gradient(135deg,#FFFDF9 0%,#FDF2DA 100%); border:2px solid var(--honey-gold); border-radius:var(--radius-lg); padding:16px; margin-bottom:14px; box-shadow:var(--shadow-card);">
+    <div id="onboarding-banner" style="display:none; background:linear-gradient(135deg,#FFFFFF 0%,#FDF2DA 100%); border:2px solid var(--honey-gold); border-radius:var(--radius-lg); padding:16px; margin-bottom:14px; box-shadow:var(--shadow-card);">
       <h2 style="margin:0 0 8px; font-size:1.1rem;">Willkommen in der Imkerapp</h2>
       <p style="margin:0 0 12px; font-size:0.9rem; color:var(--wood-mid); line-height:1.4;">
         Deine Daten bleiben 100&nbsp;% lokal auf deinem Handy. Lade deine <code>imkerapp-data.json</code> oder starte direkt.
@@ -1892,21 +1988,33 @@
     <div class="panel">
       <div class="panel-title"><span>App-Daten (Google Drive)</span></div>
       <p style="font-size:0.9rem; color:var(--wood-mid); margin:0 0 12px;">
-        <strong>Abgleichen (Smart Merge)</strong> führt Sprachnotiz-Daten aus Google Drive verlustfrei mit deinen direkten App-Eingaben zusammen – nichts wird überschrieben.
+        <strong>Abgleichen (Smart Merge)</strong> führt Sprachnotiz-Daten aus Drive verlustfrei mit deinen direkten App-Eingaben zusammen.
       </p>
-      <div style="display:grid; grid-template-columns:1fr; gap:10px;">
+      <div style="display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:12px;">
         <label class="btn-big" style="cursor:pointer;">
-          imkerapp-data.json abgleichen (Smart Merge)
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span>imkerapp-data.json abgleichen</span>
           <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event, 'merge')" />
         </label>
-        <button class="btn-big secondary" onclick="exportJSON()">imkerapp-data.json sichern</button>
-        <button class="btn-big secondary" onclick="forceAppUpdate()">App-Update laden (aktuell: v22)</button>
-        <label class="btn-big secondary" style="cursor:pointer; min-height:46px; font-size:0.86rem; opacity:0.85;">
-          Backup komplett überschreiben (1:1 ersetzen)
-          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event, 'replace')" />
-        </label>
+        <button class="btn-big secondary" onclick="exportJSON()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>imkerapp-data.json sichern</span>
+        </button>
       </div>
-      <p id="sync-merge-status" style="font-size:0.86rem; color:var(--sage-green); font-weight:800; margin:10px 0 0;"></p>
+      <p id="sync-merge-status" style="font-size:0.86rem; color:var(--sage-green); font-weight:800; margin:0 0 10px;"></p>
+      <details class="collapsible-card" style="margin-bottom:0;">
+        <summary>
+          <span>Wartung &amp; Backup <span style="font-weight:700; color:var(--wood-light); font-size:0.82rem;">(v23)</span></span>
+          <span class="collapsible-chevron">&#9662;</span>
+        </summary>
+        <div class="collapsible-body" style="display:grid; grid-template-columns:1fr; gap:10px; padding-top:10px;">
+          <button class="btn-big secondary" style="min-height:48px; font-size:0.9rem;" onclick="forceAppUpdate()">App-Update laden (aktuell: v23)</button>
+          <label class="btn-big danger" style="cursor:pointer; min-height:48px; font-size:0.88rem;">
+            Backup komplett überschreiben (1:1)
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event, 'replace')" />
+          </label>
+        </div>
+      </details>
     </div>
 
     <div class="panel">
@@ -1982,7 +2090,14 @@
 <div id="detail-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('detail-modal')">
   <div class="modal-card">
     <div class="modal-head">
-      <h3 id="detail-title">Volk</h3>
+      <div class="detail-nav-wrap">
+        <button type="button" class="detail-nav-btn" id="detail-prev-btn" onclick="stepDetailHive(-1)" aria-label="Vorheriges Volk">&#8249;</button>
+        <div class="detail-head-text">
+          <h3 id="detail-title">Volk</h3>
+          <div class="detail-head-sub" id="detail-subtitle"></div>
+        </div>
+        <button type="button" class="detail-nav-btn" id="detail-next-btn" onclick="stepDetailHive(1)" aria-label="Nächstes Volk">&#8250;</button>
+      </div>
       <button class="close-btn" onclick="closeModal('detail-modal')">&times;</button>
     </div>
     <div class="detail-tabs">
@@ -2703,12 +2818,35 @@
     renderAll();
   }
 
-  function showToast(msg) {
+  let activeToastUndoFn = null;
+
+  function haptic(pattern = 15) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+  }
+
+  function showToast(msg, undoLabel = "", undoFn = null) {
     const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.style.display = "block";
+    activeToastUndoFn = typeof undoFn === "function" ? undoFn : null;
+    if (undoLabel && activeToastUndoFn) {
+      t.innerHTML = `<span>${escapeHtml(msg)}</span><button type="button" class="toast-undo-btn" onclick="runToastUndo()">${escapeHtml(undoLabel)}</button>`;
+      t.style.display = "flex";
+    } else {
+      t.textContent = msg;
+      t.style.display = "flex";
+    }
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+    window._toastTimer = setTimeout(() => {
+      t.style.display = "none";
+      activeToastUndoFn = null;
+    }, undoFn ? 5200 : 2600);
+  }
+
+  function runToastUndo() {
+    const fn = activeToastUndoFn;
+    activeToastUndoFn = null;
+    const t = document.getElementById("toast");
+    if (t) t.style.display = "none";
+    if (fn) fn();
   }
 
   function formatDateDE(iso) {
@@ -2997,6 +3135,35 @@
     writeBackIfConnected();
   }
 
+  function renameBench(benchId) {
+    const benches = (appState.standConfigs[appState.activeStand] || {}).benches || [];
+    const b = benches.find(x => x.id === benchId);
+    if (!b) return;
+    const next = window.prompt("Neuer Name für diesen Bock:", b.name);
+    if (!next || !next.trim()) return;
+    b.name = next.trim();
+    haptic(15);
+    saveState();
+    writeBackIfConnected();
+    showToast("Bock umbenannt");
+  }
+
+  function deleteEmptyStand(standName) {
+    if ((appState.stands || []).length <= 1) { showToast("Mindestens 1 Stand muss bleiben"); return; }
+    if (getStandHives(standName).length > 0) { showToast("Stand enthält noch Völker"); return; }
+    if (!window.confirm(`Leeren Bienenstand „${standName}“ wirklich entfernen?`)) return;
+    appState.stands = appState.stands.filter(s => s !== standName);
+    if (appState.standConfigs) delete appState.standConfigs[standName];
+    appState.activeStand = appState.stands[0];
+    positionEditMode = false;
+    const btn = document.getElementById("btn-edit-pos");
+    if (btn) { btn.classList.remove("active"); btn.textContent = "Umstellen"; }
+    haptic(20);
+    saveState();
+    writeBackIfConnected();
+    showToast(`Stand „${standName}“ entfernt`);
+  }
+
   function deleteEmptyBench(benchId) {
     const st = appState.activeStand;
     const benches = (appState.standConfigs[st] || {}).benches || [];
@@ -3115,10 +3282,24 @@
   function toggleTaskDone(id) {
     const t = (appState.tasks || []).find(x => x.id === id);
     if (!t) return;
-    t.done = !t.done;
+    const wasDone = Boolean(t.done);
+    t.done = !wasDone;
+    haptic(18);
     saveState();
     writeBackIfConnected();
-    showToast("Erledigt");
+    if (!wasDone) {
+      showToast("Aufgabe erledigt", "Rückgängig", () => {
+        const ref = (appState.tasks || []).find(x => x.id === id);
+        if (!ref) return;
+        ref.done = false;
+        haptic(12);
+        saveState();
+        writeBackIfConnected();
+        showToast("Aufgabe wiederhergestellt");
+      });
+    } else {
+      showToast("Aufgabe wieder offen");
+    }
   }
 
   /* =======================================================
@@ -3239,6 +3420,7 @@
             <div class="bench-head-actions">
               <span class="bench-cap-pill">${occupiedCount} / ${cap}</span>
               ${positionEditMode ? `
+                <button type="button" class="btn-bench-mini" onclick="renameBench('${escapeHtml(bench.id)}')" title="Bock umbenennen">&#9998;</button>
                 <button type="button" class="btn-bench-mini" onclick="moveBenchOrder('${escapeHtml(bench.id)}', -1)" ${bIdx === 0 ? "disabled" : ""} title="Nach oben">&uarr;</button>
                 <button type="button" class="btn-bench-mini" onclick="moveBenchOrder('${escapeHtml(bench.id)}', 1)" ${bIdx === benches.length - 1 ? "disabled" : ""} title="Nach unten">&darr;</button>
                 ${occupiedCount === 0 && benches.length > 1 ? `<button type="button" class="btn-bench-mini del" onclick="deleteEmptyBench('${escapeHtml(bench.id)}')" title="Leeren Bock entfernen">&times;</button>` : ""}
@@ -3250,6 +3432,7 @@
         </div>`;
     }).join("");
 
+    const canDeleteStand = positionEditMode && hives.length === 0 && (appState.stands || []).length > 1;
     container.innerHTML = `
       <div class="stand-stage">
         <div class="rear-hint">
@@ -3257,6 +3440,7 @@
           <span>&#8593; Flugloch vorne</span>
         </div>
         <div class="benches-wrap">${benchesHTML}</div>
+        ${canDeleteStand ? `<button type="button" class="btn-big danger" style="margin-top:14px; min-height:48px; font-size:0.9rem;" onclick="deleteEmptyStand('${escapeHtml(active)}')">Leeren Stand „${escapeHtml(active)}“ entfernen</button>` : ""}
       </div>`;
   }
 
@@ -3604,13 +3788,49 @@
     renderDetailModalBody();
   }
 
+  function getOrderedStandHives(standName) {
+    const hives = getStandHives(standName);
+    const benches = ((appState.standConfigs && appState.standConfigs[standName]) || {}).benches || [];
+    const benchOrder = new Map(benches.map((b, idx) => [b.id, idx]));
+    return hives.slice().sort((a, b) => {
+      const ba = benchOrder.has(a.position.benchId) ? benchOrder.get(a.position.benchId) : 999;
+      const bb = benchOrder.has(b.position.benchId) ? benchOrder.get(b.position.benchId) : 999;
+      return (ba - bb) || ((a.position.slot || 0) - (b.position.slot || 0)) || (a.id - b.id);
+    });
+  }
+
+  function stepDetailHive(dir) {
+    const cur = appState.hives.find(x => x.id === activeDetailHiveId);
+    if (!cur) return;
+    const list = getOrderedStandHives(cur.position.stand || appState.activeStand);
+    const idx = list.findIndex(x => x.id === cur.id);
+    const nextIdx = idx + dir;
+    if (idx < 0 || nextIdx < 0 || nextIdx >= list.length) return;
+    const next = list[nextIdx];
+    activeDetailHiveId = next.id;
+    windelCalcHiveId = next.id;
+    windelCalcMites = 0;
+    windelCalcDays = Math.max(1, getWindelDays(next.dadant) || 3);
+    haptic(12);
+    renderDetailModalBody();
+  }
+
   function renderDetailModalBody() {
     const h = appState.hives.find(x => x.id === activeDetailHiveId);
     if (!h) return;
     const d = h.dadant;
     const b = computeBreedingScore(h);
 
-    document.getElementById("detail-title").textContent = `${h.name} · ${h.queen}`;
+    const standList = h.archived ? [h] : getOrderedStandHives(h.position.stand || appState.activeStand);
+    const posIdx = standList.findIndex(x => x.id === h.id);
+    document.getElementById("detail-title").textContent = h.name;
+    const posLabel = (!h.archived && standList.length > 1 && posIdx >= 0) ? `#${posIdx + 1}/${standList.length} · ` : "";
+    const subEl = document.getElementById("detail-subtitle");
+    if (subEl) subEl.textContent = `${posLabel}${h.queen}`;
+    const prevBtn = document.getElementById("detail-prev-btn");
+    const nextBtn = document.getElementById("detail-next-btn");
+    if (prevBtn) prevBtn.disabled = posIdx <= 0;
+    if (nextBtn) nextBtn.disabled = posIdx < 0 || posIdx >= standList.length - 1;
     ["beute", "bewertung", "karte"].forEach(t => {
       document.getElementById("dtab-btn-" + t).classList.toggle("active", activeDetailTab === t);
     });
@@ -3798,37 +4018,42 @@
             </div>` : ""}
         </div>
 
-        <div class="stepper-card">
-          <div class="stepper-label" style="margin-bottom:8px;">Flugloch (Vorderseite)</div>
-          <div class="status-choice-grid" style="margin-bottom:0;">
-            <button type="button" class="status-choice-btn ${d.flugloch === "eingeengt" ? "active-beobachten" : ""}" onclick="setFlugloch(${h.id}, 'eingeengt')">Klein</button>
-            <button type="button" class="status-choice-btn ${d.flugloch === "maeusegitter" ? "active-stark" : ""}" onclick="setFlugloch(${h.id}, 'maeusegitter')">Mäusegitter</button>
-            <button type="button" class="status-choice-btn ${d.flugloch === "offen" ? "active-stark" : ""}" onclick="setFlugloch(${h.id}, 'offen')">Offen</button>
-          </div>
-        </div>
-
         ${hrRows ? `<div style="margin-bottom:12px;">${hrRows}</div>` : ""}
 
-        <div class="stepper-card">
-          <div class="stepper-label" style="margin-bottom:8px;">Nummerierung &amp; Königin</div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-            <input type="text" value="${escapeHtml(h.name)}" placeholder="Volk-Nr." onchange="updateHiveMeta(${h.id}, 'name', this.value)" />
-            <input type="text" value="${escapeHtml(h.queen)}" placeholder="Königin" onchange="updateHiveMeta(${h.id}, 'queen', this.value)" />
+        <details class="collapsible-card">
+          <summary>
+            <span>Beuten-Details, Flugloch &amp; Standort<span style="display:block; font-size:0.78rem; font-weight:700; color:var(--wood-light); margin-top:2px;">Flugloch: ${d.flugloch === "eingeengt" ? "Klein" : (d.flugloch === "maeusegitter" ? "Mäusegitter" : "Offen")} &middot; ${escapeHtml(h.position.stand)}</span></span>
+            <span class="collapsible-chevron">&#9662;</span>
+          </summary>
+          <div class="collapsible-body">
+            <div style="margin:10px 0 12px;">
+              <div class="stepper-label" style="margin-bottom:8px; font-size:0.9rem;">Flugloch (Vorderseite)</div>
+              <div class="status-choice-grid" style="margin-bottom:0;">
+                <button type="button" class="status-choice-btn ${d.flugloch === "eingeengt" ? "active-beobachten" : ""}" onclick="setFlugloch(${h.id}, 'eingeengt')">Klein</button>
+                <button type="button" class="status-choice-btn ${d.flugloch === "maeusegitter" ? "active-stark" : ""}" onclick="setFlugloch(${h.id}, 'maeusegitter')">Mäusegitter</button>
+                <button type="button" class="status-choice-btn ${d.flugloch === "offen" ? "active-stark" : ""}" onclick="setFlugloch(${h.id}, 'offen')">Offen</button>
+              </div>
+            </div>
+            <div class="stepper-label" style="margin-bottom:8px; font-size:0.9rem;">Nummerierung, Königin &amp; Stand</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+              <input type="text" value="${escapeHtml(h.name)}" placeholder="Volk-Nr." onchange="updateHiveMeta(${h.id}, 'name', this.value)" />
+              <input type="text" value="${escapeHtml(h.queen)}" placeholder="Königin" onchange="updateHiveMeta(${h.id}, 'queen', this.value)" />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <select onchange="updateHiveMeta(${h.id}, 'queenColor', this.value)">
+                <option value="white" ${h.queenColor === "white" ? "selected" : ""}>Weiß</option>
+                <option value="yellow" ${h.queenColor === "yellow" ? "selected" : ""}>Gelb</option>
+                <option value="red" ${h.queenColor === "red" ? "selected" : ""}>Rot</option>
+                <option value="green" ${h.queenColor === "green" ? "selected" : ""}>Grün</option>
+                <option value="blue" ${h.queenColor === "blue" ? "selected" : ""}>Blau</option>
+                <option value="pink" ${h.queenColor === "pink" ? "selected" : ""}>Pink</option>
+              </select>
+              <select onchange="moveHiveToStand(${h.id}, this.value)">
+                ${appState.stands.map(st => `<option value="${escapeHtml(st)}" ${st === h.position.stand ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}
+              </select>
+            </div>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <select onchange="updateHiveMeta(${h.id}, 'queenColor', this.value)">
-              <option value="white" ${h.queenColor === "white" ? "selected" : ""}>Weiß</option>
-              <option value="yellow" ${h.queenColor === "yellow" ? "selected" : ""}>Gelb</option>
-              <option value="red" ${h.queenColor === "red" ? "selected" : ""}>Rot</option>
-              <option value="green" ${h.queenColor === "green" ? "selected" : ""}>Grün</option>
-              <option value="blue" ${h.queenColor === "blue" ? "selected" : ""}>Blau</option>
-              <option value="pink" ${h.queenColor === "pink" ? "selected" : ""}>Pink</option>
-            </select>
-            <select onchange="moveHiveToStand(${h.id}, this.value)">
-              ${appState.stands.map(st => `<option value="${escapeHtml(st)}" ${st === h.position.stand ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}
-            </select>
-          </div>
-        </div>`;
+        </details>`;
       return;
     }
 
@@ -3959,6 +4184,7 @@
   function adjustSuperCount(hiveId, delta, logAction = false) {
     const h = appState.hives.find(x => x.id === hiveId);
     if (!h) return;
+    haptic(15);
     const supers = h.dadant.honeySupers;
     if (delta > 0) {
       if (supers.length >= 6) return;
@@ -3979,6 +4205,7 @@
   function stepBroodFrames(hiveId, delta) {
     const h = appState.hives.find(x => x.id === hiveId);
     if (!h) return;
+    haptic(12);
     h.dadant.broodFrames = Math.max(1, Math.min(h.dadant.maxBroodFrames, (h.dadant.broodFrames || 6) + delta));
     h.gassen = `${h.dadant.broodFrames} Waben`;
     saveState();
@@ -4019,6 +4246,7 @@
   function confirmRemoveSuper(kg) {
     const h = appState.hives.find(x => x.id === harvestHiveId);
     if (!h || !h.dadant.honeySupers.length) { closeModal("harvest-modal"); return; }
+    haptic(20);
     const removedNr = h.dadant.honeySupers.length;
     h.dadant.honeySupers.pop();
     if (h.dadant.honeySupers.length === 0) h.dadant.asg = false;
@@ -4045,11 +4273,13 @@
 
   /* Varroa-Windel-Rechner */
   function stepWindelDays(delta) {
+    haptic(10);
     windelCalcDays = Math.max(1, Math.min(21, windelCalcDays + delta));
     renderDetailModalBody();
   }
 
   function stepWindelMites(delta) {
+    haptic(10);
     windelCalcMites = Math.max(0, Math.min(999, windelCalcMites + delta));
     renderDetailModalBody();
   }
@@ -4062,6 +4292,7 @@
   function saveWindelCount(hiveId, removeWindel) {
     const h = appState.hives.find(x => x.id === hiveId);
     if (!h) return;
+    haptic(22);
     const days = Math.max(1, windelCalcDays);
     const mites = Math.max(0, windelCalcMites);
     const perDay = Math.round((mites / days) * 10) / 10;
@@ -4087,6 +4318,7 @@
   function setSwarmCells(hiveId, state) {
     const h = appState.hives.find(x => x.id === hiveId);
     if (!h) return;
+    haptic(15);
     h.dadant.swarmCells = state;
     h.dadant.lastSwarmCheck = todayISO();
     const labelMap = { none: "Keine Weiselzellen", spielnaepfchen: "Spielnäpfchen gesehen", bestiftet: "Weiselzellen (Schwarmgefahr!)" };
@@ -4101,6 +4333,7 @@
   function markSwarmCheckOk(hiveId) {
     const h = appState.hives.find(x => x.id === hiveId);
     if (!h) return;
+    haptic(20);
     h.dadant.swarmCells = "none";
     h.dadant.lastSwarmCheck = todayISO();
     h.entries.unshift({ date: todayISO(), text: "Schwarmkontrolle: keine Weiselzellen (7-Tage-Takt zurückgesetzt)" });
@@ -4129,6 +4362,7 @@
   }
   function toggleSunMode() {
     const next = !document.body.classList.contains("sun-mode");
+    haptic(15);
     localStorage.setItem(SUN_MODE_KEY, next ? "1" : "0");
     applySunMode(next);
     showToast(next ? "Sonnenlicht-Modus AN" : "Sonnenlicht-Modus AUS");
@@ -4137,6 +4371,7 @@
   function toggleDadantFlag(hiveId, field) {
     const h = appState.hives.find(x => x.id === hiveId);
     if (!h) return;
+    haptic(15);
     h.dadant[field] = !h.dadant[field];
     if (field === "windel") {
       if (h.dadant.windel) {
@@ -4165,6 +4400,7 @@
   function stepWeightOneSide(hiveId, delta) {
     const h = appState.hives.find(x => x.id === hiveId);
     if (!h) return;
+    haptic(10);
     const base = typeof h.dadant.weightOneSideKg === "number" ? h.dadant.weightOneSideKg : (delta > 0 ? 18.0 : 17.5);
     const next = Math.max(5, Math.min(40, Math.round((base + delta) * 2) / 2));
     h.dadant.weightOneSideKg = next;
@@ -4315,6 +4551,7 @@
   function setGentleness5(hiveId, val) {
     const h = appState.hives.find(x => x.id === hiveId);
     if (!h) return;
+    haptic(14);
     recordGentleness(h, val, new Date().toISOString().slice(0, 10));
     saveState();
     writeBackIfConnected();
@@ -4389,6 +4626,7 @@
   function setHoneyRating5(hiveId, val) {
     const h = appState.hives.find(x => x.id === hiveId);
     if (!h) return;
+    haptic(14);
     h.breeding.honeyRating = val;
     saveState();
     writeBackIfConnected();
@@ -4397,6 +4635,7 @@
   function setVarroaRating5(hiveId, val) {
     const h = appState.hives.find(x => x.id === hiveId);
     if (!h) return;
+    haptic(14);
     h.breeding.varroaRating = val;
     saveState();
     writeBackIfConnected();
@@ -4787,6 +5026,7 @@
       silentGain.connect(pcmAudioCtx.destination);
 
       isAudioRecording = true;
+      haptic([20, 40, 20]);
       audioRecStartMs = Date.now();
       updateRecButtonUI(true, 0);
       statusEl.textContent = "Aufnahme läuft – sprich einfach frei drauflos...";
@@ -4801,6 +5041,7 @@
   async function stopAudioRecording() {
     if (!isAudioRecording) return;
     isAudioRecording = false;
+    haptic(35);
     clearInterval(audioRecTimer);
     updateRecButtonUI(false, 0);
     const statusEl = document.getElementById("audio-rec-status");
