@@ -43,6 +43,10 @@
       --lid-top: #9EA7AE;
       --lid-bot: #667077;
       --lid-edge: #3D454B;
+      --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60' viewBox='0 0 240 60'%3E%3Cg fill='none' stroke='%23593513' stroke-opacity='0.14' stroke-width='1.15'%3E%3Cpath d='M0 8 Q60 5 120 9 T240 8'/%3E%3Cpath d='M0 17 Q80 21 150 15 T240 18'/%3E%3Cpath d='M0 28 Q50 25 110 30 T240 27'/%3E%3Cpath d='M0 39 Q90 43 165 37 T240 40'/%3E%3Cpath d='M0 51 Q70 48 135 53 T240 50'/%3E%3C/g%3E%3C/svg%3E");
+      --wood-grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60' viewBox='0 0 240 60'%3E%3Cg fill='none' stroke='%23FFF5E1' stroke-opacity='0.08' stroke-width='1.1'%3E%3Cpath d='M0 10 Q70 6 140 11 T240 9'/%3E%3Cpath d='M0 24 Q60 28 130 22 T240 25'/%3E%3Cpath d='M0 40 Q85 36 160 42 T240 39'/%3E%3Cpath d='M0 53 Q65 56 145 50 T240 54'/%3E%3C/g%3E%3C/svg%3E");
+      --wood-grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 320 80'%3E%3Cg fill='none' stroke='%237A5532' stroke-opacity='0.06' stroke-width='1.2'%3E%3Cpath d='M0 12 Q80 8 160 14 T320 11'/%3E%3Cpath d='M0 31 Q100 36 200 28 T320 33'/%3E%3Cpath d='M0 52 Q70 48 150 55 T320 50'/%3E%3Cpath d='M0 70 Q110 74 220 67 T320 71'/%3E%3C/g%3E%3C/svg%3E");
+      --honeycomb-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='42' viewBox='0 0 48 42'%3E%3Cpath d='M12 1 L24 8 L24 22 L12 29 L0 22 L0 8 Z M36 1 L48 8 L48 22 L36 29 L24 22 L24 8 Z M24 22 L36 29 L36 42 M12 29 L12 42' fill='none' stroke='%239A6728' stroke-opacity='0.07' stroke-width='1'/%3E%3C/svg%3E");
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -52,20 +56,21 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 16px;
       background-color: var(--bg-wax);
+      background-image: var(--wood-grain-soft);
       color: var(--wood-bark);
       padding-bottom: calc(var(--nav-height) + 124px);
     }
 
-    /* Header – groß, kontrastreich, aufgeräumt */
+    /* Header – geölte Holzplanke im Imkerkisten-Stil */
     header {
-      background: linear-gradient(135deg, #352110 0%, #52341A 100%);
+      background-image: var(--wood-grain-dark), linear-gradient(135deg, #352110 0%, #54351B 100%);
       color: #FFFDF9;
       padding: 12px 16px;
       position: sticky;
       top: 0;
       z-index: 40;
-      box-shadow: 0 3px 12px rgba(35, 20, 8, 0.25);
-      border-bottom: 3px solid var(--honey-gold);
+      box-shadow: inset 0 1px 0 rgba(255, 232, 194, 0.2), 0 4px 14px rgba(35, 20, 8, 0.28);
+      border-bottom: 3.5px solid var(--honey-gold);
     }
     .header-inner {
       max-width: 1120px;
@@ -303,12 +308,12 @@
        DADANT US RÜCKANSICHT – BEUTENBÖCKE (3er / 2er / 3er)
        ======================================================= */
     .stand-stage {
-      background: linear-gradient(180deg, #F7F5EF 0%, #E9EEE2 100%);
-      border: 1.5px solid var(--border-wood);
+      background-image: var(--honeycomb-bg), linear-gradient(180deg, #F7F4EC 0%, #EAEFE2 100%);
+      border: 2px solid #C8B598;
       border-radius: var(--radius-lg);
       padding: 14px 10px 18px;
       margin-bottom: 16px;
-      box-shadow: var(--shadow-card);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), var(--shadow-card);
     }
     .rear-hint {
       display: flex;
@@ -403,11 +408,11 @@
       box-shadow: 0 3px 6px rgba(35, 20, 8, 0.22);
     }
     .bench-beam {
-      height: 14px;
-      background: linear-gradient(180deg, #7A5434 0%, #5B3C22 100%);
+      height: 15px;
+      background-image: var(--wood-grain-dark), linear-gradient(180deg, #835B37 0%, #59391F 100%);
       border-radius: 5px;
       border: 1.5px solid #3B2614;
-      box-shadow: 0 4px 8px rgba(35, 20, 8, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 224, 178, 0.28), 0 4px 8px rgba(35, 20, 8, 0.26);
       margin-top: 2px;
     }
     .bench-legs {
@@ -584,16 +589,27 @@
 
     .dd-hr {
       width: 94%;
-      height: 36px;
-      background: linear-gradient(180deg, var(--zarge-hr-top) 0%, var(--zarge-hr-bot) 100%);
+      height: 37px;
+      position: relative;
+      background-image: var(--wood-grain), linear-gradient(180deg, var(--zarge-hr-top) 0%, var(--zarge-hr-bot) 100%);
       border: 1.5px solid var(--zarge-stroke);
       border-top: none;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 4px 7px 5px;
-      box-shadow: inset 6px 0 0 rgba(133, 93, 52, 0.12), inset -6px 0 0 rgba(133, 93, 52, 0.12);
+      padding: 4px 8px 5px;
+      box-shadow: inset 6px 0 0 rgba(112, 72, 34, 0.16), inset -6px 0 0 rgba(112, 72, 34, 0.16), inset 0 1px 0 rgba(255, 250, 238, 0.55);
     }
+    .dd-hr::before, .dd-hr::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 5px;
+      background: repeating-linear-gradient(180deg, rgba(84, 52, 22, 0.26) 0 6px, transparent 6px 12px);
+      pointer-events: none;
+    }
+    .dd-hr::before { left: 0; }
+    .dd-hr::after { right: 0; }
     .dd-hr-row {
       display: flex;
       justify-content: space-between;
@@ -623,18 +639,37 @@
       border-top: none;
     }
 
-    /* Brutraum Rückseite */
+    /* Brutraum Rückseite mit Holzmaserung, Zinken & Griffmulde */
     .dd-br {
       width: 94%;
-      height: 82px;
-      background: linear-gradient(180deg, var(--zarge-br-top) 0%, var(--zarge-br-bot) 100%);
+      height: 84px;
+      position: relative;
+      background-image: var(--wood-grain), linear-gradient(180deg, var(--zarge-br-top) 0%, var(--zarge-br-bot) 100%);
       border: 1.5px solid var(--zarge-stroke);
       border-top: none;
-      padding: 6px 8px 7px;
+      padding: 6px 9px 7px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: inset 7px 0 0 rgba(133, 93, 52, 0.14), inset -7px 0 0 rgba(133, 93, 52, 0.14);
+      box-shadow: inset 7px 0 0 rgba(112, 72, 34, 0.18), inset -7px 0 0 rgba(112, 72, 34, 0.18), inset 0 1px 0 rgba(255, 246, 224, 0.45);
+    }
+    .dd-br::before, .dd-br::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 6px;
+      background: repeating-linear-gradient(180deg, rgba(78, 46, 18, 0.28) 0 8px, transparent 8px 16px);
+      pointer-events: none;
+    }
+    .dd-br::before { left: 0; }
+    .dd-br::after { right: 0; }
+    .dd-grip-notch {
+      width: 44%;
+      height: 5px;
+      margin: 0 auto 2px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(66, 38, 14, 0.34), rgba(255, 240, 212, 0.25));
+      border-top: 1px solid rgba(58, 33, 12, 0.35);
     }
     .dd-br-head {
       display: flex;
@@ -1197,9 +1232,33 @@
       color: var(--wood-mid);
       min-height: 48px;
       border-radius: 10px;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .ic-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .ic-badge {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: rgba(224, 138, 20, 0.14);
+      color: var(--honey-amber);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .toggle-tile .ic-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .detail-tab-btn.active {
       background: var(--bg-card);
@@ -1775,19 +1834,28 @@
       --lid-top: #333333;
       --lid-bot: #111111;
       --lid-edge: #000000;
+      --wood-grain: none;
+      --wood-grain-dark: none;
+      --wood-grain-soft: none;
+      --honeycomb-bg: none;
       background-color: #FFFFFF;
+      background-image: none;
       color: #000000;
     }
     body.sun-mode header {
       background: #000000;
+      background-image: none;
       border-bottom: 4px solid #FFCC00;
       box-shadow: none;
     }
     body.sun-mode .brand p { color: #FFFFFF; }
     body.sun-mode .stand-stage {
       background: #F5F5F5;
+      background-image: none;
       border: 2.5px solid #000000;
     }
+    body.sun-mode .dd-br::before, body.sun-mode .dd-br::after,
+    body.sun-mode .dd-hr::before, body.sun-mode .dd-hr::after { display: none; }
     body.sun-mode .rear-hint,
     body.sun-mode .next-card,
     body.sun-mode .panel,
@@ -1919,15 +1987,27 @@
 
     <!-- ANSICHT-KOPFZEILE (NUR RÜCKANSICHT + UMSTELLEN) -->
     <div class="stand-toolbar">
-      <div style="font-size:0.95rem; font-weight:900; color:var(--wood-bark);">Bienenstand (Rückansicht)</div>
-      <button class="btn-tool" id="btn-edit-pos" onclick="togglePositionEdit()">Umstellen</button>
+      <div class="ic-label" style="font-size:0.95rem; font-weight:900; color:var(--wood-bark);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--honey-amber)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="4" rx="1"/><rect x="5" y="7" width="14" height="5" rx="1"/><rect x="5" y="12" width="14" height="8" rx="1"/><line x1="9" y1="16" x2="15" y2="16"/></svg>
+        <span>Bienenstand (Rückansicht)</span>
+      </div>
+      <button class="btn-tool" id="btn-edit-pos" onclick="togglePositionEdit()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        <span id="btn-edit-pos-txt">Umstellen</span>
+      </button>
     </div>
 
     <div id="view-stand-panorama"></div>
 
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-      <button class="btn-big secondary" onclick="openAddHiveModal()">+ Neues Volk</button>
-      <button class="btn-big secondary" onclick="openAddBenchModal()">+ Neuer Bock</button>
+      <button class="btn-big secondary" onclick="openAddHiveModal()">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="4" rx="1"/><rect x="5" y="8" width="14" height="11" rx="1"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="9.5" y1="13.5" x2="14.5" y2="13.5"/></svg>
+        <span>Neues Volk</span>
+      </button>
+      <button class="btn-big secondary" onclick="openAddBenchModal()">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="10" width="20" height="4" rx="1"/><line x1="6" y1="14" x2="6" y2="20"/><line x1="18" y1="14" x2="18" y2="20"/><line x1="12" y1="4" x2="12" y2="8"/><line x1="10" y1="6" x2="14" y2="6"/></svg>
+        <span>Neuer Bock</span>
+      </button>
     </div>
   </section>
 
@@ -2004,11 +2084,11 @@
       <p id="sync-merge-status" style="font-size:0.86rem; color:var(--sage-green); font-weight:800; margin:0 0 10px;"></p>
       <details class="collapsible-card" style="margin-bottom:0;">
         <summary>
-          <span>Wartung &amp; Backup <span style="font-weight:700; color:var(--wood-light); font-size:0.82rem;">(v23)</span></span>
+          <span>Wartung &amp; Backup <span style="font-weight:700; color:var(--wood-light); font-size:0.82rem;">(v24)</span></span>
           <span class="collapsible-chevron">&#9662;</span>
         </summary>
         <div class="collapsible-body" style="display:grid; grid-template-columns:1fr; gap:10px; padding-top:10px;">
-          <button class="btn-big secondary" style="min-height:48px; font-size:0.9rem;" onclick="forceAppUpdate()">App-Update laden (aktuell: v23)</button>
+          <button class="btn-big secondary" style="min-height:48px; font-size:0.9rem;" onclick="forceAppUpdate()">App-Update laden (aktuell: v24)</button>
           <label class="btn-big danger" style="cursor:pointer; min-height:48px; font-size:0.88rem;">
             Backup komplett überschreiben (1:1)
             <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event, 'replace')" />
@@ -2101,9 +2181,18 @@
       <button class="close-btn" onclick="closeModal('detail-modal')">&times;</button>
     </div>
     <div class="detail-tabs">
-      <button class="detail-tab-btn active" id="dtab-btn-beute" onclick="setDetailTab('beute')">Beute</button>
-      <button class="detail-tab-btn" id="dtab-btn-bewertung" onclick="setDetailTab('bewertung')">Bewertung</button>
-      <button class="detail-tab-btn" id="dtab-btn-karte" onclick="setDetailTab('karte')">Stockkarte</button>
+      <button class="detail-tab-btn active" id="dtab-btn-beute" onclick="setDetailTab('beute')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="4" rx="1"/><rect x="5" y="7" width="14" height="5" rx="1"/><rect x="5" y="12" width="14" height="8" rx="1"/></svg>
+        <span>Beute</span>
+      </button>
+      <button class="detail-tab-btn" id="dtab-btn-bewertung" onclick="setDetailTab('bewertung')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Bewertung</span>
+      </button>
+      <button class="detail-tab-btn" id="dtab-btn-karte" onclick="setDetailTab('karte')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span>Karte</span>
+      </button>
     </div>
     <div id="detail-content"></div>
   </div>
@@ -2457,7 +2546,24 @@
     eye: (sz = 22) =>
       `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="#B36906" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>`,
     check: (sz = 18) =>
-      `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="#2F6B3E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+      `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="#1F6E3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+  };
+
+  /* Kleine, klare Imker-Symbole für Imkerkisten-Look */
+  const UI_ICONS = {
+    comb: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 6 19 14 12 18 5 14 5 6 12 2"/><path d="M12 18v4"/></svg>`,
+    superBox: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="6" rx="1.5"/><rect x="3" y="13" width="18" height="6" rx="1.5"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="16" x2="15" y2="16"/></svg>`,
+    frame: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="6" x2="22" y2="6"/><rect x="5" y="6" width="14" height="13" rx="1.5"/><line x1="9" y1="6" x2="9" y2="19"/><line x1="15" y1="6" x2="15" y2="19"/></svg>`,
+    windel: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>`,
+    schied: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="13" y1="4" x2="13" y2="20" stroke-width="3"/></svg>`,
+    feeder: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7l5.5 6.8a7.5 7.5 0 1 1-11 0L12 2.7z"/></svg>`,
+    asg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="7" y1="5" x2="7" y2="19"/><line x1="11" y1="5" x2="11" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/><line x1="19" y1="5" x2="19" y2="19"/></svg>`,
+    escape: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 3 21 12 12 21 3 12 12 3"/><polyline points="9 11 12 14 15 11"/></svg>`,
+    scale: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13l3-3"/><path d="M9 3h6"/></svg>`,
+    swarm: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M10 14h4l-2.5 4.5"/></svg>`,
+    bench: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="9" width="20" height="4" rx="1"/><line x1="6" y1="13" x2="6" y2="20"/><line x1="18" y1="13" x2="18" y2="20"/></svg>`,
+    gear: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+    checklist: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--honey-amber)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`
   };
 
   const HR_STATUS_LABELS = { ausbau: "Ausbau", eingetragen: "Eingetragen", verdeckelt: "Verdeckelt" };
@@ -3157,7 +3263,7 @@
     appState.activeStand = appState.stands[0];
     positionEditMode = false;
     const btn = document.getElementById("btn-edit-pos");
-    if (btn) { btn.classList.remove("active"); btn.textContent = "Umstellen"; }
+    if (btn) { btn.classList.remove("active"); const txt = document.getElementById("btn-edit-pos-txt"); if (txt) txt.textContent = "Umstellen"; }
     haptic(20);
     saveState();
     writeBackIfConnected();
@@ -3248,7 +3354,7 @@
 
     box.innerHTML = `
       <div class="next-head">
-        <h2>Als Nächstes</h2>
+        <h2>${UI_ICONS.checklist}<span>Als Nächstes</span></h2>
         <button class="btn-round-add" onclick="toggleAddTaskBar()" aria-label="Aufgabe hinzufügen">+ Aufgabe</button>
       </div>
       <div class="next-list">${rowsHTML}</div>
@@ -3340,6 +3446,7 @@
         ${!isAbl && d.bienenflucht ? `<div class="dd-escape"></div>` : ""}
         ${!isAbl && d.asg ? `<div class="dd-asg"></div>` : ""}
         <div class="dd-br">
+          <div class="dd-grip-notch" aria-hidden="true"></div>
           <div class="dd-br-head"><span>${typeof d.weightOneSideKg === "number" ? `~${Math.round(d.weightOneSideKg * 2)} kg` : (isAbl ? "Abl" : "BR")}</span><span>${broodF} W</span></div>
           <div class="dd-frames-strip">${framesHTML}</div>
         </div>
@@ -3416,7 +3523,7 @@
       return `
         <div class="bench-block">
           <div class="bench-head">
-            <span>${escapeHtml(bench.name)}</span>
+            <span class="ic-label" style="color:var(--wood-bark);"><span style="color:var(--honey-amber); display:inline-flex;">${UI_ICONS.bench}</span>${escapeHtml(bench.name)}</span>
             <div class="bench-head-actions">
               <span class="bench-cap-pill">${occupiedCount} / ${cap}</span>
               ${positionEditMode ? `
@@ -3752,7 +3859,8 @@
     selectedMoveHiveId = null;
     const btn = document.getElementById("btn-edit-pos");
     btn.classList.toggle("active", positionEditMode);
-    btn.textContent = positionEditMode ? "Fertig" : "Umstellen";
+    const txt = document.getElementById("btn-edit-pos-txt");
+    if (txt) txt.textContent = positionEditMode ? "Fertig" : "Umstellen";
     renderStandPanorama();
   }
 
@@ -3871,9 +3979,12 @@
         ` : `
           <div class="stepper-card">
             <div class="stepper-row">
-              <div>
-                <div class="stepper-label">Honigräume (HR)</div>
-                <div class="stepper-sub">Dadant US Halbzargen</div>
+              <div class="ic-label">
+                <span class="ic-badge">${UI_ICONS.superBox}</span>
+                <div>
+                  <div class="stepper-label">Honigräume (HR)</div>
+                  <div class="stepper-sub">Dadant US Halbzargen</div>
+                </div>
               </div>
               <div class="stepper-btns">
                 <button class="btn-step" onclick="openHarvestModal(${h.id})" ${d.honeySupers.length === 0 ? "disabled" : ""}>&minus;</button>
@@ -3886,9 +3997,12 @@
 
         <div class="stepper-card">
           <div class="stepper-row">
-            <div>
-              <div class="stepper-label">Brutwaben vor Schied</div>
-              <div class="stepper-sub">${isAbl ? "6er Ablegerkasten" : "12er Dadant US Brutraum"}</div>
+            <div class="ic-label">
+              <span class="ic-badge">${UI_ICONS.frame}</span>
+              <div>
+                <div class="stepper-label">Brutwaben vor Schied</div>
+                <div class="stepper-sub">${isAbl ? "6er Ablegerkasten" : "12er Dadant US Brutraum"}</div>
+              </div>
             </div>
             <div class="stepper-btns">
               <button class="btn-step" onclick="stepBroodFrames(${h.id}, -1)" ${d.broodFrames <= 1 ? "disabled" : ""}>&minus;</button>
@@ -3899,11 +4013,11 @@
         </div>
 
         <div class="toggle-grid">
-          <button type="button" class="toggle-tile ${d.windel ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'windel')"><span>Boden</span><span>${d.windel ? `WINDEL (${getWindelDays(d)} T.)` : "GITTER OFFEN"}</span></button>
-          <button type="button" class="toggle-tile ${d.schied ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'schied')"><span>Schied</span><span>${d.schied ? "AN" : "AUS"}</span></button>
-          <button type="button" class="toggle-tile ${d.futterzarge ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'futterzarge')"><span>Fütterer</span><span>${d.futterzarge ? "AN" : "AUS"}</span></button>
-          ${!isAbl ? `<button type="button" class="toggle-tile ${d.asg ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'asg')"><span>ASG</span><span>${d.asg ? "AN" : "AUS"}</span></button>` : ""}
-          ${!isAbl ? `<button type="button" class="toggle-tile ${d.bienenflucht ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'bienenflucht')"><span>Bienenflucht</span><span>${d.bienenflucht ? "AN" : "AUS"}</span></button>` : ""}
+          <button type="button" class="toggle-tile ${d.windel ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'windel')"><span class="ic-mini">${UI_ICONS.windel}<span>Boden</span></span><span>${d.windel ? `WINDEL (${getWindelDays(d)} T.)` : "OFFEN"}</span></button>
+          <button type="button" class="toggle-tile ${d.schied ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'schied')"><span class="ic-mini">${UI_ICONS.schied}<span>Schied</span></span><span>${d.schied ? "AN" : "AUS"}</span></button>
+          <button type="button" class="toggle-tile ${d.futterzarge ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'futterzarge')"><span class="ic-mini">${UI_ICONS.feeder}<span>Fütterer</span></span><span>${d.futterzarge ? "AN" : "AUS"}</span></button>
+          ${!isAbl ? `<button type="button" class="toggle-tile ${d.asg ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'asg')"><span class="ic-mini">${UI_ICONS.asg}<span>ASG</span></span><span>${d.asg ? "AN" : "AUS"}</span></button>` : ""}
+          ${!isAbl ? `<button type="button" class="toggle-tile ${d.bienenflucht ? "on" : ""}" onclick="toggleDadantFlag(${h.id}, 'bienenflucht')"><span class="ic-mini">${UI_ICONS.escape}<span>Flucht</span></span><span>${d.bienenflucht ? "AN" : "AUS"}</span></button>` : ""}
         </div>
 
         ${(() => {
@@ -3978,9 +4092,12 @@
           return `
             <div class="stepper-card">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-                <div>
-                  <div class="stepper-label">7-Tage-Schwarmkontrolle</div>
-                  <div class="stepper-sub">${swSub}</div>
+                <div class="ic-label">
+                  <span class="ic-badge">${UI_ICONS.swarm}</span>
+                  <div>
+                    <div class="stepper-label">7-Tage-Schwarmkontrolle</div>
+                    <div class="stepper-sub">${swSub}</div>
+                  </div>
                 </div>
                 <button type="button" class="btn-tool" style="min-height:36px; padding:4px 10px; font-size:0.78rem;" onclick="toggleSwarmSeasonOverride()">${seasonBadge}</button>
               </div>
@@ -3995,12 +4112,15 @@
 
         <div class="stepper-card">
           <div class="stepper-row">
-            <div>
-              <div class="stepper-label">Wiegen (einseitig hinten)</div>
-              <div class="stepper-sub">
-                ${typeof d.weightOneSideKg === "number"
-                  ? `≈ <strong>${(d.weightOneSideKg * 2).toFixed(1).replace(".", ",")} kg</strong> gesamt (Ziel: ${d.weightTargetOneSideKg || 20} kg eins.)${d.weightDate ? ` · ${formatDateDE(d.weightDate)}` : ""}`
-                  : `Noch nicht gewogen (Ziel: ${d.weightTargetOneSideKg || 20} kg eins. ≈ ${(d.weightTargetOneSideKg || 20) * 2} kg)`}
+            <div class="ic-label">
+              <span class="ic-badge">${UI_ICONS.scale}</span>
+              <div>
+                <div class="stepper-label">Wiegen (einseitig hinten)</div>
+                <div class="stepper-sub">
+                  ${typeof d.weightOneSideKg === "number"
+                    ? `≈ <strong>${(d.weightOneSideKg * 2).toFixed(1).replace(".", ",")} kg</strong> gesamt (Ziel: ${d.weightTargetOneSideKg || 20} kg eins.)${d.weightDate ? ` · ${formatDateDE(d.weightDate)}` : ""}`
+                    : `Noch nicht gewogen (Ziel: ${d.weightTargetOneSideKg || 20} kg eins. ≈ ${(d.weightTargetOneSideKg || 20) * 2} kg)`}
+                </div>
               </div>
             </div>
             <div class="stepper-btns">
@@ -4022,7 +4142,7 @@
 
         <details class="collapsible-card">
           <summary>
-            <span>Beuten-Details, Flugloch &amp; Standort<span style="display:block; font-size:0.78rem; font-weight:700; color:var(--wood-light); margin-top:2px;">Flugloch: ${d.flugloch === "eingeengt" ? "Klein" : (d.flugloch === "maeusegitter" ? "Mäusegitter" : "Offen")} &middot; ${escapeHtml(h.position.stand)}</span></span>
+            <span class="ic-label"><span class="ic-badge">${UI_ICONS.gear}</span><span>Beuten-Details, Flugloch &amp; Standort<span style="display:block; font-size:0.78rem; font-weight:700; color:var(--wood-light); margin-top:2px;">Flugloch: ${d.flugloch === "eingeengt" ? "Klein" : (d.flugloch === "maeusegitter" ? "Mäusegitter" : "Offen")} &middot; ${escapeHtml(h.position.stand)}</span></span></span>
             <span class="collapsible-chevron">&#9662;</span>
           </summary>
           <div class="collapsible-body">
