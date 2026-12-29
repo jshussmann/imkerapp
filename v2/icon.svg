@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#241910"/>
+  <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="#D97706" stroke-width="12"/>
+  <rect x="106" y="76" width="300" height="48" rx="12" fill="#B2B9BE" stroke="#FFFFFF" stroke-width="10"/>
+  <rect x="124" y="136" width="264" height="64" rx="10" fill="#F2DBB3" stroke="#D97706" stroke-width="10"/>
+  <rect x="124" y="210" width="264" height="64" rx="10" fill="#F0A830" stroke="#D97706" stroke-width="10"/>
+  <rect x="124" y="284" width="264" height="124" rx="12" fill="#D97706" stroke="#FFFFFF" stroke-width="10"/>
+  <rect x="206" y="334" width="100" height="18" rx="9" fill="#241910" opacity="0.55"/>
+  <rect x="116" y="418" width="280" height="28" rx="8" fill="#9A7451"/>
+  <circle cx="404" cy="404" r="68" fill="#FFFFFF" stroke="#241910" stroke-width="12"/>
+  <text x="404" y="428" text-anchor="middle" font-family="sans-serif" font-size="76" font-weight="900" fill="#241910">2</text>
+</svg>
